@@ -297,6 +297,10 @@
       "name": "Interview questions",
       "description": "Lists the questions an employer is likely to ask you for a job."
     },
+    "answerOutlines": {
+      "name": "Answer outlines",
+      "description": "Outlines answers to likely interview questions from your own career record."
+    },
     "coach": {
       "name": "Coach",
       "description": "The conversation across your whole job hunt."

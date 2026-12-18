@@ -27,10 +27,8 @@ All three cover-letter items are done (see below).
 
 ## 4. Interview preparation
 
-Likely questions are done (see below); the tab will show and keep them.
+Likely questions and answer outlines are done (see below); the tab will show and keep them.
 
-- [ ] **Answer outlines from the user's own record.** For each question, a STAR outline that only uses the career
-  record and confirmed facts, with the same quote checks.
 - [ ] **Interview prep tab** on the job, in both languages.
 
 ## 5. Practice for technical tests
@@ -42,6 +40,10 @@ Likely questions are done (see below); the tab will show and keep them.
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Answer outlines from the user's own record.** An `answerOutlines` AI task with a demo generator outlines a
+  STAR answer for each question but motivation ones. Every point goes through the tailored-CV checks (quotes,
+  numbers, other roles, do-not-claim terms), and missing STAR parts are listed for the user to fill in.
+  (Sprint 2026-12-19 PR)
 - [x] **Likely questions for a job.** An `interviewQuestions` AI task with a demo generator lists up to 12 questions
   from the posting's requirements, gaps and motivation. Code keeps only real requirement ids, calls a question a
   gap only when the score agrees, drops repeats and reports must-have requirements no question covers.

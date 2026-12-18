@@ -42,7 +42,7 @@ export function context(req: FakeRequest) {
   const text = textOf(req);
   const profile = parse<Profile>(text, "candidate_profile", { cvText: "", experience: [], skills: [] });
   const job = parse<{ title?: string | null; company?: string | null; requirements: JobReq[] }>(text, "job", { requirements: [] });
-  const language: "en" | "ko" = /(?:CV language|Letter language|Questions language|Language): [^(]*\((\w+)\)/.exec(text)?.[1] === "ko" ? "ko" : "en";
+  const language: "en" | "ko" = /(?:CV language|Letter language|Questions language|Outline language|Language): [^(]*\((\w+)\)/.exec(text)?.[1] === "ko" ? "ko" : "en";
   // The plan's notes follow the interface language; older prompts without it use the CV language.
   const notes = /Notes language: [^(]*\((\w+)\)/.exec(text)?.[1];
   const notesLanguage: "en" | "ko" = notes ? (notes === "ko" ? "ko" : "en") : language;
@@ -51,7 +51,7 @@ export function context(req: FakeRequest) {
 
 const termOf = (r: JobReq) => r.term.replace(/^\d+\+?\s*(years?|yrs?)\s*(of\s+)?/i, "").trim();
 const mentions = (text: string, term: string) => term.length > 1 && text.toLowerCase().includes(term.toLowerCase());
-const cvRef = (quote: string) => ({ source: "cv" as const, quote, factId: null });
+export const cvRef = (quote: string) => ({ source: "cv" as const, quote, factId: null });
 
 /** A summary-like sentence from the CV (8+ words, no redacted contact details). */
 export function summarySentence(profile: Profile): string | null {

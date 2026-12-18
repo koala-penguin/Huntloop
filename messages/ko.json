@@ -297,6 +297,10 @@
       "name": "면접 예상 질문",
       "description": "공고에 맞춰 면접에서 나올 만한 질문을 정리합니다."
     },
+    "answerOutlines": {
+      "name": "답변 개요",
+      "description": "예상 면접 질문에 대한 답변 개요를 내 경력 기록만으로 정리합니다."
+    },
     "coach": {
       "name": "코치",
       "description": "구직 활동 전체에 대한 대화입니다."

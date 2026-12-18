@@ -9,11 +9,15 @@ import { processJob } from "@/server/jobs/pipeline";
 import { loadJobFit } from "@/server/jobs/fit";
 import { checkInterviewQuestions, interviewQuestionsForJob } from "@/server/interview/questions";
 import { buildInterviewQuestionsMessages } from "@/server/ai/tasks/interview-questions";
-import { MAX_INTERVIEW_QUESTIONS, type InterviewQuestionsOutput } from "@/shared/schemas/interview";
+import { answerOutlinesForJob, assembleOutlines, validateOutlines } from "@/server/interview/outlines";
+import { buildProvenanceContext } from "@/server/cv/provenance";
+import { getCurrentProfile } from "@/server/repo/profile";
+import { blockingFlags } from "@/shared/schemas/cv";
+import { MAX_INTERVIEW_QUESTIONS, type InterviewQuestion, type InterviewQuestionsOutput } from "@/shared/schemas/interview";
 import { defaultPreferences } from "@/shared/schemas/preferences";
 import { testDb } from "../helpers/db";
 import { CV_TEXT } from "../helpers/scoring";
-import { tailoringProfile } from "../helpers/tailoring";
+import { HIGHLIGHTS, tailoringProfile } from "../helpers/tailoring";
 
 const original = process.env.HUNTLOOP_DATA_DIR;
 beforeAll(() => {
@@ -98,5 +102,63 @@ describe("interview questions", () => {
     saveProfileVersion(db, userId, { cvText: CV_TEXT, data: tailoringProfile() });
     await expect(interviewQuestionsForJob(ctx, job.id)).rejects.toThrow("not_analyzed");
     await expect(interviewQuestionsForJob(ctx, 99999)).rejects.toThrow("not_found");
+  });
+});
+
+describe("answer outlines", () => {
+  it("outlines answers from the candidate's own CV lines in demo mode, with nothing that blocks", async () => {
+    const { ctx, job } = await setup();
+    const { questions } = await interviewQuestionsForJob(ctx, job.id);
+    const draft = await answerOutlinesForJob(ctx, job.id, questions);
+    expect(draft.simulated).toBe(true);
+    const nonMotivation = questions.filter((q) => q.kind !== "motivation");
+    expect(draft.outlines.map((o) => o.questionId)).toEqual(nonMotivation.map((q) => q.id));
+    expect(draft.withoutOutline).toEqual([]);
+    for (const o of draft.outlines) {
+      expect(o.points[0].part).toBe("situation");
+      expect(o.points.every((p) => p.sourceRefs.length > 0 && p.sourceRefs.every((r) => r.verified))).toBe(true);
+    }
+    const allText = draft.outlines.flatMap((o) => o.points.map((p) => p.text));
+    expect(allText.some((t) => Object.values(HIGHLIGHTS).flat().includes(t))).toBe(true);
+    expect(blockingFlags(draft.flags)).toEqual([]);
+  });
+
+  it("flags made-up points, keeps STAR order, drops unknown questions and reports missing parts", async () => {
+    const { db, userId, fit } = await setup();
+    const profile = getCurrentProfile(db, userId)!;
+    const roleIds = profile.data.experience.map((e) => e.id);
+    const lead = profile.data.experience[0];
+    const questions: InterviewQuestion[] = [
+      { id: "q1", question: "Tell me about a project.", kind: "behavioural", requirementIds: [], why: "" },
+      { id: "q2", question: "Why us?", kind: "motivation", requirementIds: [], why: "" },
+    ];
+    const outlines = assembleOutlines(
+      {
+        outlines: [
+          {
+            questionId: "q1",
+            experienceId: lead.id,
+            points: [
+              { part: "result", text: "Cut costs by 40% for 12 clients.", sourceRefs: [{ source: "cv", quote: "made-up words that are nowhere", factId: null }], requirementIds: ["nope"] },
+              { part: "action", text: lead.highlights[0], sourceRefs: [{ source: "cv", quote: lead.highlights[0], factId: null }], requirementIds: [] },
+            ],
+          },
+          { questionId: "q1", experienceId: null, points: [] },
+          { questionId: "q2", experienceId: null, points: [{ part: "action", text: "x", sourceRefs: [], requirementIds: [] }] },
+          { questionId: "q9", experienceId: "ghost", points: [] },
+        ],
+      },
+      questions,
+      roleIds,
+    );
+    expect(outlines).toHaveLength(1);
+    expect(outlines[0].points.map((p) => p.part)).toEqual(["action", "result"]);
+    expect(outlines[0].points[1].requirementIds).toEqual([]);
+    expect(outlines[0].missingParts).toEqual(["situation", "task"]);
+    const pctx = buildProvenanceContext(profile, { analysis: fit.analysis, score: fit.score, plan: null });
+    const flags = validateOutlines(outlines, pctx);
+    const kinds = new Set(blockingFlags(flags).filter((f) => f.lineId === outlines[0].points[1].id).map((f) => f.kind));
+    expect(kinds).toEqual(new Set(["unverified_source", "unsourced", "number"]));
+    expect(flags.some((f) => f.lineId === outlines[0].points[0].id)).toBe(false);
   });
 });

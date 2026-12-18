@@ -1,6 +1,6 @@
 import { registerFakeGenerator } from "../transport";
-import { json } from "./jobs";
-import { context } from "./tailoring";
+import { between, json } from "./jobs";
+import { context, cvRef, roleLine } from "./tailoring";
 
 /** Demo-mode interview questions: one per gate/must requirement, gaps first, plus motivation and one behavioural question. */
 
@@ -43,4 +43,39 @@ registerFakeGenerator("interviewQuestions", (req) => {
       { question: t.behavioural, kind: "behavioural", requirementIds: [], why: t.behaviouralWhy },
     ].slice(0, 12),
   });
+});
+
+/**
+ * Demo-mode answer outlines: for each non-motivation question, the role whose highlights mention the
+ * requirement (else the most recent role), with its CV lines as the STAR points, quoted word for word.
+ */
+registerFakeGenerator("answerOutlines", (req) => {
+  const { profile, job, text } = context(req);
+  const questions = (() => {
+    try {
+      return JSON.parse(between(text, "questions") ?? "[]") as Array<{ id: string; kind: string; requirementIds: string[] }>;
+    } catch {
+      return [];
+    }
+  })();
+  const termFor = (id: string) => job.requirements.find((r) => r.id === id)?.term.replace(/^\d+\+?\s*(years?|yrs?)\s*(of\s+)?/i, "").trim().toLowerCase() ?? "";
+  const outlines = questions
+    .filter((q) => q.kind !== "motivation")
+    .flatMap((q) => {
+      const terms = q.requirementIds.map(termFor).filter((t) => t.length > 1);
+      const mentions = (h: string) => terms.some((t) => h.toLowerCase().includes(t));
+      const role = profile.experience.find((e) => e.highlights.some(mentions)) ?? profile.experience[0];
+      if (!role) return [];
+      const ranked = [...role.highlights].sort((a, b) => Number(mentions(b)) - Number(mentions(a)));
+      const withNumber = role.highlights.find((h) => /\d/.test(h) && h !== ranked[0]);
+      const point = (part: string, line: string | undefined) => (line ? [{ part, text: line, sourceRefs: [cvRef(line)], requirementIds: mentions(line) ? q.requirementIds : [] }] : []);
+      return [
+        {
+          questionId: q.id,
+          experienceId: role.id,
+          points: [...point("situation", roleLine(profile, role)), ...point("action", ranked[0]), ...point("result", withNumber)],
+        },
+      ];
+    });
+  return json({ outlines });
 });

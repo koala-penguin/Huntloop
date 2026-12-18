@@ -7,6 +7,7 @@ import { loadJobFit, type JobFit } from "../jobs/fit";
 import { UserFacingError } from "../errors";
 import type { AiContext } from "../ai/client";
 import { writeInterviewQuestions } from "../ai/tasks/interview-questions";
+import type { TailorInput } from "../ai/tasks/tailor-cv";
 import { cvLanguageFor } from "../cv/assemble";
 import type { PostingAnalysis, ScoreResult } from "@/shared/schemas/job";
 import type { CvLanguage } from "@/shared/schemas/cv";
@@ -52,13 +53,13 @@ export function checkInterviewQuestions(
   return { questions, uncovered };
 }
 
-interface PrepContext {
+export interface PrepContext {
   job: JobRow;
   profile: ProfileVersion;
   fit: JobFit;
 }
 
-function prepContext(db: Db, userId: number, jobId: number): PrepContext {
+export function prepContext(db: Db, userId: number, jobId: number): PrepContext {
   const job = getJob(db, userId, jobId);
   if (!job) throw new UserFacingError("not_found");
   const profile = getCurrentProfile(db, userId);
@@ -77,19 +78,24 @@ export interface InterviewQuestionsDraft {
   simulated: boolean;
 }
 
-/** Likely questions for a job, in the posting's language. Not stored yet: the interview prep tab will keep them. */
-export async function interviewQuestionsForJob(ctx: AiContext, jobId: number): Promise<InterviewQuestionsDraft> {
-  const c = prepContext(ctx.db, ctx.userId, jobId);
-  const { language } = cvLanguageFor(c.fit.analysis.language);
-  const { output, model, simulated } = await writeInterviewQuestions(ctx, {
+/** The model's view of the job, in the posting's language. */
+export function interviewInput(ctx: AiContext, c: PrepContext, doNotClaim: string[]): TailorInput {
+  return {
     profile: c.profile,
     job: { title: c.job.title, company: c.job.companyName, country: c.job.country },
     analysis: c.fit.analysis,
     assessment: c.fit.assessment,
     score: c.fit.score,
-    language,
+    language: cvLanguageFor(c.fit.analysis.language).language,
     notesLanguage: userLocale(getLocalUser(ctx.db)),
-    doNotClaim: [],
-  });
-  return { language, ...checkInterviewQuestions(output, c.fit.analysis, c.fit.score), model, simulated };
+    doNotClaim,
+  };
+}
+
+/** Likely questions for a job, in the posting's language. Not stored yet: the interview prep tab will keep them. */
+export async function interviewQuestionsForJob(ctx: AiContext, jobId: number): Promise<InterviewQuestionsDraft> {
+  const c = prepContext(ctx.db, ctx.userId, jobId);
+  const input = interviewInput(ctx, c, []);
+  const { output, model, simulated } = await writeInterviewQuestions(ctx, input);
+  return { language: input.language, ...checkInterviewQuestions(output, c.fit.analysis, c.fit.score), model, simulated };
 }
