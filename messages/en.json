@@ -686,6 +686,7 @@
       "disabledLink": "Open Settings"
     },
     "tabCv": "CV",
+    "tabLetter": "Cover letter",
     "tabHistory": "History"
   },
   "jobStatus": {
@@ -1942,5 +1943,25 @@
     "stageTitle": {
       "setup": "Your situation"
     }
+  },
+  "coverLetter": {
+    "title": "Cover letter",
+    "description": "Huntloop writes the body of a cover letter for this job from your real experience, and checks every sentence about you against your CV and confirmed facts. Add your greeting and sign-off when you send it.",
+    "write": "Write a cover letter",
+    "rewrite": "Write it again",
+    "costHint": "About $0.10–0.30 with Opus.",
+    "writing": "Writing your cover letter…",
+    "needsProfile": "Add your profile and wait for the posting to be analysed before writing a cover letter.",
+    "stale": "Your profile or this posting has changed since this letter was written.",
+    "blocking": "{count, plural, one {# sentence needs} other {# sentences need}} your check before you can copy the letter.",
+    "checkTitle": "Sentences to check",
+    "checkDescription": "Huntloop couldn't trace these to your CV or confirmed facts. Remove them, rewrite them in your own words, or confirm they're true.",
+    "paragraph": "Paragraph {number}",
+    "bodyTitle": "Letter (version {version})",
+    "bodyHint": "Highlighted sentences still need your check.",
+    "length": "About {words} words; cover letters read best at {min}–{max}.",
+    "copy": "Copy letter",
+    "copied": "Copied",
+    "copyBlocked": "Resolve the highlighted sentences before copying the letter."
   }
 }

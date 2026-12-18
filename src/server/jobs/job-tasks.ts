@@ -3,7 +3,7 @@ import type { Db } from "../db/database";
 import { tasks, type JobRow } from "../db/schema";
 import { PROCESS_JOB_TASK } from "../tasks/handlers/process-job";
 import { FIND_EMPLOYER_POSTING_TASK } from "../tasks/handlers/find-employer-posting";
-import { TAILOR_CV_TASK } from "../tasks/handlers/tailor-cv";
+import { COVER_LETTER_TASK, TAILOR_CV_TASK } from "../tasks/handlers/tailor-cv";
 import { activeJobTask, activeTaskForJob } from "./intake";
 import { activeResearchTask, COMPANY_RESEARCH_TASK } from "../research/company";
 import type { JobTaskRefs, TaskRef, TaskStatus } from "@/shared/job-tasks";
@@ -31,5 +31,6 @@ export function jobTaskRefs(db: Db, userId: number, job: JobRow): JobTaskRefs {
     research: job.companyId ? ref(db, userId, COMPANY_RESEARCH_TASK, "companyId", job.companyId, activeResearchTask(db, userId, job.companyId)) : NONE,
     findEmployer: ref(db, userId, FIND_EMPLOYER_POSTING_TASK, "jobId", job.id, activeTaskForJob(db, userId, FIND_EMPLOYER_POSTING_TASK, job.id)),
     tailoring: ref(db, userId, TAILOR_CV_TASK, "jobId", job.id, activeTaskForJob(db, userId, TAILOR_CV_TASK, job.id)),
+    coverLetter: ref(db, userId, COVER_LETTER_TASK, "jobId", job.id, activeTaskForJob(db, userId, COVER_LETTER_TASK, job.id)),
   };
 }

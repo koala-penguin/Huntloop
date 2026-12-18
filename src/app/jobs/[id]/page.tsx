@@ -33,8 +33,9 @@ import { ResearchControls } from "@/components/jobs/research-controls";
 import { getCompany, getLatestReport } from "@/server/research/company";
 import { watchForCompany } from "@/server/watchlist/watchlist";
 import { WatchEmployerButton } from "@/components/search/watchlist-controls";
-import { cvWorkspaceData } from "@/server/cv/view";
+import { coverLetterPanelData, cvWorkspaceData } from "@/server/cv/view";
 import { CvWorkspace, ProceedButton } from "@/components/cv/cv-workspace";
+import { CoverLetterPanel } from "@/components/cv/cover-letter-panel";
 
 import { AI_ERROR_CODES } from "@/shared/ai-errors";
 import { resolveTaskModel, type Connection } from "@/shared/ai-settings";
@@ -106,6 +107,8 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
   const tCv = await getTranslations("cv");
   const selectedCv = typeof query.cv === "string" ? Number(query.cv) : undefined;
   const cv = cvWorkspaceData(db, user.id, job, fit, { selectedId: selectedCv, summaryLabel: tCv("where.summary") });
+  const tLetter = await getTranslations("coverLetter");
+  const letter = coverLetterPanelData(db, user.id, job, fit, { paragraphLabel: (number) => tLetter("paragraph", { number }) });
   const proceeded = ["applying", "applied", "interviewing", "offer"].includes(job.status);
   const tabParam = typeof query.tab === "string" ? query.tab : null;
 
@@ -313,7 +316,7 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
           {translating && <TranslateReport jobId={job.id} />}
           <SimpleTabs
             key={tabParam ?? ""}
-            defaultValue={tabParam && ["fit", "posting", "employer", "chat", "cv", "history"].includes(tabParam) ? tabParam : fit.score && assessment ? "fit" : "posting"}
+            defaultValue={tabParam && ["fit", "posting", "employer", "chat", "cv", "letter", "history"].includes(tabParam) ? tabParam : fit.score && assessment ? "fit" : "posting"}
             tabs={[
               ...(fit.score && assessment
                 ? [
@@ -386,6 +389,11 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
                     doNotClaim={cv.doNotClaim}
                   />
                 ),
+              },
+              {
+                value: "letter",
+                label: t("tabLetter"),
+                content: <CoverLetterPanel key={`${letter.doc?.id ?? "none"}:${taskRefs.coverLetter.active ?? ""}`} jobId={job.id} task={taskRefs.coverLetter} view={letter} />,
               },
               {
                 value: "history",

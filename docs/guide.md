@@ -110,6 +110,10 @@ Your Interview Chance is never worked out from the tailored CV, only from your v
 same checks plus LinkedIn's length limits (220 characters for the headline, 2,600 for About, 2,000 per role). You copy
 them over yourself. Huntloop never logs in to LinkedIn.
 
+The job's **Cover letter** tab writes the body of a cover letter for that job. Every sentence about you is checked like
+a CV line; sentences about the employer need no source but may only use numbers from the posting. Flagged sentences
+are highlighted, and the letter can be copied once they're dealt with. Add your greeting and sign-off when you send it.
+
 ## Pipeline and dashboard
 
 The **Pipeline** board shows every job you're pursuing by stage and how long it has sat there, and reminds you to follow

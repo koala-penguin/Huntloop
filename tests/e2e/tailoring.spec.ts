@@ -49,6 +49,14 @@ test("proceed → tailored CV with a flagged line → resolve → download DOCX 
   await expect(page.getByRole("heading", { name: "Tailored CV — version 2" })).toBeVisible({ timeout: 45_000 });
   await expect(page.getByRole("navigation", { name: "Versions:" }).getByRole("link", { name: "v1" })).toBeVisible();
 
+  // A cover letter for the same job, checked sentence by sentence; the demo letter has nothing that blocks copying.
+  await page.goto(page.url().replace(/\?.*$/, "?tab=letter"));
+  await page.getByRole("button", { name: "Write a cover letter" }).click();
+  const letter = page.locator("[data-cover-letter-body]");
+  await expect(letter.getByRole("heading", { name: "Letter (version 1)" })).toBeVisible({ timeout: 45_000 });
+  await expect(letter.getByText("I would like to apply for the")).toBeVisible();
+  await expect(letter.getByRole("button", { name: "Copy letter" })).toBeEnabled();
+
   // LinkedIn profile text for the target roles, with character counters and copy buttons.
   await page.goto("/profile?tab=linkedin");
   await page.getByRole("button", { name: "Write my LinkedIn profile" }).click();

@@ -23,9 +23,6 @@ recorded applications to learn from.
 Same rules as tailored CVs: every claim must rest on a quote from the profile or a fact the user confirmed, and a
 flagged line blocks the download.
 
-- [ ] **Cover letter tab on a job.** Draft, check results, edit and regenerate, in English and Korean.
-  Storage, background writing and the edit/remove re-checks are in place (Sprint 2026-12-19 PR); the tab itself
-  is next.
 - [ ] **Download as Word and PDF**, with local conventions (salutation, length, paper size) handled in code.
 
 ## 4. Interview preparation
@@ -65,3 +62,6 @@ Finished items move here with the pull request that finished them.
   sentences about the employer and the closing need no source, but may only use numbers from the posting and
   still can't claim do-not-claim terms. A length hint appears outside 200–400 words. Drafts aren't stored yet:
   that comes with the cover letter tab. (Sprint 2026-12-19 PR)
+- [x] **Cover letter tab on a job.** Write and rewrite in the background, check results with remove/edit/confirm,
+  highlighted sentences, a length hint, and copying once nothing blocks, in English and Korean. Each letter is a
+  stored version, re-checked after every edit. (Sprint 2026-12-19 PR)

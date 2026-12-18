@@ -5,7 +5,7 @@ import { findOnEmployerSite, reassessJob } from "@/server/jobs/intake";
 import { jobTaskRefs } from "@/server/jobs/job-tasks";
 import { startCompanyResearch } from "@/server/research/company";
 import { enqueueTask } from "@/server/tasks/runner";
-import { TAILOR_CV_TASK } from "@/server/tasks/handlers/tailor-cv";
+import { COVER_LETTER_TASK, TAILOR_CV_TASK } from "@/server/tasks/handlers/tailor-cv";
 import { tasks } from "@/server/db/schema";
 import { fakeDelayMs, fakeFails } from "@/server/ai/fake/transport";
 import { testDb } from "../helpers/db";
@@ -22,7 +22,7 @@ describe("jobTaskRefs", () => {
   it("is empty for a job without tasks", () => {
     const { db, userId, job } = setup();
     const none = { active: null, latest: null, latestStatus: null };
-    expect(jobTaskRefs(db, userId, job)).toEqual({ intake: none, research: none, findEmployer: none, tailoring: none });
+    expect(jobTaskRefs(db, userId, job)).toEqual({ intake: none, research: none, findEmployer: none, tailoring: none, coverLetter: none });
   });
 
   it("reports the running task and keeps the newest one after it finishes", () => {
@@ -31,6 +31,7 @@ describe("jobTaskRefs", () => {
     const find = findOnEmployerSite(db, userId, job.id);
     const assess = reassessJob(db, userId, job.id);
     const tailor = enqueueTask(db, userId, TAILOR_CV_TASK, { jobId: job.id }).id;
+    const letter = enqueueTask(db, userId, COVER_LETTER_TASK, { jobId: job.id }).id;
     expect(research.ok && research.taskId).toBeTruthy();
     const researchId = research.ok ? research.taskId : null;
 
@@ -39,14 +40,16 @@ describe("jobTaskRefs", () => {
       research: { active: researchId, latest: researchId, latestStatus: "queued" },
       findEmployer: { active: find, latest: find, latestStatus: "queued" },
       tailoring: { active: tailor, latest: tailor, latestStatus: "queued" },
+      coverLetter: { active: letter, latest: letter, latestStatus: "queued" },
     });
 
-    for (const id of [researchId!, find, assess, tailor]) finish(id);
+    for (const id of [researchId!, find, assess, tailor, letter]) finish(id);
     expect(jobTaskRefs(db, userId, job)).toEqual({
       intake: { active: null, latest: assess, latestStatus: "succeeded" },
       research: { active: null, latest: researchId, latestStatus: "succeeded" },
       findEmployer: { active: null, latest: find, latestStatus: "succeeded" },
       tailoring: { active: null, latest: tailor, latestStatus: "succeeded" },
+      coverLetter: { active: null, latest: letter, latestStatus: "succeeded" },
     });
   });
 

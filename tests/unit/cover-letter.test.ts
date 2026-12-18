@@ -11,6 +11,11 @@ import { getTask } from "@/server/tasks/runner";
 import { latestCvDocument } from "@/server/repo/cv-documents";
 import { resolveCvLine } from "@/server/cv/resolve";
 import { exportCv } from "@/server/cv/export";
+import { coverLetterPanelData } from "@/server/cv/view";
+import { recheckDocument } from "@/server/cv/tailor";
+import { loadJobFit } from "@/server/jobs/fit";
+import { jobTaskRefs } from "@/server/jobs/job-tasks";
+import { getJob } from "@/server/repo/jobs";
 import { assembleCoverLetter, coverLetterText, validateCoverLetter, writeCoverLetterForJob } from "@/server/cv/cover-letter";
 import { buildProvenanceContext } from "@/server/cv/provenance";
 import { blockingFlags, type CoverLetterOutput } from "@/shared/schemas/cv";
@@ -77,11 +82,37 @@ describe("cover letter (demo mode)", () => {
     await expect(exportCv(db, userId, second.id, "docx")).rejects.toMatchObject({ code: "not_found" });
   });
 
+  it("prepares the cover letter tab: the newest letter, its flags and what blocks copying", async () => {
+    const { db, userId, ctx, job } = await setup();
+    const label = (n: number) => `Paragraph ${n}`;
+    const empty = coverLetterPanelData(db, userId, job, loadJobFit(db, userId, job), { paragraphLabel: label });
+    expect(empty).toMatchObject({ doc: null, paragraphs: [], canWrite: true, blocking: 0 });
+    expect(coverLetterPanelData(db, userId, job, null, { paragraphLabel: label }).canWrite).toBe(false);
+
+    const letter = await writeCoverLetterForJob(ctx, job.id);
+    const candidate = letter.content.paragraphs.flatMap((p) => p.sentences).find((s) => s.about === "candidate")!;
+    // An AI sentence with an invented number blocks copying until the user deals with it.
+    letter.content.paragraphs[0].sentences.push({ ...candidate, id: "cl-extra", text: "I grew revenue by 300%." });
+    recheckDocument(db, userId, letter);
+
+    const fresh = getJob(db, userId, job.id)!;
+    const view = coverLetterPanelData(db, userId, fresh, loadJobFit(db, userId, fresh), { paragraphLabel: label });
+    expect(view.doc).toMatchObject({ id: letter.id, version: 1, language: "en", simulated: true });
+    expect(view.stale).toBe(false);
+    expect(view.blocking).toBe(1);
+    expect(view.flagged.map((f) => [f.id, f.where])).toEqual([["cl-extra", "Paragraph 1"]]);
+    expect(view.paragraphs[0].find((s) => s.id === "cl-extra")!.flagged).toBe("block");
+    expect(view.text).toContain("I grew revenue by 300%.");
+    expect(view.length).toMatchObject({ min: 200, max: 400 });
+    expect(jobTaskRefs(db, userId, fresh).coverLetter).toEqual({ active: null, latest: null, latestStatus: null });
+  });
+
   it("queues one letter at a time per job", async () => {
     const { db, userId, job } = await setup();
     const taskId = startCoverLetter(db, userId, job.id);
     expect(getTask(db, taskId)).toMatchObject({ kind: "cover-letter", status: "queued" });
     expect(startCoverLetter(db, userId, job.id)).toBe(taskId);
+    expect(jobTaskRefs(db, userId, job).coverLetter).toEqual({ active: taskId, latest: taskId, latestStatus: "queued" });
     expect(() => startCoverLetter(db, userId, job.id + 999)).toThrow();
   });
 });

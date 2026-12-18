@@ -1,5 +1,5 @@
 /** The background tasks a job page follows. */
-export type JobTaskKind = "intake" | "research" | "findEmployer" | "tailoring";
+export type JobTaskKind = "intake" | "research" | "findEmployer" | "tailoring" | "coverLetter";
 
 export type TaskStatus = "queued" | "running" | "needs_user_action" | "succeeded" | "failed" | "cancelled";
 
