@@ -7,6 +7,8 @@ import { expect, test } from "./fixtures";
 const POSTING = fs.readFileSync(path.join(__dirname, "../fixtures/postings/screenshot-posting.txt"), "utf8");
 
 test("proceed → tailored CV with a flagged line → resolve → download DOCX and PDF; LinkedIn text", async ({ page }) => {
+  // One long journey through four background tasks (CV twice, letter, interview prep) plus LinkedIn.
+  test.setTimeout(120_000);
   await page.goto("/jobs");
   await page.getByRole("textbox", { name: "Job link or posting text" }).fill(POSTING);
   await page.getByRole("button", { name: "Add job" }).click();

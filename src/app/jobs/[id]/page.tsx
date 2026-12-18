@@ -319,7 +319,7 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
           {translating && <TranslateReport jobId={job.id} />}
           <SimpleTabs
             key={tabParam ?? ""}
-            defaultValue={tabParam && ["fit", "posting", "employer", "chat", "cv", "letter", "history"].includes(tabParam) ? tabParam : fit.score && assessment ? "fit" : "posting"}
+            defaultValue={tabParam && ["fit", "posting", "employer", "chat", "cv", "letter", "interview", "history"].includes(tabParam) ? tabParam : fit.score && assessment ? "fit" : "posting"}
             tabs={[
               ...(fit.score && assessment
                 ? [
