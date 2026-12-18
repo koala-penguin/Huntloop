@@ -66,8 +66,8 @@ export function loadJobFit(db: Db, userId: number, job: JobRow, now = new Date()
   };
 }
 
-export function rescoreJob(db: Db, userId: number, job: JobRow): ScoreResult | null {
-  return loadJobFit(db, userId, job)?.score ?? null;
+export function rescoreJob(db: Db, userId: number, job: JobRow, now = new Date()): ScoreResult | null {
+  return loadJobFit(db, userId, job, now)?.score ?? null;
 }
 
 /** After profile or preference edits: re-tier every job in code. */

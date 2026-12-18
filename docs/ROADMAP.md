@@ -10,9 +10,6 @@ demo-mode generator for every new AI task.
 
 ## 1. Keep the checks green
 
-- [ ] **Search runs use one clock.** `runSearch` takes a `now` but screening and the deep pass call `processJob` with
-  the real clock, so a posting's age is judged against today. `search.test.ts` started failing once its fixture
-  posting passed the 30-day age limit. Pass the run's clock through `processJob` to analysis, assessment and scoring.
 - [ ] **No other tests depend on today's date.** Check the tests that pin a fixed date (scheduler, watchlist,
   liveness, scoring, dismissed jobs, CV builder, provenance) for code paths that still read the real clock, and fix
   them the same way.
@@ -55,4 +52,8 @@ flagged line blocks the download.
 
 ## Done
 
-Nothing yet. Finished items move here with the pull request that finished them.
+Finished items move here with the pull request that finished them.
+
+- [x] **Search runs use one clock.** `runSearch` took a `now` but screening and the deep pass judged a posting's age
+  against the real clock, so `search.test.ts` failed once its fixture posting was more than 30 days old. The run's
+  clock now goes through `processJob` to analysis, assessment and scoring. (Sprint 2026-12-19 PR)

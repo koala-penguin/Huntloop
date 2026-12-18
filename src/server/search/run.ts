@@ -295,7 +295,7 @@ export async function runSearch(ctx: AiContext, searchId: number, options: Searc
     });
     addSighting(ctx.db, job.id, search.id, options.taskId ?? null, lead, index);
     try {
-      await processJob(ctx, job, { screen: true });
+      await processJob(ctx, job, { screen: true, now });
       screenedIds.push(job.id);
     } catch (error) {
       if (error instanceof AiError && (error.code === "budget" || error.code === "subscription_limit")) summary.stoppedBy = error.code === "budget" ? "budget" : "limit";
@@ -325,7 +325,7 @@ export async function runSearch(ctx: AiContext, searchId: number, options: Searc
     if (summary.stoppedBy) break;
     try {
       if (job.descriptionIsFull) {
-        await processJob(ctx, job, {});
+        await processJob(ctx, job, { now });
         summary.deep++;
         continue;
       }
@@ -335,7 +335,7 @@ export async function runSearch(ctx: AiContext, searchId: number, options: Searc
           rawText: content.text,
           intake: { ...(job.intake ?? {}), hints: { ...(job.intake?.hints ?? {}), ...(content.hints as Record<string, string | null>) }, noisy: content.noisy, partial: false },
         });
-        await processJob(ctx, updated, {});
+        await processJob(ctx, updated, { now });
         summary.deep++;
       }
     } catch (error) {
