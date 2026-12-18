@@ -305,4 +305,4 @@ tests/            unit/ (Vitest), e2e/ (Playwright), live/ (opt-in)
 ## What's next
 
 Checking the tiers against real outcomes and adjusting the weights, cover letters, interview prep, and practice for
-technical tests.
+technical tests. The [roadmap](ROADMAP.md) breaks these into steps and shows where each one stands.
