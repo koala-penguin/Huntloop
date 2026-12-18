@@ -1571,6 +1571,7 @@
       "yes": "예",
       "no": "아니요",
       "cvExported": "맞춤 CV 다운로드 ({format}, {version})",
+      "letterExported": "자기소개서 다운로드 ({format}, {version})",
       "notesTitle": "메모",
       "notesDescription": "이 공고의 채팅에서 내가 또는 AI가 저장한 메모입니다."
     },
@@ -1946,7 +1947,7 @@
   },
   "coverLetter": {
     "title": "자기소개서",
-    "description": "Huntloop이 실제 경력을 바탕으로 이 공고에 맞는 자기소개서 본문을 쓰고, 나에 대한 모든 문장을 이력서와 확인된 사실에 비추어 확인합니다. 보낼 때 인사말과 맺음말을 덧붙이세요.",
+    "description": "Huntloop이 실제 경력을 바탕으로 이 공고에 맞는 자기소개서 본문을 쓰고, 나에 대한 모든 문장을 이력서와 확인된 사실에 비추어 확인합니다. 다운로드할 때 연락처, 날짜, 인사말과 맺음말이 붙습니다.",
     "write": "자기소개서 쓰기",
     "rewrite": "다시 쓰기",
     "costHint": "Opus 기준 약 $0.10–0.30입니다.",
@@ -1962,6 +1963,17 @@
     "length": "약 {words}단어입니다. 자기소개서는 {min}–{max}단어가 읽기 좋습니다.",
     "copy": "자기소개서 복사",
     "copied": "복사됨",
-    "copyBlocked": "강조된 문장을 먼저 확인해야 복사할 수 있습니다."
+    "download": {
+      "docx": "Word(.docx) 다운로드",
+      "pdf": "PDF 다운로드",
+      "blocked": "강조된 문장을 먼저 확인해야 복사하거나 다운로드할 수 있습니다."
+    }
+  },
+  "letterDocument": {
+    "recipient": "{company} 귀중",
+    "salutation": "채용 담당자님께",
+    "salutationCompany": "{company} 채용 담당자님께",
+    "closing": "감사합니다.",
+    "closingUs": "감사합니다."
   }
 }

@@ -22,6 +22,7 @@ export async function JobHistory({ entries, notes, requirementQuotes, locale }: 
       return e.to === "cleared" ? t("answerCleared", { requirement }) : t("answer", { requirement, answer: t(e.to === "yes" ? "yes" : "no") });
     }
     if (e.type === "cv_exported") return t("cvExported", { format: (e.to ?? "").toUpperCase(), version: e.note ?? "" });
+    if (e.type === "cover_letter_exported") return t("letterExported", { format: (e.to ?? "").toUpperCase(), version: e.note ?? "" });
     return null;
   };
 

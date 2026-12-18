@@ -1571,6 +1571,7 @@
       "yes": "yes",
       "no": "no",
       "cvExported": "Downloaded the tailored CV ({format}, {version})",
+      "letterExported": "Downloaded the cover letter ({format}, {version})",
       "notesTitle": "Notes",
       "notesDescription": "Saved by you or the AI in this job's chat."
     },
@@ -1946,7 +1947,7 @@
   },
   "coverLetter": {
     "title": "Cover letter",
-    "description": "Huntloop writes the body of a cover letter for this job from your real experience, and checks every sentence about you against your CV and confirmed facts. Add your greeting and sign-off when you send it.",
+    "description": "Huntloop writes the body of a cover letter for this job from your real experience, and checks every sentence about you against your CV and confirmed facts. Downloads add your details, the date, a greeting and a sign-off.",
     "write": "Write a cover letter",
     "rewrite": "Write it again",
     "costHint": "About $0.10–0.30 with Opus.",
@@ -1962,6 +1963,17 @@
     "length": "About {words} words; cover letters read best at {min}–{max}.",
     "copy": "Copy letter",
     "copied": "Copied",
-    "copyBlocked": "Resolve the highlighted sentences before copying the letter."
+    "download": {
+      "docx": "Download Word (.docx)",
+      "pdf": "Download PDF",
+      "blocked": "Resolve the highlighted sentences before copying or downloading the letter."
+    }
+  },
+  "letterDocument": {
+    "recipient": "Hiring team, {company}",
+    "salutation": "Dear Hiring Manager,",
+    "salutationCompany": "Dear {company} hiring team,",
+    "closing": "Kind regards,",
+    "closingUs": "Sincerely,"
   }
 }

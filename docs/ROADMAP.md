@@ -23,7 +23,7 @@ recorded applications to learn from.
 Same rules as tailored CVs: every claim must rest on a quote from the profile or a fact the user confirmed, and a
 flagged line blocks the download.
 
-- [ ] **Download as Word and PDF**, with local conventions (salutation, length, paper size) handled in code.
+All three cover-letter items are done (see below).
 
 ## 4. Interview preparation
 
@@ -65,3 +65,6 @@ Finished items move here with the pull request that finished them.
 - [x] **Cover letter tab on a job.** Write and rewrite in the background, check results with remove/edit/confirm,
   highlighted sentences, a length hint, and copying once nothing blocks, in English and Korean. Each letter is a
   stored version, re-checked after every edit. (Sprint 2026-12-19 PR)
+- [x] **Download a cover letter as Word and PDF.** Code adds the sender's details, the date, the salutation and the
+  sign-off in the letter's language and the market's conventions (paper size, date format, "Sincerely" in the US),
+  refuses while a sentence is flagged, and records the download in the job's history. (Sprint 2026-12-19 PR)

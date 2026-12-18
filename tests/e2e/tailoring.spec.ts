@@ -56,6 +56,16 @@ test("proceed → tailored CV with a flagged line → resolve → download DOCX 
   await expect(letter.getByRole("heading", { name: "Letter (version 1)" })).toBeVisible({ timeout: 45_000 });
   await expect(letter.getByText("I would like to apply for the")).toBeVisible();
   await expect(letter.getByRole("button", { name: "Copy letter" })).toBeEnabled();
+  const letterDocx = page.waitForEvent("download");
+  await letter.getByRole("link", { name: "Download Word (.docx)" }).click();
+  const letterFile = await letterDocx;
+  expect(letterFile.suggestedFilename()).toMatch(/^Jamie-Park-Cover-Letter-.*\.docx$/);
+  const { value: letterText } = await mammoth.extractRawText({ path: await letterFile.path() });
+  expect(letterText).toContain("I would like to apply for the");
+  expect(letterText).toContain("Kind regards,");
+  const letterPdf = page.waitForEvent("download");
+  await letter.getByRole("link", { name: "Download PDF" }).click();
+  expect((await letterPdf).suggestedFilename()).toMatch(/Cover-Letter.*\.pdf$/);
 
   // LinkedIn profile text for the target roles, with character counters and copy buttons.
   await page.goto("/profile?tab=linkedin");

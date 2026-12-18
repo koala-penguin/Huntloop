@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { Check, Copy, Loader2, Sparkles } from "lucide-react";
+import { Check, Copy, Download, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/badge";
 import { DemoOutputBadge } from "@/components/ui/demo-output-badge";
@@ -124,7 +124,24 @@ export function CoverLetterPanel({ jobId, task, view }: { jobId: number; task: T
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-medium">{t("bodyTitle", { version: doc.version })}</h3>
-              <CopyLetter text={view.text} disabled={view.blocking > 0} />
+              <div className="flex flex-wrap items-center gap-2">
+                <CopyLetter text={view.text} disabled={view.blocking > 0} />
+                {(["docx", "pdf"] as const).map((format) =>
+                  view.blocking > 0 ? (
+                    <Button key={format} type="button" size="sm" variant="secondary" disabled>
+                      <Download className="size-3.5" aria-hidden />
+                      {t(`download.${format}`)}
+                    </Button>
+                  ) : (
+                    <Button key={format} asChild size="sm" variant={format === "docx" ? "primary" : "secondary"}>
+                      <a href={`/api/cv-documents/${doc.id}/export?format=${format}`} download>
+                        <Download className="size-3.5" aria-hidden />
+                        {t(`download.${format}`)}
+                      </a>
+                    </Button>
+                  ),
+                )}
+              </div>
             </div>
             {view.length && <p className="text-xs text-muted">{t("length", view.length)}</p>}
             <p className="text-xs text-muted">{t("bodyHint")}</p>
@@ -140,7 +157,7 @@ export function CoverLetterPanel({ jobId, task, view }: { jobId: number; task: T
                 </p>
               ))}
             </div>
-            {view.blocking > 0 && <p className="text-xs text-warning">{t("copyBlocked")}</p>}
+            {view.blocking > 0 && <p className="text-xs text-warning">{t("download.blocked")}</p>}
           </div>
         </Card>
       )}

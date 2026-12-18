@@ -13,6 +13,9 @@ import { resolveCvLine } from "@/server/cv/resolve";
 import { exportCv } from "@/server/cv/export";
 import { coverLetterPanelData } from "@/server/cv/view";
 import { recheckDocument } from "@/server/cv/tailor";
+import { letterLayout, letterPlainText } from "@/server/cv/render-letter";
+import { jobHistory } from "@/server/pipeline/outcomes";
+import mammoth from "mammoth";
 import { loadJobFit } from "@/server/jobs/fit";
 import { jobTaskRefs } from "@/server/jobs/job-tasks";
 import { getJob } from "@/server/repo/jobs";
@@ -78,8 +81,6 @@ describe("cover letter (demo mode)", () => {
     expect(removed.flags.some((f) => f.lineId === candidate.id)).toBe(false);
     expect(removed.edits.map((e) => e.kind)).toEqual(["edit", "remove"]);
 
-    // Word and PDF downloads of cover letters come later; the CV export refuses them.
-    await expect(exportCv(db, userId, second.id, "docx")).rejects.toMatchObject({ code: "not_found" });
   });
 
   it("prepares the cover letter tab: the newest letter, its flags and what blocks copying", async () => {
@@ -105,6 +106,24 @@ describe("cover letter (demo mode)", () => {
     expect(view.text).toContain("I grew revenue by 300%.");
     expect(view.length).toMatchObject({ min: 200, max: 400 });
     expect(jobTaskRefs(db, userId, fresh).coverLetter).toEqual({ active: null, latest: null, latestStatus: null });
+  });
+
+  it("downloads a letter as Word once nothing blocks, with the parts code adds around the body", async () => {
+    const { db, userId, ctx, job } = await setup();
+    const letter = await writeCoverLetterForJob(ctx, job.id);
+    const file = await exportCv(db, userId, letter.id, "docx");
+    expect(file.fileName).toMatch(/^Jamie-Park-Cover-Letter-.*\.docx$/);
+    const { value: text } = await mammoth.extractRawText({ buffer: file.bytes });
+    expect(text).toContain("Jamie Park");
+    expect(text).toContain("jamie@example.com");
+    expect(text).toContain(HIGHLIGHTS.harbour[0]);
+    expect(text).toContain("Kind regards,");
+    expect(jobHistory(db, job.id).some((e) => e.type === "cover_letter_exported" && e.to === "docx" && e.note === "v1")).toBe(true);
+
+    // A flagged sentence keeps the letter in Huntloop.
+    letter.content.paragraphs[0].sentences.push({ ...letter.content.paragraphs[1].sentences[0], id: "cl-extra", text: "I grew revenue by 300%." });
+    recheckDocument(db, userId, letter);
+    await expect(exportCv(db, userId, letter.id, "pdf")).rejects.toMatchObject({ code: "unresolved_flags" });
   });
 
   it("queues one letter at a time per job", async () => {
@@ -160,6 +179,39 @@ describe("cover letter checks", () => {
     const doc = assembleCoverLetter({ paragraphs: [{ sentences: [sentence("Thank you for your time.", "closing")] }] }, "en");
     expect(validateCoverLetter(doc, pctx, posting)).toEqual([
       { id: "letter_length:doc:0", lineId: null, kind: "letter_length", severity: "warn", params: { words: 5, min: 200, max: 400 } },
+    ]);
+  });
+});
+
+describe("cover letter layout", () => {
+  const sender = { ...tailoringProfile().basics };
+  const body = (language: "en" | "ko") =>
+    assembleCoverLetter({ paragraphs: [{ sentences: [{ text: "First.", about: "employer", sourceRefs: [], requirementIds: [] }] }, { sentences: [{ text: "Second.", about: "closing", sourceRefs: [], requirementIds: [] }] }] }, language);
+  const now = new Date("2026-12-19T00:00:00Z");
+
+  it("follows the market's paper size, date format and sign-off", () => {
+    const au = letterLayout(body("en"), sender, { companyName: "Acme", country: "AU" }, now);
+    expect(au).toMatchObject({ paper: "A4", locale: "en-AU", date: "19 December 2026", salutation: "Dear Acme hiring team,", closing: "Kind regards,", paragraphs: ["First.", "Second."] });
+    expect(au.contact).toBe("Sydney, Australia · jamie@example.com · 0400 000 000");
+    const us = letterLayout(body("en"), sender, { companyName: null, country: "US" }, now);
+    expect(us).toMatchObject({ paper: "Letter", date: "December 19, 2026", recipient: null, salutation: "Dear Hiring Manager,", closing: "Sincerely," });
+    const ko = letterLayout(body("ko"), sender, { companyName: "에이크미", country: "KR" }, now);
+    expect(ko).toMatchObject({ locale: "ko-KR", date: "2026년 12월 19일", recipient: "에이크미 귀중", salutation: "에이크미 채용 담당자님께", closing: "감사합니다." });
+    expect(letterPlainText(au).split("\n")).toEqual([
+      "Jamie Park",
+      "Sydney, Australia · jamie@example.com · 0400 000 000",
+      "",
+      "19 December 2026",
+      "Hiring team, Acme",
+      "",
+      "Dear Acme hiring team,",
+      "",
+      "First.",
+      "",
+      "Second.",
+      "",
+      "Kind regards,",
+      "Jamie Park",
     ]);
   });
 });

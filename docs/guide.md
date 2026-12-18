@@ -112,7 +112,9 @@ them over yourself. Huntloop never logs in to LinkedIn.
 
 The job's **Cover letter** tab writes the body of a cover letter for that job. Every sentence about you is checked like
 a CV line; sentences about the employer need no source but may only use numbers from the posting. Flagged sentences
-are highlighted, and the letter can be copied once they're dealt with. Add your greeting and sign-off when you send it.
+are highlighted. Once they're dealt with you can copy the body, or download the letter as Word or PDF with your
+contact details, the date, a greeting and a sign-off added in the market's style (paper size, date format, "Kind regards" or
+"Sincerely").
 
 ## Pipeline and dashboard
 
