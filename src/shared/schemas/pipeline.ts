@@ -36,3 +36,6 @@ export interface StatusEventData {
 
 /** Days without news after applying before Huntloop suggests a follow-up. */
 export const FOLLOW_UP_AFTER_DAYS = 14;
+
+/** Applications a tier needs before its interview rate is shown; below this the share says too little. */
+export const MIN_APPLICATIONS_FOR_RATE = 5;

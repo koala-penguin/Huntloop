@@ -115,7 +115,8 @@ them over yourself. Huntloop never logs in to LinkedIn.
 The **Pipeline** board shows every job you're pursuing by stage and how long it has sat there, and reminds you to follow
 up after two quiet weeks. When you move a job to Applied, Interviewing, Offer or Rejected, you can jot down a few details
 (the date, how you applied, which interview round). Over time it shows how often each tier actually led to an
-interview, which is a first step towards checking Huntloop's ratings against what really happens.
+interview, which is a first step towards checking Huntloop's ratings against what really happens. A tier's interview
+rate appears once it has five applications; before that you see the count and "too few to tell".
 
 ![Pipeline board](screenshots/en/05-pipeline.png)
 

@@ -36,7 +36,7 @@ test("pipeline: move a job through stages with outcomes, see its history and how
 
   // Outcomes by tier at application time.
   await expect(page.getByRole("heading", { name: "What your outcomes say" })).toBeVisible();
-  await expect(page.locator("[data-tier-outcome]").first().getByText("1 (100%)")).toBeVisible();
+  await expect(page.locator("[data-tier-outcome]").first().getByText("1 (too few to tell)")).toBeVisible();
 
   // The job's history lists every step with its details.
   await page.goto(jobUrl);

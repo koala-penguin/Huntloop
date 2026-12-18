@@ -2,7 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import type { Db } from "../db/database";
 import { jobEvents, jobs, type JobRow } from "../db/schema";
 import { listJobs } from "../repo/jobs";
-import { FOLLOW_UP_AFTER_DAYS, PIPELINE_COLUMNS, type StatusEventData } from "@/shared/schemas/pipeline";
+import { FOLLOW_UP_AFTER_DAYS, MIN_APPLICATIONS_FOR_RATE, PIPELINE_COLUMNS, type StatusEventData } from "@/shared/schemas/pipeline";
 
 const DAY = 86_400_000;
 
@@ -57,6 +57,8 @@ export interface TierOutcome {
   applied: number;
   interviews: number;
   offers: number;
+  /** Enough applications in this tier for its interview rate to mean something. */
+  enough: boolean;
 }
 
 /**
@@ -87,8 +89,9 @@ export function outcomeStats(db: Db, userId: number): TierOutcome[] {
   const order = ["strong", "good", "stretch", "long_shot", "unscored"];
   const byTier = new Map<string, TierOutcome>();
   for (const e of perJob.values()) {
-    const t = byTier.get(e.tier) ?? { tier: e.tier, applied: 0, interviews: 0, offers: 0 };
+    const t = byTier.get(e.tier) ?? { tier: e.tier, applied: 0, interviews: 0, offers: 0, enough: false };
     t.applied++;
+    t.enough = t.applied >= MIN_APPLICATIONS_FOR_RATE;
     if (e.interview) t.interviews++;
     if (e.offer) t.offers++;
     byTier.set(e.tier, t);

@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { BellRing } from "lucide-react";
 import { appContext } from "@/server/context";
 import { outcomeStats, pipelineBoard, type PipelineCard } from "@/server/pipeline/outcomes";
-import { PIPELINE_COLUMNS } from "@/shared/schemas/pipeline";
+import { MIN_APPLICATIONS_FOR_RATE, PIPELINE_COLUMNS } from "@/shared/schemas/pipeline";
 import { TIERS } from "@/shared/schemas/job";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -96,7 +96,9 @@ export default async function PipelinePage() {
         <Card>
           <CardHeader>
             <CardTitle>{t("statsTitle")}</CardTitle>
-            <CardDescription>{t("statsDescription")}</CardDescription>
+            <CardDescription>
+              {t("statsDescription")} {t("statsMinimum", { min: MIN_APPLICATIONS_FOR_RATE })}
+            </CardDescription>
           </CardHeader>
           <table className="w-full text-left text-sm">
             <thead className="text-xs text-muted">
@@ -112,7 +114,11 @@ export default async function PipelinePage() {
                 <tr key={row.tier} className="border-t border-border" data-tier-outcome={row.tier}>
                   <td className="py-1.5">{(TIERS as readonly string[]).includes(row.tier) ? tFit(`tier.${row.tier as Tier}`) : t("unscored")}</td>
                   <td className="py-1.5">{row.applied}</td>
-                  <td className="py-1.5">{t("rate", { count: row.interviews, percent: Math.round((row.interviews / row.applied) * 100) })}</td>
+                  <td className="py-1.5">
+                    {row.enough
+                      ? t("rate", { count: row.interviews, percent: Math.round((row.interviews / row.applied) * 100) })
+                      : t("rateTooFew", { count: row.interviews })}
+                  </td>
                   <td className="py-1.5">{row.offers}</td>
                 </tr>
               ))}

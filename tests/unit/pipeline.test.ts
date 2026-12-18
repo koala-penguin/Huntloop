@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createJob, getJob, setJobStatus, updateJob } from "@/server/repo/jobs";
 import { jobHistory, outcomeStats, pipelineBoard } from "@/server/pipeline/outcomes";
+import { MIN_APPLICATIONS_FOR_RATE } from "@/shared/schemas/pipeline";
 import { testDb } from "../helpers/db";
 
 const DAY = 86_400_000;
@@ -55,9 +56,22 @@ describe("pipeline", () => {
     updateJob(db, strong2.id, { tier: "long_shot" });
 
     expect(outcomeStats(db, userId)).toEqual([
-      { tier: "strong", applied: 2, interviews: 1, offers: 1 },
-      { tier: "good", applied: 1, interviews: 1, offers: 0 },
-      { tier: "stretch", applied: 1, interviews: 1, offers: 0 },
+      { tier: "strong", applied: 2, interviews: 1, offers: 1, enough: false },
+      { tier: "good", applied: 1, interviews: 1, offers: 0, enough: false },
+      { tier: "stretch", applied: 1, interviews: 1, offers: 0, enough: false },
+    ]);
+  });
+
+  it("says a tier's interview rate means something only from enough applications", () => {
+    const { db, userId } = testDb();
+    const strong = Array.from({ length: MIN_APPLICATIONS_FOR_RATE }, () => job(db, userId, "strong"));
+    const good = Array.from({ length: MIN_APPLICATIONS_FOR_RATE - 1 }, () => job(db, userId, "good"));
+    for (const j of [...strong, ...good]) setJobStatus(db, userId, j.id, "applied");
+    setJobStatus(db, userId, strong[0].id, "interviewing");
+
+    expect(outcomeStats(db, userId)).toEqual([
+      { tier: "strong", applied: MIN_APPLICATIONS_FOR_RATE, interviews: 1, offers: 0, enough: true },
+      { tier: "good", applied: MIN_APPLICATIONS_FOR_RATE - 1, interviews: 0, offers: 0, enough: false },
     ]);
   });
 });
