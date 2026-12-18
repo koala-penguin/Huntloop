@@ -10,12 +10,13 @@ demo-mode generator for every new AI task.
 
 ## 1. Keep the checks green
 
+Every check passes on the sprint branch. Anything that breaks them comes first.
 
 ## 2. Check the tiers against real outcomes
 
-The Pipeline page already counts, per tier, how many applications reached an interview or an offer
-(`outcomeStats`). Next:
-
+The first round is done (see Done below): rates only from enough applications, a warning when tiers are out of
+order, and a score-component comparison. Adjusting the weights from real outcomes waits until people have enough
+recorded applications to learn from.
 
 ## 3. Cover letters
 
