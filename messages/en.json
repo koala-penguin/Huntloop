@@ -293,6 +293,10 @@
       "name": "Cover letter",
       "description": "Writes a cover letter for a job, from what your profile shows."
     },
+    "interviewQuestions": {
+      "name": "Interview questions",
+      "description": "Lists the questions an employer is likely to ask you for a job."
+    },
     "coach": {
       "name": "Coach",
       "description": "The conversation across your whole job hunt."

@@ -42,7 +42,7 @@ export function context(req: FakeRequest) {
   const text = textOf(req);
   const profile = parse<Profile>(text, "candidate_profile", { cvText: "", experience: [], skills: [] });
   const job = parse<{ title?: string | null; company?: string | null; requirements: JobReq[] }>(text, "job", { requirements: [] });
-  const language: "en" | "ko" = /(?:CV language|Letter language|Language): [^(]*\((\w+)\)/.exec(text)?.[1] === "ko" ? "ko" : "en";
+  const language: "en" | "ko" = /(?:CV language|Letter language|Questions language|Language): [^(]*\((\w+)\)/.exec(text)?.[1] === "ko" ? "ko" : "en";
   // The plan's notes follow the interface language; older prompts without it use the CV language.
   const notes = /Notes language: [^(]*\((\w+)\)/.exec(text)?.[1];
   const notesLanguage: "en" | "ko" = notes ? (notes === "ko" ? "ko" : "en") : language;

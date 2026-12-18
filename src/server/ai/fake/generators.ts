@@ -8,6 +8,7 @@ import "./generators/jobs";
 import "./generators/chat";
 import "./generators/company-research";
 import "./generators/search";
+import "./generators/interview";
 import "./generators/browser-agent";
 import "./generators/tailoring";
 import "./generators/coach";

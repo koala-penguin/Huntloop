@@ -293,6 +293,10 @@
       "name": "자기소개서",
       "description": "공고에 맞춘 자기소개서를 프로필에 있는 내용만으로 씁니다."
     },
+    "interviewQuestions": {
+      "name": "면접 예상 질문",
+      "description": "공고에 맞춰 면접에서 나올 만한 질문을 정리합니다."
+    },
     "coach": {
       "name": "코치",
       "description": "구직 활동 전체에 대한 대화입니다."

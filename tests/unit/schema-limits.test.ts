@@ -12,6 +12,7 @@ import { analyzePosting } from "@/server/ai/tasks/analyze-posting";
 import { assessmentSchema, postingAnalysisSchema } from "@/shared/schemas/job";
 import { coverLetterOutputSchema, linkedinOutputSchema, tailoredCvSchema, tailoringPlanSchema } from "@/shared/schemas/cv";
 import { searchFiltersSchema } from "@/shared/schemas/search";
+import { interviewQuestionsOutputSchema } from "@/shared/schemas/interview";
 import { companyReportSchema } from "@/shared/schemas/company";
 import { profileExtractionSchema } from "@/server/ai/tasks/extract-profile";
 import { transcriptionSchema } from "@/server/ai/tasks/transcribe-posting";
@@ -28,6 +29,7 @@ const STRUCTURED: Record<string, z.ZodType> = {
   profileExtractionSchema,
   linkedinOutputSchema,
   coverLetterOutputSchema,
+  interviewQuestionsOutputSchema,
   tailoringPlanSchema,
   tailoredCvSchema,
   translationSchema,

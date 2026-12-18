@@ -27,8 +27,8 @@ All three cover-letter items are done (see below).
 
 ## 4. Interview preparation
 
-- [ ] **Likely questions for a job.** For a job in *Interviewing*, list likely questions from the posting's
-  requirements and the gaps in the Interview Chance report. AI task, demo generator, tests.
+Likely questions are done (see below); the tab will show and keep them.
+
 - [ ] **Answer outlines from the user's own record.** For each question, a STAR outline that only uses the career
   record and confirmed facts, with the same quote checks.
 - [ ] **Interview prep tab** on the job, in both languages.
@@ -42,6 +42,10 @@ All three cover-letter items are done (see below).
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Likely questions for a job.** An `interviewQuestions` AI task with a demo generator lists up to 12 questions
+  from the posting's requirements, gaps and motivation. Code keeps only real requirement ids, calls a question a
+  gap only when the score agrees, drops repeats and reports must-have requirements no question covers.
+  (Sprint 2026-12-19 PR)
 - [x] **Search runs use one clock.** `runSearch` took a `now` but screening and the deep pass judged a posting's age
   against the real clock, so `search.test.ts` failed once its fixture posting was more than 30 days old. The run's
   clock now goes through `processJob` to analysis, assessment and scoring. (Sprint 2026-12-19 PR)

@@ -1,0 +1,102 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { DEMO_SCREENSHOT_POSTING } from "@/server/ai/fake/generators/jobs";
+import { saveProfileVersion, savePreferences } from "@/server/repo/profile";
+import { createJob, getJob } from "@/server/repo/jobs";
+import { processJob } from "@/server/jobs/pipeline";
+import { loadJobFit } from "@/server/jobs/fit";
+import { checkInterviewQuestions, interviewQuestionsForJob } from "@/server/interview/questions";
+import { buildInterviewQuestionsMessages } from "@/server/ai/tasks/interview-questions";
+import { MAX_INTERVIEW_QUESTIONS, type InterviewQuestionsOutput } from "@/shared/schemas/interview";
+import { defaultPreferences } from "@/shared/schemas/preferences";
+import { testDb } from "../helpers/db";
+import { CV_TEXT } from "../helpers/scoring";
+import { tailoringProfile } from "../helpers/tailoring";
+
+const original = process.env.HUNTLOOP_DATA_DIR;
+beforeAll(() => {
+  process.env.HUNTLOOP_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), "huntloop-interview-"));
+});
+afterAll(() => {
+  process.env.HUNTLOOP_DATA_DIR = original;
+});
+
+async function setup() {
+  const { db, userId } = testDb();
+  saveProfileVersion(db, userId, { cvText: CV_TEXT, data: tailoringProfile() });
+  savePreferences(db, userId, { ...defaultPreferences(), targetTitles: ["Senior Frontend Engineer"] });
+  const ctx = { db, userId };
+  const job = await processJob(ctx, createJob(db, userId, { source: "paste", rawText: DEMO_SCREENSHOT_POSTING }));
+  const fit = loadJobFit(db, userId, getJob(db, userId, job.id)!)!;
+  return { db, userId, ctx, job, fit };
+}
+
+describe("interview questions", () => {
+  it("lists likely questions for a job in demo mode, covering every must-have requirement", async () => {
+    const { ctx, job, fit } = await setup();
+    const draft = await interviewQuestionsForJob(ctx, job.id);
+    expect(draft.simulated).toBe(true);
+    expect(draft.language).toBe("en");
+    expect(draft.questions.length).toBeGreaterThan(2);
+    expect(draft.questions.length).toBeLessThanOrEqual(MAX_INTERVIEW_QUESTIONS);
+    expect(draft.questions.map((q) => q.id)).toEqual(draft.questions.map((_, i) => `q${i + 1}`));
+    expect(draft.questions.some((q) => q.kind === "motivation")).toBe(true);
+    const known = new Set(fit.analysis.requirements.map((r) => r.id));
+    expect(draft.questions.flatMap((q) => q.requirementIds).every((id) => known.has(id))).toBe(true);
+    expect(draft.uncovered).toEqual([]);
+    // Gap questions only for requirements the score doesn't count as met.
+    const met = new Set((fit.score?.items ?? []).filter((i) => i.status === "met").map((i) => i.requirementId));
+    for (const q of draft.questions.filter((q) => q.kind === "gap")) expect(q.requirementIds.some((id) => !met.has(id))).toBe(true);
+  });
+
+  it("keeps only real requirement ids and gaps, drops repeats, caps the list and reports what's uncovered", async () => {
+    const { fit } = await setup();
+    const reqs = fit.analysis.requirements.filter((r) => !["work_rights", "location"].includes(r.category));
+    const met = (fit.score?.items ?? []).find((i) => i.status === "met")!;
+    expect(met).toBeDefined();
+    const output: InterviewQuestionsOutput = {
+      questions: [
+        { question: "  Why   us? ", kind: "motivation", requirementIds: [], why: "Always asked." },
+        { question: "why us?", kind: "motivation", requirementIds: [], why: "Repeat." },
+        { question: "Walk me through that skill.", kind: "gap", requirementIds: [met.requirementId, "made-up"], why: "Claims a gap." },
+        { question: "", kind: "behavioural", requirementIds: [], why: "Empty." },
+        ...Array.from({ length: 20 }, (_, i) => ({ question: `Filler ${i}?`, kind: "behavioural" as const, requirementIds: [], why: "" })),
+      ],
+    };
+    const { questions, uncovered } = checkInterviewQuestions(output, fit.analysis, fit.score);
+    expect(questions).toHaveLength(MAX_INTERVIEW_QUESTIONS);
+    expect(questions[0]).toMatchObject({ id: "q1", question: "Why us?", kind: "motivation" });
+    expect(questions[1]).toMatchObject({ kind: "requirement", requirementIds: [met.requirementId] });
+    expect(uncovered).toEqual(reqs.filter((r) => r.kind !== "nice" && r.id !== met.requirementId).map((r) => r.id));
+  });
+
+  it("asks for questions in the posting's language and keeps profile data out of the instructions", async () => {
+    const { fit } = await setup();
+    const { system, messages } = buildInterviewQuestionsMessages({
+      profile: { cvText: CV_TEXT, data: tailoringProfile() },
+      job: { title: "Senior Frontend Engineer", company: "Acme", country: "AU" },
+      analysis: fit.analysis,
+      assessment: fit.assessment,
+      score: fit.score,
+      language: "ko",
+      notesLanguage: "en",
+      doNotClaim: [],
+    });
+    expect(system[0].text).toContain("protected characteristics");
+    const text = JSON.stringify(messages);
+    expect(text).toContain("Questions language: Korean (ko)");
+    expect(text).toContain("<candidate_profile>");
+  });
+
+  it("refuses a job that hasn't been analysed or a missing profile", async () => {
+    const { db, userId } = testDb();
+    const ctx = { db, userId };
+    const job = createJob(db, userId, { source: "paste", rawText: DEMO_SCREENSHOT_POSTING });
+    await expect(interviewQuestionsForJob(ctx, job.id)).rejects.toThrow("no_profile");
+    saveProfileVersion(db, userId, { cvText: CV_TEXT, data: tailoringProfile() });
+    await expect(interviewQuestionsForJob(ctx, job.id)).rejects.toThrow("not_analyzed");
+    await expect(interviewQuestionsForJob(ctx, 99999)).rejects.toThrow("not_found");
+  });
+});
