@@ -301,6 +301,10 @@
       "name": "Answer outlines",
       "description": "Outlines answers to likely interview questions from your own career record."
     },
+    "practiceQuestions": {
+      "name": "Practice questions",
+      "description": "Writes practice questions with worked answers for the skills a job asks for."
+    },
     "coach": {
       "name": "Coach",
       "description": "The conversation across your whole job hunt."

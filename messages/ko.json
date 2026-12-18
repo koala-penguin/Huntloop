@@ -301,6 +301,10 @@
       "name": "답변 개요",
       "description": "예상 면접 질문에 대한 답변 개요를 내 경력 기록만으로 정리합니다."
     },
+    "practiceQuestions": {
+      "name": "연습 문제",
+      "description": "공고가 요구하는 기술에 맞춰 풀이가 있는 연습 문제를 만듭니다."
+    },
     "coach": {
       "name": "코치",
       "description": "구직 활동 전체에 대한 대화입니다."

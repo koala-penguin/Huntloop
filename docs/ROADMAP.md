@@ -31,13 +31,20 @@ All three interview-prep items are done (see below).
 
 ## 5. Practice for technical tests
 
-- [ ] **Practice questions from the posting's skills**, with worked answers, kept apart from the profile (practice
-  answers never become profile facts).
+Practice questions are done (see below).
+
+- [ ] **Practice tab** on the job, in both languages, that keeps each version and shows worked answers only when
+  asked, so the user can try first.
 
 ## Done
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Practice questions from the posting's skills.** A `practiceQuestions` AI task with a demo generator writes up
+  to 10 questions with worked answers and key points for the posting's skills, domains and certifications, with
+  warmups for skills the candidate hasn't shown. Only the posting goes to the model, never the profile, so practice
+  answers can't become profile facts. Code drops unknown skills and repeats and reports must-have skills left
+  unpractised. (Sprint 2026-12-19 PR)
 - [x] **Interview prep tab.** Each job has an Interview prep tab in English and Korean that prepares questions and
   outlines in the background, keeps every version, highlights answer points that couldn't be traced, lists
   must-have requirements no question covers, and says when the profile or posting has changed since.

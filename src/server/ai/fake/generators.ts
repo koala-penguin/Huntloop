@@ -9,6 +9,7 @@ import "./generators/chat";
 import "./generators/company-research";
 import "./generators/search";
 import "./generators/interview";
+import "./generators/practice";
 import "./generators/browser-agent";
 import "./generators/tailoring";
 import "./generators/coach";
