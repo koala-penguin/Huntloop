@@ -1502,6 +1502,7 @@
     "statsTier": "지원 당시 등급",
     "statsApplied": "지원",
     "statsInterviews": "면접",
+    "statsOutOfOrder": "{lower} 등급 공고가 {higher} 등급보다 면접으로 더 자주 이어졌습니다. 내 분야에서는 등급이 잘 맞지 않을 수 있으니 참고만 하세요.",
     "statsOffers": "오퍼",
     "unscored": "평가 안 됨",
     "rate": "{count} ({percent}%)",

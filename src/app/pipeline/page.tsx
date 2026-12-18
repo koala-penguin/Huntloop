@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { BellRing } from "lucide-react";
 import { appContext } from "@/server/context";
-import { outcomeStats, pipelineBoard, type PipelineCard } from "@/server/pipeline/outcomes";
+import { outcomeStats, pipelineBoard, tierOrderFlags, type PipelineCard } from "@/server/pipeline/outcomes";
 import { MIN_APPLICATIONS_FOR_RATE, PIPELINE_COLUMNS } from "@/shared/schemas/pipeline";
 import { TIERS } from "@/shared/schemas/job";
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +22,8 @@ export default async function PipelinePage() {
   const { db, user } = appContext();
   const board = pipelineBoard(db, user.id);
   const stats = outcomeStats(db, user.id);
+  const outOfOrder = tierOrderFlags(stats);
+  const tierName = (tier: string) => ((TIERS as readonly string[]).includes(tier) ? tFit(`tier.${tier as Tier}`) : t("unscored"));
   const total = PIPELINE_COLUMNS.reduce((n, c) => n + board.columns[c].length, 0);
 
   const jobCard = (job: PipelineCard) => (
@@ -112,7 +114,7 @@ export default async function PipelinePage() {
             <tbody>
               {stats.map((row) => (
                 <tr key={row.tier} className="border-t border-border" data-tier-outcome={row.tier}>
-                  <td className="py-1.5">{(TIERS as readonly string[]).includes(row.tier) ? tFit(`tier.${row.tier as Tier}`) : t("unscored")}</td>
+                  <td className="py-1.5">{tierName(row.tier)}</td>
                   <td className="py-1.5">{row.applied}</td>
                   <td className="py-1.5">
                     {row.enough
@@ -124,6 +126,13 @@ export default async function PipelinePage() {
               ))}
             </tbody>
           </table>
+          {outOfOrder.length > 0 && (
+            <ul className="mt-3 space-y-1 text-sm text-warning" data-tier-order-flags>
+              {outOfOrder.map((flag) => (
+                <li key={`${flag.higher}-${flag.lower}`}>{t("statsOutOfOrder", { higher: tierName(flag.higher), lower: tierName(flag.lower) })}</li>
+              ))}
+            </ul>
+          )}
         </Card>
       )}
     </>

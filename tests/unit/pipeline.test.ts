@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createJob, getJob, setJobStatus, updateJob } from "@/server/repo/jobs";
-import { jobHistory, outcomeStats, pipelineBoard } from "@/server/pipeline/outcomes";
+import { jobHistory, outcomeStats, pipelineBoard, tierOrderFlags, type TierOutcome } from "@/server/pipeline/outcomes";
 import { MIN_APPLICATIONS_FOR_RATE } from "@/shared/schemas/pipeline";
 import { testDb } from "../helpers/db";
 
@@ -73,5 +73,34 @@ describe("pipeline", () => {
       { tier: "strong", applied: MIN_APPLICATIONS_FOR_RATE, interviews: 1, offers: 0, enough: true },
       { tier: "good", applied: MIN_APPLICATIONS_FOR_RATE - 1, interviews: 0, offers: 0, enough: false },
     ]);
+  });
+});
+
+describe("tiers out of order", () => {
+  const row = (tier: string, applied: number, interviews: number): TierOutcome => ({ tier, applied, interviews, offers: 0, enough: applied >= MIN_APPLICATIONS_FOR_RATE });
+
+  it("flags a lower tier that led to interviews more often than a higher one", () => {
+    expect(tierOrderFlags([row("strong", 6, 1), row("good", 5, 3), row("stretch", 5, 0)])).toEqual([{ higher: "strong", lower: "good" }]);
+    // Every out-of-order pair, not only neighbours.
+    expect(tierOrderFlags([row("strong", 5, 0), row("good", 5, 1), row("long_shot", 5, 2)])).toEqual([
+      { higher: "strong", lower: "good" },
+      { higher: "strong", lower: "long_shot" },
+      { higher: "good", lower: "long_shot" },
+    ]);
+  });
+
+  it("says nothing when the tiers are in order, tied, too small or unscored", () => {
+    expect(tierOrderFlags([row("strong", 5, 3), row("good", 5, 2), row("stretch", 5, 2)])).toEqual([]);
+    expect(tierOrderFlags([row("strong", 5, 0), row("good", MIN_APPLICATIONS_FOR_RATE - 1, 4)])).toEqual([]);
+    expect(tierOrderFlags([row("strong", 5, 0), row("unscored", 9, 9)])).toEqual([]);
+  });
+
+  it("works from the outcomes recorded on the pipeline", () => {
+    const { db, userId } = testDb();
+    const strong = Array.from({ length: MIN_APPLICATIONS_FOR_RATE }, () => job(db, userId, "strong"));
+    const stretch = Array.from({ length: MIN_APPLICATIONS_FOR_RATE }, () => job(db, userId, "stretch"));
+    for (const j of [...strong, ...stretch]) setJobStatus(db, userId, j.id, "applied");
+    setJobStatus(db, userId, stretch[0].id, "interviewing");
+    expect(tierOrderFlags(outcomeStats(db, userId))).toEqual([{ higher: "strong", lower: "stretch" }]);
   });
 });

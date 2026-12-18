@@ -5,6 +5,8 @@ import { listJobs } from "../repo/jobs";
 import { FOLLOW_UP_AFTER_DAYS, MIN_APPLICATIONS_FOR_RATE, PIPELINE_COLUMNS, type StatusEventData } from "@/shared/schemas/pipeline";
 
 const DAY = 86_400_000;
+/** Interview Chance tiers, highest first. */
+const TIER_ORDER = ["strong", "good", "stretch", "long_shot"];
 
 export interface PipelineCard {
   id: number;
@@ -86,7 +88,7 @@ export function outcomeStats(db: Db, userId: number): TierOutcome[] {
     if (row.toValue === "offer") entry.offer = true;
     if (row.toValue === "rejected" && ["after_interview", "after_offer"].includes(data.outcome?.stage ?? "")) entry.interview = true;
   }
-  const order = ["strong", "good", "stretch", "long_shot", "unscored"];
+  const order = [...TIER_ORDER, "unscored"];
   const byTier = new Map<string, TierOutcome>();
   for (const e of perJob.values()) {
     const t = byTier.get(e.tier) ?? { tier: e.tier, applied: 0, interviews: 0, offers: 0, enough: false };
@@ -97,6 +99,30 @@ export function outcomeStats(db: Db, userId: number): TierOutcome[] {
     byTier.set(e.tier, t);
   }
   return [...byTier.values()].sort((a, b) => order.indexOf(a.tier) - order.indexOf(b.tier));
+}
+
+export interface TierOrderFlag {
+  /** The tier Huntloop rated higher… */
+  higher: string;
+  /** …that led to interviews less often than this lower tier. */
+  lower: string;
+}
+
+/**
+ * Pairs of tiers that are out of order: a lower tier that led to interviews more often than a higher one, where
+ * both have enough applications to tell. Worked out in code from outcomeStats; no AI call. Unscored jobs are left out.
+ */
+export function tierOrderFlags(stats: TierOutcome[]): TierOrderFlag[] {
+  const ranked = TIER_ORDER.map((tier) => stats.find((s) => s.tier === tier)).filter((s): s is TierOutcome => !!s?.enough);
+  const flags: TierOrderFlag[] = [];
+  for (let i = 0; i < ranked.length; i++) {
+    for (let j = i + 1; j < ranked.length; j++) {
+      const higher = ranked[i];
+      const lower = ranked[j];
+      if (lower.interviews / lower.applied > higher.interviews / higher.applied) flags.push({ higher: higher.tier, lower: lower.tier });
+    }
+  }
+  return flags;
 }
 
 export interface HistoryEntry {

@@ -16,8 +16,6 @@ demo-mode generator for every new AI task.
 The Pipeline page already counts, per tier, how many applications reached an interview or an offer
 (`outcomeStats`). Next:
 
-- [ ] **Flag when the tiers are out of order.** When a lower tier leads to interviews more often than a higher one
-  (with enough applications in both), say so on the Pipeline page. Worked out in code, no AI call.
 - [ ] **Show which part of the score mattered.** For jobs with a known outcome, compare the score components
   (must-haves, seniority, relevance, nice-to-haves, keywords) between those that reached an interview and those that
   didn't. A report only: weights are never changed automatically.
@@ -57,4 +55,7 @@ Finished items move here with the pull request that finished them.
   JavaScript clock, which can't happen with a real clock. Nothing else to fix. (Sprint 2026-12-19 PR)
 - [x] **Say how much the numbers can be trusted.** The Pipeline page shows a tier's interview rate only once it has
   five applications (`MIN_APPLICATIONS_FOR_RATE`), and "too few to tell" before that, in both languages.
+  (Sprint 2026-12-19 PR)
+- [x] **Flag when the tiers are out of order.** `tierOrderFlags` finds every lower tier that led to interviews more
+  often than a higher one, both with enough applications, and the Pipeline page says so in both languages.
   (Sprint 2026-12-19 PR)

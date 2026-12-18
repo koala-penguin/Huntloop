@@ -116,7 +116,8 @@ The **Pipeline** board shows every job you're pursuing by stage and how long it 
 up after two quiet weeks. When you move a job to Applied, Interviewing, Offer or Rejected, you can jot down a few details
 (the date, how you applied, which interview round). Over time it shows how often each tier actually led to an
 interview, which is a first step towards checking Huntloop's ratings against what really happens. A tier's interview
-rate appears once it has five applications; before that you see the count and "too few to tell".
+rate appears once it has five applications; before that you see the count and "too few to tell". If a lower tier
+led to interviews more often than a higher one, the page says so: the tiers may not fit your field.
 
 ![Pipeline board](screenshots/en/05-pipeline.png)
 

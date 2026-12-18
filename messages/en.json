@@ -1502,6 +1502,7 @@
     "statsTier": "Tier when you applied",
     "statsApplied": "Applied",
     "statsInterviews": "Interviews",
+    "statsOutOfOrder": "Jobs rated {lower} led to interviews more often than jobs rated {higher}. For your field the tiers may be off, so weigh them with care.",
     "statsOffers": "Offers",
     "unscored": "Not scored",
     "rate": "{count} ({percent}%)",
