@@ -10,17 +10,12 @@ demo-mode generator for every new AI task.
 
 ## 1. Keep the checks green
 
-- [ ] **No other tests depend on today's date.** Check the tests that pin a fixed date (scheduler, watchlist,
-  liveness, scoring, dismissed jobs, CV builder, provenance) for code paths that still read the real clock, and fix
-  them the same way.
 
 ## 2. Check the tiers against real outcomes
 
 The Pipeline page already counts, per tier, how many applications reached an interview or an offer
 (`outcomeStats`). Next:
 
-- [ ] **Say how much the numbers can be trusted.** Show each tier's interview rate with its sample size, and a
-  "too few applications to tell yet" state below a minimum, in both languages.
 - [ ] **Flag when the tiers are out of order.** When a lower tier leads to interviews more often than a higher one
   (with enough applications in both), say so on the Pipeline page. Worked out in code, no AI call.
 - [ ] **Show which part of the score mattered.** For jobs with a known outcome, compare the score components
@@ -57,3 +52,9 @@ Finished items move here with the pull request that finished them.
 - [x] **Search runs use one clock.** `runSearch` took a `now` but screening and the deep pass judged a posting's age
   against the real clock, so `search.test.ts` failed once its fixture posting was more than 30 days old. The run's
   clock now goes through `processJob` to analysis, assessment and scoring. (Sprint 2026-12-19 PR)
+- [x] **No other tests depend on today's date.** Ran the unit tests with the clock faked to June 2028: apart from
+  the search run, the only failures came from SQLite's own `unixepoch()` defaults disagreeing with the faked
+  JavaScript clock, which can't happen with a real clock. Nothing else to fix. (Sprint 2026-12-19 PR)
+- [x] **Say how much the numbers can be trusted.** The Pipeline page shows a tier's interview rate only once it has
+  five applications (`MIN_APPLICATIONS_FOR_RATE`), and "too few to tell" before that, in both languages.
+  (Sprint 2026-12-19 PR)
