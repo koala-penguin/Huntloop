@@ -9,6 +9,9 @@ export type CvDocumentKind = "cv" | "linkedin" | "base" | "cover_letter";
 
 /** Interview prep for a job is kept in the same table under this kind (see src/server/interview/prep.ts). */
 export const INTERVIEW_PREP_KIND = "interview_prep";
+/** Practice for technical tests (src/server/practice/store.ts), kept in the same table. */
+export const PRACTICE_KIND = "practice";
+const NOT_CV_KINDS: string[] = [INTERVIEW_PREP_KIND, PRACTICE_KIND];
 
 interface StoredBase {
   id: number;
@@ -93,8 +96,8 @@ export function getCvDocument(db: Db, userId: number, id: number): StoredCvDocum
     .from(cvDocuments)
     .where(and(eq(cvDocuments.userId, userId), eq(cvDocuments.id, id)))
     .get();
-  // Interview prep shares the table but isn't a CV document: it can't be edited, exported or revised.
-  return row && row.kind !== INTERVIEW_PREP_KIND ? toStored(row) : null;
+  // Interview prep and practice share the table but aren't CV documents: they can't be edited, exported or revised.
+  return row && !NOT_CV_KINDS.includes(row.kind) ? toStored(row) : null;
 }
 
 export function latestCvDocument(db: Db, userId: number, kind: "cv", jobId: number): StoredCv | null;

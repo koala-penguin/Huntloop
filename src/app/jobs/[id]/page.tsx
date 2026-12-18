@@ -38,6 +38,8 @@ import { CvWorkspace, ProceedButton } from "@/components/cv/cv-workspace";
 import { CoverLetterPanel } from "@/components/cv/cover-letter-panel";
 import { InterviewPrepPanel } from "@/components/interview/interview-prep-panel";
 import { interviewPrepPanelData } from "@/server/interview/view";
+import { PracticePanel } from "@/components/practice/practice-panel";
+import { practicePanelData } from "@/server/practice/view";
 
 import { AI_ERROR_CODES } from "@/shared/ai-errors";
 import { resolveTaskModel, type Connection } from "@/shared/ai-settings";
@@ -112,6 +114,7 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
   const tLetter = await getTranslations("coverLetter");
   const letter = coverLetterPanelData(db, user.id, job, fit, { paragraphLabel: (number) => tLetter("paragraph", { number }) });
   const interviewPrep = interviewPrepPanelData(db, user.id, job, fit);
+  const practice = practicePanelData(db, user.id, job, fit);
   const proceeded = ["applying", "applied", "interviewing", "offer"].includes(job.status);
   const tabParam = typeof query.tab === "string" ? query.tab : null;
 
@@ -319,7 +322,7 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
           {translating && <TranslateReport jobId={job.id} />}
           <SimpleTabs
             key={tabParam ?? ""}
-            defaultValue={tabParam && ["fit", "posting", "employer", "chat", "cv", "letter", "interview", "history"].includes(tabParam) ? tabParam : fit.score && assessment ? "fit" : "posting"}
+            defaultValue={tabParam && ["fit", "posting", "employer", "chat", "cv", "letter", "interview", "practice", "history"].includes(tabParam) ? tabParam : fit.score && assessment ? "fit" : "posting"}
             tabs={[
               ...(fit.score && assessment
                 ? [
@@ -409,6 +412,11 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
                     view={interviewPrep}
                   />
                 ),
+              },
+              {
+                value: "practice",
+                label: t("tabPractice"),
+                content: <PracticePanel key={`${practice.doc?.id ?? "none"}:${taskRefs.practice.active ?? ""}`} jobId={job.id} task={taskRefs.practice} view={practice} />,
               },
               {
                 value: "history",

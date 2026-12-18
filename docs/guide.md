@@ -122,6 +122,11 @@ except motivation it outlines an answer in STAR form (situation, task, action, r
 facts, checked like a CV line, and says which parts your record doesn't cover so you can fill them in from memory.
 Outlines are notes to practise from, not scripts, and preparing again keeps the earlier versions.
 
+The job's **Practice** tab writes practice questions for a technical test on the skills the posting asks for (coding,
+design, concepts and scenarios, from warm-ups to stretch questions), with warm-ups for skills you haven't shown yet.
+Each has a worked answer and what a reviewer looks for, hidden until you open it so you can try first. Practice is
+written from the posting alone, so nothing in it becomes part of your profile or CV.
+
 ## Pipeline and dashboard
 
 The **Pipeline** board shows every job you're pursuing by stage and how long it has sat there, and reminds you to follow
@@ -321,4 +326,4 @@ tests/            unit/ (Vitest), e2e/ (Playwright), live/ (opt-in)
 
 ## What's next
 
-Adjusting the tier weights from real outcomes, and practice for technical tests. The [roadmap](ROADMAP.md) breaks these into steps and shows where each one stands.
+Adjusting the tier weights from real outcomes. The [roadmap](ROADMAP.md) breaks these into steps and shows where each one stands.

@@ -700,6 +700,7 @@
     "tabCv": "CV",
     "tabLetter": "자기소개서",
     "tabInterview": "면접 준비",
+    "tabPractice": "연습",
     "tabHistory": "기록"
   },
   "jobStatus": {
@@ -2014,6 +2015,32 @@
     "missingParts": "기록에 없는 부분: {parts}. 실제로 있었던 일만 기억을 떠올려 채워 주세요.",
     "ownWords": "이 질문은 직접 답해 주세요. 지원하는 이유는 본인만 말할 수 있습니다.",
     "noOutline": "기록에서 이 질문에 맞는 사례를 찾지 못했습니다. 면접 전에 사례를 하나 생각해 두세요."
+  },
+  "practice": {
+    "title": "기술 테스트 연습",
+    "description": "공고가 요구하는 기술에 맞춘 연습 문제입니다. 문제마다 풀이와 평가자가 보는 점이 함께 있습니다. 공고만 보고 만들기 때문에, 여기서 한 연습은 프로필이나 CV에 들어가지 않습니다.",
+    "write": "연습 문제 만들기",
+    "rewrite": "새 문제 세트 만들기",
+    "costHint": "Opus 기준 약 $0.05–0.20입니다.",
+    "writing": "연습 문제를 만드는 중…",
+    "needsAnalysis": "연습 문제를 만들려면 공고 분석이 끝날 때까지 기다려 주세요.",
+    "stale": "이 문제를 만든 뒤로 공고가 다시 분석되었습니다.",
+    "unpractised": "아직 이 필수 기술을 연습하는 문제가 없습니다: {terms}.",
+    "listTitle": "연습 문제 {count}개 (버전 {version})",
+    "listHint": "풀이를 열기 전에 먼저 직접 풀어 보세요.",
+    "showAnswer": "풀이 보기",
+    "keyPoints": "평가자가 보는 점",
+    "level": {
+      "warmup": "워밍업",
+      "core": "핵심",
+      "stretch": "심화"
+    },
+    "format": {
+      "coding": "코딩",
+      "design": "설계",
+      "concept": "개념",
+      "scenario": "상황"
+    }
   },
   "letterDocument": {
     "recipient": "{company} 귀중",

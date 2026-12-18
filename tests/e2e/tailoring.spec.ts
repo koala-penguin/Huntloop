@@ -7,8 +7,8 @@ import { expect, test } from "./fixtures";
 const POSTING = fs.readFileSync(path.join(__dirname, "../fixtures/postings/screenshot-posting.txt"), "utf8");
 
 test("proceed → tailored CV with a flagged line → resolve → download DOCX and PDF; LinkedIn text", async ({ page }) => {
-  // One long journey through four background tasks (CV twice, letter, interview prep) plus LinkedIn.
-  test.setTimeout(120_000);
+  // One long journey through five background tasks (CV twice, letter, interview prep, practice) plus LinkedIn.
+  test.setTimeout(150_000);
   await page.goto("/jobs");
   await page.getByRole("textbox", { name: "Job link or posting text" }).fill(POSTING);
   await page.getByRole("button", { name: "Add job" }).click();
@@ -77,6 +77,16 @@ test("proceed → tailored CV with a flagged line → resolve → download DOCX 
   await expect(prep.getByText("Why do you want to work at")).toBeVisible();
   await expect(prep.locator("[data-outline]").first()).toBeVisible();
   await expect(prep.getByText("Situation").first()).toBeVisible();
+
+  // Practice for a technical test: questions on the posting's skills, worked answers hidden until opened.
+  await page.goto(page.url().replace(/\?.*$/, "?tab=practice"));
+  await page.getByRole("button", { name: "Write practice questions" }).click();
+  const practice = page.locator("[data-practice-questions]");
+  await expect(practice.getByRole("heading", { name: /practice questions? \(version 1\)/ })).toBeVisible({ timeout: 45_000 });
+  const firstAnswer = practice.locator("details").first();
+  await expect(firstAnswer.getByText("What a reviewer looks for")).toBeHidden();
+  await firstAnswer.getByText("Show the worked answer").click();
+  await expect(firstAnswer.getByText("What a reviewer looks for")).toBeVisible();
 
   // LinkedIn profile text for the target roles, with character counters and copy buttons.
   await page.goto("/profile?tab=linkedin");

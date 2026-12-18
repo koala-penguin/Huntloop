@@ -5,6 +5,7 @@ import { PROCESS_JOB_TASK } from "../tasks/handlers/process-job";
 import { FIND_EMPLOYER_POSTING_TASK } from "../tasks/handlers/find-employer-posting";
 import { COVER_LETTER_TASK, TAILOR_CV_TASK } from "../tasks/handlers/tailor-cv";
 import { INTERVIEW_PREP_TASK } from "../tasks/handlers/interview-prep";
+import { PRACTICE_TASK } from "../tasks/handlers/practice";
 import { activeJobTask, activeTaskForJob } from "./intake";
 import { activeResearchTask, COMPANY_RESEARCH_TASK } from "../research/company";
 import type { JobTaskRefs, TaskRef, TaskStatus } from "@/shared/job-tasks";
@@ -34,5 +35,6 @@ export function jobTaskRefs(db: Db, userId: number, job: JobRow): JobTaskRefs {
     tailoring: ref(db, userId, TAILOR_CV_TASK, "jobId", job.id, activeTaskForJob(db, userId, TAILOR_CV_TASK, job.id)),
     coverLetter: ref(db, userId, COVER_LETTER_TASK, "jobId", job.id, activeTaskForJob(db, userId, COVER_LETTER_TASK, job.id)),
     interviewPrep: ref(db, userId, INTERVIEW_PREP_TASK, "jobId", job.id, activeTaskForJob(db, userId, INTERVIEW_PREP_TASK, job.id)),
+    practice: ref(db, userId, PRACTICE_TASK, "jobId", job.id, activeTaskForJob(db, userId, PRACTICE_TASK, job.id)),
   };
 }

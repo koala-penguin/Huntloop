@@ -700,6 +700,7 @@
     "tabCv": "CV",
     "tabLetter": "Cover letter",
     "tabInterview": "Interview prep",
+    "tabPractice": "Practice",
     "tabHistory": "History"
   },
   "jobStatus": {
@@ -2014,6 +2015,32 @@
     "missingParts": "Not in your record: {parts}. Fill these in from memory, and only with what really happened.",
     "ownWords": "Answer this one in your own words: your reasons for wanting the job are yours.",
     "noOutline": "Huntloop found no example in your record for this one. Think of one before the interview."
+  },
+  "practice": {
+    "title": "Practice for technical tests",
+    "description": "Practice questions on the skills this posting asks for, each with a worked answer and what a reviewer looks for. They're written from the posting alone: your answers here are practice, never part of your profile or CV.",
+    "write": "Write practice questions",
+    "rewrite": "Write a new set",
+    "costHint": "About $0.05–0.20 with Opus.",
+    "writing": "Writing practice questions…",
+    "needsAnalysis": "Wait for the posting to be analysed before writing practice questions.",
+    "stale": "This posting has been analysed again since these questions were written.",
+    "unpractised": "No question practises these must-have skills yet: {terms}.",
+    "listTitle": "{count, plural, one {# practice question} other {# practice questions}} (version {version})",
+    "listHint": "Try each one before you open the worked answer.",
+    "showAnswer": "Show the worked answer",
+    "keyPoints": "What a reviewer looks for",
+    "level": {
+      "warmup": "Warm-up",
+      "core": "Core",
+      "stretch": "Stretch"
+    },
+    "format": {
+      "coding": "Coding",
+      "design": "Design",
+      "concept": "Concept",
+      "scenario": "Scenario"
+    }
   },
   "letterDocument": {
     "recipient": "Hiring team, {company}",

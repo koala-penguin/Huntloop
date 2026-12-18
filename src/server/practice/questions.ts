@@ -1,6 +1,8 @@
 import type { AiContext } from "../ai/client";
 import { practiceSkills, writePracticeQuestions } from "../ai/tasks/practice-questions";
-import { prepContext } from "../interview/questions";
+import { getJob } from "../repo/jobs";
+import { loadJobFit } from "../jobs/fit";
+import { UserFacingError } from "../errors";
 import { cvLanguageFor } from "../cv/assemble";
 import type { PostingAnalysis, ScoreResult } from "@/shared/schemas/job";
 import type { CvLanguage } from "@/shared/schemas/cv";
@@ -53,13 +55,17 @@ export interface PracticeDraft {
 
 /** Practice questions for one job, in the posting's language. Not stored yet: the practice tab will keep them. */
 export async function practiceQuestionsForJob(ctx: AiContext, jobId: number): Promise<PracticeDraft> {
-  const c = prepContext(ctx.db, ctx.userId, jobId);
-  const { language } = cvLanguageFor(c.fit.analysis.language);
+  // Practice needs the posting, not a profile.
+  const job = getJob(ctx.db, ctx.userId, jobId);
+  if (!job) throw new UserFacingError("not_found");
+  const fit = loadJobFit(ctx.db, ctx.userId, job);
+  if (!fit) throw new UserFacingError("not_analyzed");
+  const { language } = cvLanguageFor(fit.analysis.language);
   const { output, model, simulated } = await writePracticeQuestions(ctx, {
-    job: { title: c.job.title, company: c.job.companyName },
-    analysis: c.fit.analysis,
-    score: c.fit.score,
+    job: { title: job.title, company: job.companyName },
+    analysis: fit.analysis,
+    score: fit.score,
     language,
   });
-  return { language, ...checkPracticeQuestions(output, c.fit.analysis, c.fit.score), model, simulated };
+  return { language, ...checkPracticeQuestions(output, fit.analysis, fit.score), model, simulated };
 }

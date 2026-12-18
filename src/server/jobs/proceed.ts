@@ -5,6 +5,7 @@ import type { CvLanguage } from "@/shared/schemas/cv";
 import { enqueueTask } from "../tasks/runner";
 import { COVER_LETTER_TASK, LINKEDIN_PROFILE_TASK, TAILOR_CV_TASK } from "../tasks/handlers/tailor-cv";
 import { INTERVIEW_PREP_TASK } from "../tasks/handlers/interview-prep";
+import { PRACTICE_TASK } from "../tasks/handlers/practice";
 import { getJob, setJobStatus } from "../repo/jobs";
 import { getCurrentProfile } from "../repo/profile";
 import { latestCvDocument } from "../repo/cv-documents";
@@ -76,4 +77,14 @@ export function startInterviewPrep(db: Db, userId: number, jobId: number): numbe
   if (!job) throw new UserFacingError("not_found");
   if (!job.analysisId) throw new UserFacingError("not_analyzed");
   return enqueueTask(db, userId, INTERVIEW_PREP_TASK, { jobId }).id;
+}
+
+/** Queues practice questions for one job's skills, unless a set is already being written. Needs no profile. */
+export function startPractice(db: Db, userId: number, jobId: number): number {
+  const running = activeTaskForJob(db, userId, PRACTICE_TASK, jobId);
+  if (running) return running;
+  const job = getJob(db, userId, jobId);
+  if (!job) throw new UserFacingError("not_found");
+  if (!job.analysisId) throw new UserFacingError("not_analyzed");
+  return enqueueTask(db, userId, PRACTICE_TASK, { jobId }).id;
 }

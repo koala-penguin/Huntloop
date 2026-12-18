@@ -11,6 +11,11 @@ import { checkPracticeQuestions, practiceQuestionsForJob } from "@/server/practi
 import { buildPracticeMessages, practiceSkills } from "@/server/ai/tasks/practice-questions";
 import { MAX_PRACTICE_QUESTIONS, type PracticeOutput } from "@/shared/schemas/practice";
 import { defaultPreferences } from "@/shared/schemas/preferences";
+import { latestPractice, writePracticeForJob } from "@/server/practice/store";
+import { practicePanelData } from "@/server/practice/view";
+import { startPractice } from "@/server/jobs/proceed";
+import { runPractice } from "@/server/tasks/handlers/practice";
+import { getCvDocument } from "@/server/repo/cv-documents";
 import { testDb } from "../helpers/db";
 import { CV_TEXT } from "../helpers/scoring";
 import { tailoringProfile } from "../helpers/tailoring";
@@ -80,5 +85,41 @@ describe("practice questions", () => {
     expect(questions[0]).toMatchObject({ id: "p1", question: "What is it?", requirementIds: [first.id], keyPoints: ["a"] });
     expect(questions[1].question).toBe("Filler 0?");
     expect(unpractised).toEqual(skills.filter((s) => s.kind !== "nice" && s.id !== first.id).map((s) => s.id));
+  });
+});
+
+describe("practice tab", () => {
+  it("stores practice sets as versions, shows them on the job's tab and needs no profile", async () => {
+    const { db, userId } = testDb();
+    const ctx = { db, userId };
+    const job = await processJob(ctx, createJob(db, userId, { source: "paste", rawText: DEMO_SCREENSHOT_POSTING }));
+    const row = () => getJob(db, userId, job.id)!;
+    expect(practicePanelData(db, userId, row(), loadJobFit(db, userId, row()))).toMatchObject({ doc: null, canWrite: true });
+
+    const first = await writePracticeForJob(ctx, job.id);
+    const second = await writePracticeForJob(ctx, job.id);
+    expect([first.version, second.version]).toEqual([1, 2]);
+    expect(latestPractice(db, userId, job.id)!.id).toBe(second.id);
+    // Not a CV document: the CV routes can't open, edit or export it.
+    expect(getCvDocument(db, userId, second.id)).toBeNull();
+
+    const view = practicePanelData(db, userId, row(), loadJobFit(db, userId, row()));
+    expect(view.doc).toMatchObject({ version: 2, simulated: true, language: "en" });
+    expect(view.stale).toBe(false);
+    expect(view.questions.length).toBe(second.content.questions.length);
+    expect(view.questions.every((q) => q.workedAnswer && q.skills.length > 0)).toBe(true);
+    expect(view.unpractised).toEqual([]);
+  });
+
+  it("runs in the background once per job at a time", async () => {
+    const { db, userId, job } = await setup();
+    const id = startPractice(db, userId, job.id);
+    expect(startPractice(db, userId, job.id)).toBe(id);
+    const progress: unknown[] = [];
+    const result = await runPractice({ db, userId, payload: { jobId: job.id }, progress: (p: unknown) => progress.push(p), signal: new AbortController().signal } as never);
+    expect(result).toMatchObject({ version: 1 });
+    expect(result.questions).toBeGreaterThan(0);
+    expect(progress).toEqual([{ stage: "writing" }]);
+    expect(() => startPractice(db, userId, 99999)).toThrow("not_found");
   });
 });
