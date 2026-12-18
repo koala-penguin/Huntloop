@@ -2,6 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import type { Db } from "../db/database";
 import { jobEvents, jobs, type JobRow } from "../db/schema";
 import { listJobs } from "../repo/jobs";
+import { jobIdsWithInterviewPrep } from "../interview/prep";
 import type { ScoreResult } from "@/shared/schemas/job";
 import { FOLLOW_UP_AFTER_DAYS, MIN_APPLICATIONS_FOR_RATE, PIPELINE_COLUMNS, type StatusEventData } from "@/shared/schemas/pipeline";
 
@@ -20,6 +21,8 @@ export interface PipelineCard {
   appliedAt: Date | null;
   /** Applied a while ago and nothing has changed since: suggest following up. */
   followUp: boolean;
+  /** An interview is coming and there's no interview prep yet: offer to prepare. */
+  prepare: boolean;
 }
 
 export interface PipelineBoard {
@@ -27,7 +30,7 @@ export interface PipelineBoard {
   counts: { new: number; rejected: number; archived: number };
 }
 
-function card(job: JobRow, now: Date): PipelineCard {
+function card(job: JobRow, now: Date, prepared: Set<number>): PipelineCard {
   const since = job.statusChangedAt ?? job.updatedAt ?? job.createdAt;
   const daysInStage = Math.max(0, Math.floor((now.getTime() - since.getTime()) / DAY));
   return {
@@ -40,6 +43,7 @@ function card(job: JobRow, now: Date): PipelineCard {
     daysInStage,
     appliedAt: job.appliedAt,
     followUp: job.status === "applied" && daysInStage >= FOLLOW_UP_AFTER_DAYS,
+    prepare: job.status === "interviewing" && !!job.analysisId && !prepared.has(job.id),
   };
 }
 
@@ -48,8 +52,9 @@ export function pipelineBoard(db: Db, userId: number, now = new Date()): Pipelin
   const all = listJobs(db, userId, { showIneligible: true });
   const columns = Object.fromEntries(PIPELINE_COLUMNS.map((c) => [c, [] as PipelineCard[]])) as PipelineBoard["columns"];
   const counts = { new: 0, rejected: 0, archived: 0 };
+  const prepared = jobIdsWithInterviewPrep(db, userId);
   for (const job of all) {
-    if (job.status in columns) columns[job.status as keyof typeof columns].push(card(job, now));
+    if (job.status in columns) columns[job.status as keyof typeof columns].push(card(job, now, prepared));
     else if (job.status in counts) counts[job.status as keyof typeof counts]++;
   }
   return { columns, counts };

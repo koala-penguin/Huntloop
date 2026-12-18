@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BellRing } from "lucide-react";
+import { BellRing, MessagesSquare } from "lucide-react";
 import { appContext } from "@/server/context";
 import { componentOutcomes, outcomeStats, pipelineBoard, tierOrderFlags, type PipelineCard } from "@/server/pipeline/outcomes";
 import { MIN_APPLICATIONS_FOR_RATE, PIPELINE_COLUMNS } from "@/shared/schemas/pipeline";
@@ -48,6 +48,12 @@ export default async function PipelinePage() {
           <BellRing className="size-3.5" aria-hidden />
           {t("followUp", { days: job.daysInStage })}
         </p>
+      )}
+      {job.prepare && (
+        <Link href={`/jobs/${job.id}?tab=interview`} className="flex items-center gap-1 text-xs text-accent hover:underline" data-prepare>
+          <MessagesSquare className="size-3.5" aria-hidden />
+          {t("prepare")}
+        </Link>
       )}
       <StatusSelect jobId={job.id} status={job.status} compact />
     </li>

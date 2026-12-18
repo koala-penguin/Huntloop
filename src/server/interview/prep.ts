@@ -1,4 +1,4 @@
-import { and, desc, eq, max } from "drizzle-orm";
+import { and, desc, eq, isNotNull, max } from "drizzle-orm";
 import type { Db } from "../db/database";
 import { cvDocuments, type JobRow } from "../db/schema";
 import type { AiContext } from "../ai/client";
@@ -60,6 +60,16 @@ function toStored(row: typeof cvDocuments.$inferSelect): StoredInterviewPrep {
 export function latestInterviewPrep(db: Db, userId: number, jobId: number): StoredInterviewPrep | null {
   const row = db.select().from(cvDocuments).where(owner(userId, jobId)).orderBy(desc(cvDocuments.version)).limit(1).get();
   return row ? toStored(row) : null;
+}
+
+/** The jobs that have interview prep, for showing which interviews still need it. */
+export function jobIdsWithInterviewPrep(db: Db, userId: number): Set<number> {
+  const rows = db
+    .selectDistinct({ jobId: cvDocuments.jobId })
+    .from(cvDocuments)
+    .where(and(eq(cvDocuments.userId, userId), eq(cvDocuments.kind, INTERVIEW_PREP_KIND), isNotNull(cvDocuments.jobId)))
+    .all();
+  return new Set(rows.map((r) => r.jobId!));
 }
 
 /** True when the profile or the posting's analysis changed after this prep was written. */

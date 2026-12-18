@@ -120,7 +120,8 @@ The job's **Interview prep** tab lists the questions that employer is likely to 
 requirement, ones that probe the gaps in your fit, and a couple about motivation and how you work. For each question
 except motivation it outlines an answer in STAR form (situation, task, action, result) from your own CV and confirmed
 facts, checked like a CV line, and says which parts your record doesn't cover so you can fill them in from memory.
-Outlines are notes to practise from, not scripts, and preparing again keeps the earlier versions.
+Outlines are notes to practise from, not scripts, and preparing again keeps the earlier versions. When you move a job
+to Interviewing and haven't prepared yet, its page and its pipeline card offer to.
 
 The job's **Practice** tab writes practice questions for a technical test on the skills the posting asks for (coding,
 design, concepts and scenarios, from warm-ups to stretch questions), with warm-ups for skills you haven't shown yet.

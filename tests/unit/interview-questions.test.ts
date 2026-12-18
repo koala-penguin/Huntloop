@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEMO_SCREENSHOT_POSTING } from "@/server/ai/fake/generators/jobs";
 import { saveProfileVersion, savePreferences } from "@/server/repo/profile";
-import { createJob, getJob } from "@/server/repo/jobs";
+import { createJob, getJob, setJobStatus } from "@/server/repo/jobs";
 import { processJob } from "@/server/jobs/pipeline";
 import { loadJobFit } from "@/server/jobs/fit";
 import { checkInterviewQuestions, interviewQuestionsForJob } from "@/server/interview/questions";
@@ -19,6 +19,7 @@ import { startInterviewPrep } from "@/server/jobs/proceed";
 import { runInterviewPrep } from "@/server/tasks/handlers/interview-prep";
 import { getCvDocument } from "@/server/repo/cv-documents";
 import { getTask } from "@/server/tasks/runner";
+import { pipelineBoard } from "@/server/pipeline/outcomes";
 import { MAX_INTERVIEW_QUESTIONS, type InterviewQuestion, type InterviewQuestionsOutput } from "@/shared/schemas/interview";
 import { defaultPreferences } from "@/shared/schemas/preferences";
 import { testDb } from "../helpers/db";
@@ -214,5 +215,20 @@ describe("interview prep tab", () => {
     expect(result.questions).toBeGreaterThan(2);
     expect(progress).toEqual([{ stage: "questions" }, { stage: "outlines" }]);
     expect(() => startInterviewPrep(db, userId, 99999)).toThrow("not_found");
+  });
+});
+
+describe("offering interview prep", () => {
+  it("flags interviewing jobs without prep on the pipeline until prep is written", async () => {
+    const { db, userId, ctx, job } = await setup();
+    const unanalysed = createJob(db, userId, { source: "paste", title: "No posting yet", companyName: "Acme" });
+    setJobStatus(db, userId, job.id, "applied");
+    expect(pipelineBoard(db, userId).columns.applied[0].prepare).toBe(false);
+    setJobStatus(db, userId, job.id, "interviewing");
+    setJobStatus(db, userId, unanalysed.id, "interviewing");
+    const prepare = () => Object.fromEntries(pipelineBoard(db, userId).columns.interviewing.map((c) => [c.id, c.prepare]));
+    expect(prepare()).toEqual({ [job.id]: true, [unanalysed.id]: false });
+    await writeInterviewPrepForJob(ctx, job.id);
+    expect(prepare()).toEqual({ [job.id]: false, [unanalysed.id]: false });
   });
 });

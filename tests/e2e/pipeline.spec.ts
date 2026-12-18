@@ -32,7 +32,10 @@ test("pipeline: move a job through stages with outcomes, see its history and how
   await card.getByRole("combobox", { name: "Status" }).selectOption("interviewing");
   await card.getByRole("textbox", { name: "Round" }).fill("Phone screen");
   await card.getByRole("button", { name: "Save" }).click();
-  await expect(page.locator('[data-pipeline-column="interviewing"]').locator("[data-pipeline-job]").filter({ hasText: "Pipeline Test Co" })).toBeVisible();
+  const interviewing = page.locator('[data-pipeline-column="interviewing"]').locator("[data-pipeline-job]").filter({ hasText: "Pipeline Test Co" });
+  await expect(interviewing).toBeVisible();
+  // An interview with no prep yet: the card offers to prepare.
+  await expect(interviewing.getByRole("link", { name: "Prepare for the interview" })).toHaveAttribute("href", /tab=interview/);
 
   // Outcomes by tier at application time.
   await expect(page.getByRole("heading", { name: "What your outcomes say" })).toBeVisible();

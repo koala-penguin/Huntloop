@@ -38,8 +38,6 @@ Both practice items are done (see below).
 Sections 1 to 5 are done apart from tuning the tier weights, which waits until people have recorded enough
 applications. These follow on from them, smallest first.
 
-- [ ] **Prepare when an interview is booked.** When a job moves to *Interviewing* and has no interview prep yet, the
-  job page and the pipeline card offer to prepare, in both languages.
 - [ ] **Practice notes on interview questions.** Let the user write their own answer notes under each likely question
   and mark it practised. The notes stay theirs: they're never checked or fed back into the profile.
 - [ ] **Interview prep in Korean end to end.** A browser test that runs a Korean posting through the interview prep and
@@ -49,6 +47,9 @@ applications. These follow on from them, smallest first.
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Prepare when an interview is booked.** A job in *Interviewing* with no interview prep shows a notice on its
+  page and a "Prepare for the interview" link on its pipeline card, in both languages, until prep is written.
+  (Sprint 2026-12-19 PR)
 - [x] **Practice tab.** Each job has a Practice tab in English and Korean that writes practice sets in the background
   (no profile needed), keeps every version, hides worked answers until opened, lists must-have skills left
   unpractised, and says when the posting has been analysed again since. (Sprint 2026-12-19 PR)

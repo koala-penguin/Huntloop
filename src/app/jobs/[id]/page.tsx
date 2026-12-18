@@ -320,6 +320,14 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
             </Alert>
           )}
           {translating && <TranslateReport jobId={job.id} />}
+          {job.status === "interviewing" && !interviewPrep.doc && interviewPrep.canWrite && tabParam !== "interview" && (
+            <Alert tone="neutral" data-prepare-interview>
+              {t("prepareInterview")}{" "}
+              <Link href={`/jobs/${job.id}?tab=interview`} className="underline">
+                {t("prepareInterviewLink")}
+              </Link>
+            </Alert>
+          )}
           <SimpleTabs
             key={tabParam ?? ""}
             defaultValue={tabParam && ["fit", "posting", "employer", "chat", "cv", "letter", "interview", "practice", "history"].includes(tabParam) ? tabParam : fit.score && assessment ? "fit" : "posting"}
