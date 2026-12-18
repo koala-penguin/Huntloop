@@ -117,7 +117,10 @@ up after two quiet weeks. When you move a job to Applied, Interviewing, Offer or
 (the date, how you applied, which interview round). Over time it shows how often each tier actually led to an
 interview, which is a first step towards checking Huntloop's ratings against what really happens. A tier's interview
 rate appears once it has five applications; before that you see the count and "too few to tell". If a lower tier
-led to interviews more often than a higher one, the page says so: the tiers may not fit your field.
+led to interviews more often than a higher one, the page says so: the tiers may not fit your field. Once five
+applications have reached an interview and five were turned down without one, a second table compares the parts of the
+score (must-haves, level and years, recent roles, nice-to-haves, keywords) between the two groups, using each job's
+current score. It is a report only; Huntloop never changes its weights from it.
 
 ![Pipeline board](screenshots/en/05-pipeline.png)
 

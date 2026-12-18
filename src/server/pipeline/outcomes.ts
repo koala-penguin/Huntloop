@@ -2,6 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import type { Db } from "../db/database";
 import { jobEvents, jobs, type JobRow } from "../db/schema";
 import { listJobs } from "../repo/jobs";
+import type { ScoreResult } from "@/shared/schemas/job";
 import { FOLLOW_UP_AFTER_DAYS, MIN_APPLICATIONS_FOR_RATE, PIPELINE_COLUMNS, type StatusEventData } from "@/shared/schemas/pipeline";
 
 const DAY = 86_400_000;
@@ -63,11 +64,16 @@ export interface TierOutcome {
   enough: boolean;
 }
 
-/**
- * How Interview Chance tiers turned out: for each job the user applied to, the tier it had when they
- * applied, and whether it reached an interview or an offer. The start of calibrating the tiers.
- */
-export function outcomeStats(db: Db, userId: number): TierOutcome[] {
+interface ApplicationOutcome {
+  tier: string;
+  interview: boolean;
+  offer: boolean;
+  /** Turned down (at any stage). */
+  rejected: boolean;
+}
+
+/** Every job the user applied to (or was interviewed for), with its tier when they applied and how far it went. */
+function applicationOutcomes(db: Db, userId: number): Map<number, ApplicationOutcome> {
   const rows = db
     .select({ jobId: jobEvents.jobId, toValue: jobEvents.toValue, data: jobEvents.data, tier: jobs.tier })
     .from(jobEvents)
@@ -75,19 +81,31 @@ export function outcomeStats(db: Db, userId: number): TierOutcome[] {
     .where(and(eq(jobs.userId, userId), eq(jobEvents.type, "status")))
     .orderBy(asc(jobEvents.id))
     .all();
-  const perJob = new Map<number, { tier: string; interview: boolean; offer: boolean }>();
+  const perJob = new Map<number, ApplicationOutcome>();
   for (const row of rows) {
     const data = (row.data ?? {}) as StatusEventData;
     let entry = perJob.get(row.jobId);
     if (!entry && ["applied", "interviewing", "offer"].includes(row.toValue ?? "")) {
-      entry = { tier: data.snapshot?.tier ?? row.tier ?? "unscored", interview: false, offer: false };
+      entry = { tier: data.snapshot?.tier ?? row.tier ?? "unscored", interview: false, offer: false, rejected: false };
       perJob.set(row.jobId, entry);
     }
     if (!entry) continue;
     if (row.toValue === "interviewing" || row.toValue === "offer") entry.interview = true;
     if (row.toValue === "offer") entry.offer = true;
-    if (row.toValue === "rejected" && ["after_interview", "after_offer"].includes(data.outcome?.stage ?? "")) entry.interview = true;
+    if (row.toValue === "rejected") {
+      entry.rejected = true;
+      if (["after_interview", "after_offer"].includes(data.outcome?.stage ?? "")) entry.interview = true;
+    }
   }
+  return perJob;
+}
+
+/**
+ * How Interview Chance tiers turned out: for each job the user applied to, the tier it had when they
+ * applied, and whether it reached an interview or an offer. The start of calibrating the tiers.
+ */
+export function outcomeStats(db: Db, userId: number): TierOutcome[] {
+  const perJob = applicationOutcomes(db, userId);
   const order = [...TIER_ORDER, "unscored"];
   const byTier = new Map<string, TierOutcome>();
   for (const e of perJob.values()) {
@@ -123,6 +141,43 @@ export function tierOrderFlags(stats: TierOutcome[]): TierOrderFlag[] {
     }
   }
   return flags;
+}
+
+export type ScoreComponent = keyof ScoreResult["components"];
+
+export interface ComponentOutcomes {
+  /** Applications with a known outcome in each group (pending ones are left out). */
+  interviewed: number;
+  notInterviewed: number;
+  /** Both groups have enough applications to compare. */
+  enough: boolean;
+  /** Average of each score component (0 to 1) in each group, from the job's current score. Null when a group is empty. */
+  rows: Array<{ component: ScoreComponent; interviewed: number | null; notInterviewed: number | null }>;
+}
+
+const COMPONENTS: ScoreComponent[] = ["mustHaves", "seniority", "relevance", "niceToHaves", "keywords"];
+
+/**
+ * Which part of the score went with interviews: each component's average for applications that reached an
+ * interview against those turned down without one. A report only; the weights are never changed from it.
+ */
+export function componentOutcomes(db: Db, userId: number): ComponentOutcomes {
+  const perJob = applicationOutcomes(db, userId);
+  const groups: Record<"interviewed" | "notInterviewed", ScoreResult["components"][]> = { interviewed: [], notInterviewed: [] };
+  for (const [jobId, outcome] of perJob) {
+    const group = outcome.interview ? "interviewed" : outcome.rejected ? "notInterviewed" : null;
+    if (!group) continue;
+    const scoreData = db.select({ scoreData: jobs.scoreData }).from(jobs).where(eq(jobs.id, jobId)).get()?.scoreData as ScoreResult | null | undefined;
+    if (scoreData?.components) groups[group].push(scoreData.components);
+  }
+  const average = (list: ScoreResult["components"][], key: ScoreComponent) =>
+    list.length ? list.reduce((sum, c) => sum + c[key], 0) / list.length : null;
+  return {
+    interviewed: groups.interviewed.length,
+    notInterviewed: groups.notInterviewed.length,
+    enough: groups.interviewed.length >= MIN_APPLICATIONS_FOR_RATE && groups.notInterviewed.length >= MIN_APPLICATIONS_FOR_RATE,
+    rows: COMPONENTS.map((component) => ({ component, interviewed: average(groups.interviewed, component), notInterviewed: average(groups.notInterviewed, component) })),
+  };
 }
 
 export interface HistoryEntry {

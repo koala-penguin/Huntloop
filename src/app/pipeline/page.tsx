@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { BellRing } from "lucide-react";
 import { appContext } from "@/server/context";
-import { outcomeStats, pipelineBoard, tierOrderFlags, type PipelineCard } from "@/server/pipeline/outcomes";
+import { componentOutcomes, outcomeStats, pipelineBoard, tierOrderFlags, type PipelineCard } from "@/server/pipeline/outcomes";
 import { MIN_APPLICATIONS_FOR_RATE, PIPELINE_COLUMNS } from "@/shared/schemas/pipeline";
 import { TIERS } from "@/shared/schemas/job";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +23,8 @@ export default async function PipelinePage() {
   const board = pipelineBoard(db, user.id);
   const stats = outcomeStats(db, user.id);
   const outOfOrder = tierOrderFlags(stats);
+  const byComponent = componentOutcomes(db, user.id);
+  const percent = (value: number | null) => (value === null ? "–" : t("percent", { percent: Math.round(value * 100) }));
   const tierName = (tier: string) => ((TIERS as readonly string[]).includes(tier) ? tFit(`tier.${tier as Tier}`) : t("unscored"));
   const total = PIPELINE_COLUMNS.reduce((n, c) => n + board.columns[c].length, 0);
 
@@ -132,6 +134,39 @@ export default async function PipelinePage() {
                 <li key={`${flag.higher}-${flag.lower}`}>{t("statsOutOfOrder", { higher: tierName(flag.higher), lower: tierName(flag.lower) })}</li>
               ))}
             </ul>
+          )}
+        </Card>
+      )}
+
+      {byComponent.interviewed + byComponent.notInterviewed > 0 && (
+        <Card data-component-outcomes>
+          <CardHeader>
+            <CardTitle>{t("componentsTitle")}</CardTitle>
+            <CardDescription>{t("componentsDescription")}</CardDescription>
+          </CardHeader>
+          {byComponent.enough ? (
+            <table className="w-full text-left text-sm">
+              <thead className="text-xs text-muted">
+                <tr>
+                  <th className="py-1 font-medium">{t("componentsColumn")}</th>
+                  <th className="py-1 font-medium">{t("componentsInterviewed", { count: byComponent.interviewed })}</th>
+                  <th className="py-1 font-medium">{t("componentsNotInterviewed", { count: byComponent.notInterviewed })}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {byComponent.rows.map((row) => (
+                  <tr key={row.component} className="border-t border-border" data-component={row.component}>
+                    <td className="py-1.5">{tFit(`component.${row.component}`)}</td>
+                    <td className="py-1.5">{percent(row.interviewed)}</td>
+                    <td className="py-1.5">{percent(row.notInterviewed)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <p className="text-sm text-muted">
+              {t("componentsTooFew", { min: MIN_APPLICATIONS_FOR_RATE, interviewed: byComponent.interviewed, notInterviewed: byComponent.notInterviewed })}
+            </p>
           )}
         </Card>
       )}

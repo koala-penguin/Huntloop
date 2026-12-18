@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createJob, getJob, setJobStatus, updateJob } from "@/server/repo/jobs";
-import { jobHistory, outcomeStats, pipelineBoard, tierOrderFlags, type TierOutcome } from "@/server/pipeline/outcomes";
+import { componentOutcomes, jobHistory, outcomeStats, pipelineBoard, tierOrderFlags, type TierOutcome } from "@/server/pipeline/outcomes";
+import type { ScoreResult } from "@/shared/schemas/job";
 import { MIN_APPLICATIONS_FOR_RATE } from "@/shared/schemas/pipeline";
 import { testDb } from "../helpers/db";
 
@@ -102,5 +103,42 @@ describe("tiers out of order", () => {
     for (const j of [...strong, ...stretch]) setJobStatus(db, userId, j.id, "applied");
     setJobStatus(db, userId, stretch[0].id, "interviewing");
     expect(tierOrderFlags(outcomeStats(db, userId))).toEqual([{ higher: "strong", lower: "stretch" }]);
+  });
+});
+
+describe("which part of the score went with interviews", () => {
+  const scored = (db: ReturnType<typeof testDb>["db"], userId: number, mustHaves: number, keywords: number) => {
+    const j = job(db, userId, "good");
+    const components = { mustHaves, seniority: 0.7, relevance: 0.5, niceToHaves: 0.5, keywords };
+    updateJob(db, j.id, { scoreData: { components } as unknown as ScoreResult });
+    setJobStatus(db, userId, j.id, "applied");
+    return j;
+  };
+
+  it("averages each component for applications that reached an interview against those turned down without one", () => {
+    const { db, userId } = testDb();
+    const n = MIN_APPLICATIONS_FOR_RATE;
+    for (let i = 0; i < n; i++) setJobStatus(db, userId, scored(db, userId, 0.9, 0.4).id, "interviewing");
+    for (let i = 0; i < n; i++) setJobStatus(db, userId, scored(db, userId, 0.3, 0.6).id, "rejected");
+    // Still waiting: left out of both groups.
+    scored(db, userId, 0, 0);
+    // Turned down after an interview counts as reaching one.
+    setJobStatus(db, userId, scored(db, userId, 0.9, 0.4).id, "rejected", undefined, { date: null, channel: null, round: null, stage: "after_interview", note: null });
+
+    const report = componentOutcomes(db, userId);
+    expect(report).toMatchObject({ interviewed: n + 1, notInterviewed: n, enough: true });
+    const row = (c: string) => report.rows.find((r) => r.component === c)!;
+    expect(row("mustHaves").interviewed).toBeCloseTo(0.9);
+    expect(row("mustHaves").notInterviewed).toBeCloseTo(0.3);
+    expect(row("keywords").interviewed).toBeCloseTo(0.4);
+    expect(row("keywords").notInterviewed).toBeCloseTo(0.6);
+  });
+
+  it("isn't enough to compare until both groups have enough applications", () => {
+    const { db, userId } = testDb();
+    setJobStatus(db, userId, scored(db, userId, 0.9, 0.4).id, "interviewing");
+    const report = componentOutcomes(db, userId);
+    expect(report).toMatchObject({ interviewed: 1, notInterviewed: 0, enough: false });
+    expect(report.rows.find((r) => r.component === "mustHaves")).toEqual({ component: "mustHaves", interviewed: 0.9, notInterviewed: null });
   });
 });

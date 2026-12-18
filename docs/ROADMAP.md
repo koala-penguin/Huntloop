@@ -16,9 +16,6 @@ demo-mode generator for every new AI task.
 The Pipeline page already counts, per tier, how many applications reached an interview or an offer
 (`outcomeStats`). Next:
 
-- [ ] **Show which part of the score mattered.** For jobs with a known outcome, compare the score components
-  (must-haves, seniority, relevance, nice-to-haves, keywords) between those that reached an interview and those that
-  didn't. A report only: weights are never changed automatically.
 
 ## 3. Cover letters
 
@@ -59,3 +56,6 @@ Finished items move here with the pull request that finished them.
 - [x] **Flag when the tiers are out of order.** `tierOrderFlags` finds every lower tier that led to interviews more
   often than a higher one, both with enough applications, and the Pipeline page says so in both languages.
   (Sprint 2026-12-19 PR)
+- [x] **Show which part of the score mattered.** `componentOutcomes` averages each score component for applications
+  that reached an interview against those turned down without one (pending ones left out), and the Pipeline page shows
+  it once both groups have five. A report only. (Sprint 2026-12-19 PR)
