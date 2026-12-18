@@ -23,8 +23,6 @@ recorded applications to learn from.
 Same rules as tailored CVs: every claim must rest on a quote from the profile or a fact the user confirmed, and a
 flagged line blocks the download.
 
-- [ ] **Generate and check a cover letter.** An AI task with its demo-mode generator, the provenance checks reused
-  from the CV tailor, and unit tests.
 - [ ] **Cover letter tab on a job.** Draft, check results, edit and regenerate, in English and Korean.
 - [ ] **Download as Word and PDF**, with local conventions (salutation, length, paper size) handled in code.
 
@@ -60,3 +58,8 @@ Finished items move here with the pull request that finished them.
 - [x] **Show which part of the score mattered.** `componentOutcomes` averages each score component for applications
   that reached an interview against those turned down without one (pending ones left out), and the Pipeline page shows
   it once both groups have five. A report only. (Sprint 2026-12-19 PR)
+- [x] **Generate and check a cover letter.** A `coverLetter` AI task (with its demo-mode generator) writes the body;
+  code assembles it and checks every sentence. Sentences about the candidate follow the CV's truthfulness rules;
+  sentences about the employer and the closing need no source, but may only use numbers from the posting and
+  still can't claim do-not-claim terms. A length hint appears outside 200–400 words. Drafts aren't stored yet:
+  that comes with the cover letter tab. (Sprint 2026-12-19 PR)

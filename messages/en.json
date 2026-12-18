@@ -289,6 +289,10 @@
       "name": "LinkedIn profile text",
       "description": "Writes your LinkedIn headline, About section and role descriptions."
     },
+    "coverLetter": {
+      "name": "Cover letter",
+      "description": "Writes a cover letter for a job, from what your profile shows."
+    },
     "coach": {
       "name": "Coach",
       "description": "The conversation across your whole job hunt."
@@ -1441,7 +1445,8 @@
       "do_not_claim": "Claims {term}, which your profile doesn't show.",
       "term": "Mentions {term}, which isn't shown for this role.",
       "over_limit": "Too long for LinkedIn: {length} of {limit} characters.",
-      "length": "About {pages, plural, one {# page} other {# pages}}; CVs here are usually {min}–{max}."
+      "length": "About {pages, plural, one {# page} other {# pages}}; CVs here are usually {min}–{max}.",
+      "letter_length": "About {words} words; cover letters read best at {min}–{max}."
     },
     "sources": "Sources ({count})",
     "sourceFound": "Found in your {source}: “{quote}”",

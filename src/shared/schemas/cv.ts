@@ -60,6 +60,23 @@ export const linkedinOutputSchema = z.object({
 });
 export type LinkedinOutput = z.infer<typeof linkedinOutputSchema>;
 
+/**
+ * What a cover-letter sentence is about. "candidate" sentences make claims about the candidate and are checked like CV
+ * lines; "employer" (why this job and company) and "closing" sentences may have no sources, but still can't add numbers
+ * that aren't in the posting or the sources, or claim what the candidate doesn't have.
+ */
+export const COVER_LETTER_SENTENCE_KINDS = ["candidate", "employer", "closing"] as const;
+export type CoverLetterSentenceKind = (typeof COVER_LETTER_SENTENCE_KINDS)[number];
+
+/** Body length, without the salutation and sign-off (which code adds). */
+export const COVER_LETTER_WORDS = { min: 200, max: 400 } as const;
+
+export const coverLetterOutputSchema = z.object({
+  /** 3–5 body paragraphs, opening to close, each as its sentences. */
+  paragraphs: z.array(z.object({ sentences: z.array(lineSchema.extend({ about: z.enum(COVER_LETTER_SENTENCE_KINDS) })) })),
+});
+export type CoverLetterOutput = z.infer<typeof coverLetterOutputSchema>;
+
 // ---- What Huntloop stores and renders ----
 
 export interface SourceRef extends SourceRefInput {
@@ -75,6 +92,15 @@ export interface CvLine {
   sourceRefs: SourceRef[];
   requirementIds: string[];
   origin: LineOrigin;
+}
+
+export interface CoverLetterSentence extends CvLine {
+  about: CoverLetterSentenceKind;
+}
+
+export interface CoverLetterDocument {
+  language: CvLanguage;
+  paragraphs: Array<{ sentences: CoverLetterSentence[] }>;
 }
 
 export interface CvRole {
@@ -127,7 +153,7 @@ export interface LinkedinDocument {
 
 export const LINKEDIN_LIMITS = { headline: 220, about: 2600, position: 2000, topSkills: 5 } as const;
 
-export const FLAG_KINDS = ["unverified_source", "unsourced", "other_role", "number", "do_not_claim", "term", "over_limit", "length"] as const;
+export const FLAG_KINDS = ["unverified_source", "unsourced", "other_role", "number", "do_not_claim", "term", "over_limit", "length", "letter_length"] as const;
 export type FlagKind = (typeof FLAG_KINDS)[number];
 
 export interface CvFlag {

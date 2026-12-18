@@ -289,6 +289,10 @@
       "name": "LinkedIn 프로필 문구",
       "description": "LinkedIn 헤드라인, 소개, 경력 설명을 작성합니다."
     },
+    "coverLetter": {
+      "name": "자기소개서",
+      "description": "공고에 맞춘 자기소개서를 프로필에 있는 내용만으로 씁니다."
+    },
     "coach": {
       "name": "코치",
       "description": "구직 활동 전체에 대한 대화입니다."
@@ -1441,7 +1445,8 @@
       "do_not_claim": "프로필에서 확인되지 않는 {term}을(를) 주장합니다.",
       "term": "이 경력에서 확인되지 않는 {term}을(를) 언급합니다.",
       "over_limit": "LinkedIn 글자 수 제한을 넘습니다: {limit}자 중 {length}자.",
-      "length": "약 {pages}페이지입니다. 이 시장에서는 보통 {min}–{max}페이지입니다."
+      "length": "약 {pages}페이지입니다. 이 시장에서는 보통 {min}–{max}페이지입니다.",
+      "letter_length": "약 {words}단어입니다. 자기소개서는 {min}–{max}단어가 읽기 좋습니다."
     },
     "sources": "근거 ({count})",
     "sourceFound": "{source}에서 찾음: “{quote}”",
