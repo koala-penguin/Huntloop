@@ -36,6 +36,8 @@ import { WatchEmployerButton } from "@/components/search/watchlist-controls";
 import { coverLetterPanelData, cvWorkspaceData } from "@/server/cv/view";
 import { CvWorkspace, ProceedButton } from "@/components/cv/cv-workspace";
 import { CoverLetterPanel } from "@/components/cv/cover-letter-panel";
+import { InterviewPrepPanel } from "@/components/interview/interview-prep-panel";
+import { interviewPrepPanelData } from "@/server/interview/view";
 
 import { AI_ERROR_CODES } from "@/shared/ai-errors";
 import { resolveTaskModel, type Connection } from "@/shared/ai-settings";
@@ -109,6 +111,7 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
   const cv = cvWorkspaceData(db, user.id, job, fit, { selectedId: selectedCv, summaryLabel: tCv("where.summary") });
   const tLetter = await getTranslations("coverLetter");
   const letter = coverLetterPanelData(db, user.id, job, fit, { paragraphLabel: (number) => tLetter("paragraph", { number }) });
+  const interviewPrep = interviewPrepPanelData(db, user.id, job, fit);
   const proceeded = ["applying", "applied", "interviewing", "offer"].includes(job.status);
   const tabParam = typeof query.tab === "string" ? query.tab : null;
 
@@ -394,6 +397,18 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
                 value: "letter",
                 label: t("tabLetter"),
                 content: <CoverLetterPanel key={`${letter.doc?.id ?? "none"}:${taskRefs.coverLetter.active ?? ""}`} jobId={job.id} task={taskRefs.coverLetter} view={letter} />,
+              },
+              {
+                value: "interview",
+                label: t("tabInterview"),
+                content: (
+                  <InterviewPrepPanel
+                    key={`${interviewPrep.doc?.id ?? "none"}:${taskRefs.interviewPrep.active ?? ""}`}
+                    jobId={job.id}
+                    task={taskRefs.interviewPrep}
+                    view={interviewPrep}
+                  />
+                ),
               },
               {
                 value: "history",

@@ -695,6 +695,7 @@
     },
     "tabCv": "CV",
     "tabLetter": "Cover letter",
+    "tabInterview": "Interview prep",
     "tabHistory": "History"
   },
   "jobStatus": {
@@ -1976,6 +1977,39 @@
       "pdf": "Download PDF",
       "blocked": "Resolve the highlighted sentences before copying or downloading the letter."
     }
+  },
+  "interviewPrep": {
+    "title": "Interview prep",
+    "description": "Huntloop lists the questions this employer is likely to ask, from the posting's requirements and the gaps in your fit, and outlines each answer in STAR form (situation, task, action, result) from your own CV and confirmed facts. Outlines are notes to practise from, not scripts.",
+    "write": "Prepare for the interview",
+    "rewrite": "Prepare again",
+    "costHint": "About $0.10–0.40 with Opus.",
+    "writing": {
+      "questions": "Listing likely questions…",
+      "outlines": "Outlining answers from your record…"
+    },
+    "needsProfile": "Add your profile and wait for the posting to be analysed before preparing for the interview.",
+    "stale": "Your profile or this posting has changed since these questions were prepared.",
+    "blocking": "{count, plural, one {# answer point couldn't} other {# answer points couldn't}} be traced to your CV or confirmed facts. Check the highlighted points before you rely on them.",
+    "uncovered": "No question covers these must-have requirements yet: {terms}. Prepare an example for them too.",
+    "listTitle": "{count, plural, one {# likely question} other {# likely questions}} (version {version})",
+    "kind": {
+      "requirement": "Requirement",
+      "gap": "Gap they may probe",
+      "motivation": "Motivation",
+      "behavioural": "How you work"
+    },
+    "part": {
+      "situation": "Situation",
+      "task": "Task",
+      "action": "Action",
+      "result": "Result"
+    },
+    "exampleFrom": "Example from {role}",
+    "exampleOther": "Example from outside your listed roles",
+    "missingParts": "Not in your record: {parts}. Fill these in from memory, and only with what really happened.",
+    "ownWords": "Answer this one in your own words: your reasons for wanting the job are yours.",
+    "noOutline": "Huntloop found no example in your record for this one. Think of one before the interview."
   },
   "letterDocument": {
     "recipient": "Hiring team, {company}",

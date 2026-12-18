@@ -1,0 +1,78 @@
+import type { Db } from "../db/database";
+import type { JobRow } from "../db/schema";
+import type { JobFit } from "../jobs/fit";
+import { getCurrentProfile } from "../repo/profile";
+import { blockingCount, type FlagKind } from "@/shared/schemas/cv";
+import type { InterviewQuestionKind, StarPart } from "@/shared/schemas/interview";
+import { isPrepStale, latestInterviewPrep } from "./prep";
+
+export interface InterviewPointView {
+  id: string;
+  part: StarPart;
+  text: string;
+  sources: Array<{ quote: string; verified: boolean }>;
+  flags: Array<{ id: string; kind: FlagKind; severity: "block" | "warn"; params: Record<string, string | number> }>;
+}
+
+export interface InterviewQuestionView {
+  id: string;
+  question: string;
+  kind: InterviewQuestionKind;
+  why: string;
+  /** The posting's words for the requirements it probes. */
+  requirements: string[];
+  outline: { role: string | null; points: InterviewPointView[]; missingParts: StarPart[] } | null;
+}
+
+export interface InterviewPrepView {
+  doc: { id: number; version: number; language: string; simulated: boolean | null; createdAt: string } | null;
+  questions: InterviewQuestionView[];
+  /** Must-have requirements no question covers, in the posting's words. */
+  uncovered: string[];
+  /** Answer points that couldn't be traced to the profile. */
+  blocking: number;
+  stale: boolean;
+  canWrite: boolean;
+}
+
+/** The job's interview prep tab: the newest questions and outlines, and whether new ones can be written. */
+export function interviewPrepPanelData(db: Db, userId: number, job: JobRow, fit: JobFit | null): InterviewPrepView {
+  const profile = getCurrentProfile(db, userId);
+  const canWrite = !!profile && !!fit;
+  const prep = latestInterviewPrep(db, userId, job.id);
+  if (!prep) return { doc: null, questions: [], uncovered: [], blocking: 0, stale: false, canWrite };
+  const terms = new Map((fit?.analysis.requirements ?? []).map((r) => [r.id, r.normalized]));
+  const termsOf = (ids: string[]) => ids.map((id) => terms.get(id)).filter((t): t is string => !!t);
+  const roles = new Map((profile?.data.experience ?? []).map((e) => [e.id, [e.title, e.company].filter(Boolean).join(", ")]));
+  const outlines = new Map(prep.content.outlines.map((o) => [o.questionId, o]));
+  return {
+    doc: { id: prep.id, version: prep.version, language: prep.language, simulated: prep.simulated, createdAt: prep.createdAt.toISOString() },
+    questions: prep.content.questions.map((q) => {
+      const o = outlines.get(q.id);
+      return {
+        id: q.id,
+        question: q.question,
+        kind: q.kind,
+        why: q.why,
+        requirements: termsOf(q.requirementIds),
+        outline: o
+          ? {
+              role: o.experienceId ? (roles.get(o.experienceId) ?? null) : null,
+              points: o.points.map((p) => ({
+                id: p.id,
+                part: p.part,
+                text: p.text,
+                sources: p.sourceRefs.map((r) => ({ quote: r.quote, verified: !!r.verified })),
+                flags: prep.flags.filter((f) => f.lineId === p.id).map(({ id, kind, severity, params }) => ({ id, kind, severity, params })),
+              })),
+              missingParts: o.missingParts,
+            }
+          : null,
+      };
+    }),
+    uncovered: termsOf(prep.content.uncovered),
+    blocking: blockingCount(prep.flags),
+    stale: isPrepStale(prep, profile, job),
+    canWrite,
+  };
+}

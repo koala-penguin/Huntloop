@@ -5,5 +5,6 @@ import "./company-research";
 import "./search";
 import "./find-employer-posting";
 import "./tailor-cv";
+import "./interview-prep";
 import "./watch-check";
 import "./build-base-cv";

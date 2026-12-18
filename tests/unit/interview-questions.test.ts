@@ -13,6 +13,12 @@ import { answerOutlinesForJob, assembleOutlines, validateOutlines } from "@/serv
 import { buildProvenanceContext } from "@/server/cv/provenance";
 import { getCurrentProfile } from "@/server/repo/profile";
 import { blockingFlags } from "@/shared/schemas/cv";
+import { latestInterviewPrep, writeInterviewPrepForJob } from "@/server/interview/prep";
+import { interviewPrepPanelData } from "@/server/interview/view";
+import { startInterviewPrep } from "@/server/jobs/proceed";
+import { runInterviewPrep } from "@/server/tasks/handlers/interview-prep";
+import { getCvDocument } from "@/server/repo/cv-documents";
+import { getTask } from "@/server/tasks/runner";
 import { MAX_INTERVIEW_QUESTIONS, type InterviewQuestion, type InterviewQuestionsOutput } from "@/shared/schemas/interview";
 import { defaultPreferences } from "@/shared/schemas/preferences";
 import { testDb } from "../helpers/db";
@@ -160,5 +166,53 @@ describe("answer outlines", () => {
     const kinds = new Set(blockingFlags(flags).filter((f) => f.lineId === outlines[0].points[1].id).map((f) => f.kind));
     expect(kinds).toEqual(new Set(["unverified_source", "unsourced", "number"]));
     expect(flags.some((f) => f.lineId === outlines[0].points[0].id)).toBe(false);
+  });
+});
+
+describe("interview prep tab", () => {
+  it("stores questions and outlines as versions and shows them on the job's tab", async () => {
+    const { db, userId, ctx, job } = await setup();
+    const empty = interviewPrepPanelData(db, userId, getJob(db, userId, job.id)!, loadJobFit(db, userId, getJob(db, userId, job.id)!));
+    expect(empty).toMatchObject({ doc: null, questions: [], canWrite: true });
+
+    const stages: string[] = [];
+    const first = await writeInterviewPrepForJob(ctx, job.id, (s) => stages.push(s));
+    expect(stages).toEqual(["questions", "outlines"]);
+    expect(first.version).toBe(1);
+    const second = await writeInterviewPrepForJob(ctx, job.id);
+    expect(second.version).toBe(2);
+    expect(latestInterviewPrep(db, userId, job.id)!.id).toBe(second.id);
+    // Not a CV document: it can't be opened, edited or exported through the CV routes.
+    expect(getCvDocument(db, userId, second.id)).toBeNull();
+
+    const row = getJob(db, userId, job.id)!;
+    const view = interviewPrepPanelData(db, userId, row, loadJobFit(db, userId, row));
+    expect(view.doc).toMatchObject({ version: 2, simulated: true, language: "en" });
+    expect(view.stale).toBe(false);
+    expect(view.blocking).toBe(0);
+    expect(view.questions.length).toBe(second.content.questions.length);
+    const motivation = view.questions.find((q) => q.kind === "motivation")!;
+    expect(motivation.outline).toBeNull();
+    const withOutline = view.questions.filter((q) => q.outline);
+    expect(withOutline.length).toBeGreaterThan(0);
+    expect(withOutline.every((q) => q.outline!.role && q.outline!.points.every((p) => p.sources.every((s) => s.verified)))).toBe(true);
+    expect(view.questions.filter((q) => q.kind !== "motivation").every((q) => q.requirements.length > 0 || q.kind === "behavioural")).toBe(true);
+
+    // A new profile version makes the prep stale.
+    saveProfileVersion(db, userId, { cvText: `${CV_TEXT}\nNew line about something else entirely.`, data: tailoringProfile() });
+    expect(interviewPrepPanelData(db, userId, row, loadJobFit(db, userId, row)).stale).toBe(true);
+  });
+
+  it("runs in the background once per job at a time", async () => {
+    const { db, userId, job } = await setup();
+    const id = startInterviewPrep(db, userId, job.id);
+    expect(startInterviewPrep(db, userId, job.id)).toBe(id);
+    expect(getTask(db, id)!.status).toBe("queued");
+    const progress: unknown[] = [];
+    const result = await runInterviewPrep({ db, userId, payload: { jobId: job.id }, progress: (p: unknown) => progress.push(p), signal: new AbortController().signal } as never);
+    expect(result).toMatchObject({ version: 1, blocking: 0 });
+    expect(result.questions).toBeGreaterThan(2);
+    expect(progress).toEqual([{ stage: "questions" }, { stage: "outlines" }]);
+    expect(() => startInterviewPrep(db, userId, 99999)).toThrow("not_found");
   });
 });

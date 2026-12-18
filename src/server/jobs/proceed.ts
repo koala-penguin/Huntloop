@@ -4,6 +4,7 @@ import { tasks } from "../db/schema";
 import type { CvLanguage } from "@/shared/schemas/cv";
 import { enqueueTask } from "../tasks/runner";
 import { COVER_LETTER_TASK, LINKEDIN_PROFILE_TASK, TAILOR_CV_TASK } from "../tasks/handlers/tailor-cv";
+import { INTERVIEW_PREP_TASK } from "../tasks/handlers/interview-prep";
 import { getJob, setJobStatus } from "../repo/jobs";
 import { getCurrentProfile } from "../repo/profile";
 import { latestCvDocument } from "../repo/cv-documents";
@@ -64,4 +65,15 @@ export function startCoverLetter(db: Db, userId: number, jobId: number): number 
   if (!job) throw new UserFacingError("not_found");
   if (!job.analysisId) throw new UserFacingError("not_analyzed");
   return enqueueTask(db, userId, COVER_LETTER_TASK, { jobId }).id;
+}
+
+/** Queues interview prep (likely questions and answer outlines) for one job, unless one is already running. */
+export function startInterviewPrep(db: Db, userId: number, jobId: number): number {
+  const running = activeTaskForJob(db, userId, INTERVIEW_PREP_TASK, jobId);
+  if (running) return running;
+  if (!getCurrentProfile(db, userId)) throw new UserFacingError("no_profile");
+  const job = getJob(db, userId, jobId);
+  if (!job) throw new UserFacingError("not_found");
+  if (!job.analysisId) throw new UserFacingError("not_analyzed");
+  return enqueueTask(db, userId, INTERVIEW_PREP_TASK, { jobId }).id;
 }

@@ -27,9 +27,7 @@ All three cover-letter items are done (see below).
 
 ## 4. Interview preparation
 
-Likely questions and answer outlines are done (see below); the tab will show and keep them.
-
-- [ ] **Interview prep tab** on the job, in both languages.
+All three interview-prep items are done (see below).
 
 ## 5. Practice for technical tests
 
@@ -40,6 +38,10 @@ Likely questions and answer outlines are done (see below); the tab will show and
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Interview prep tab.** Each job has an Interview prep tab in English and Korean that prepares questions and
+  outlines in the background, keeps every version, highlights answer points that couldn't be traced, lists
+  must-have requirements no question covers, and says when the profile or posting has changed since.
+  (Sprint 2026-12-19 PR)
 - [x] **Answer outlines from the user's own record.** An `answerOutlines` AI task with a demo generator outlines a
   STAR answer for each question but motivation ones. Every point goes through the tailored-CV checks (quotes,
   numbers, other roles, do-not-claim terms), and missing STAR parts are listed for the user to fill in.

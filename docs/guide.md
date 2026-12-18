@@ -116,6 +116,12 @@ are highlighted. Once they're dealt with you can copy the body, or download the 
 contact details, the date, a greeting and a sign-off added in the market's style (paper size, date format, "Kind regards" or
 "Sincerely").
 
+The job's **Interview prep** tab lists the questions that employer is likely to ask you: one for each must-have
+requirement, ones that probe the gaps in your fit, and a couple about motivation and how you work. For each question
+except motivation it outlines an answer in STAR form (situation, task, action, result) from your own CV and confirmed
+facts, checked like a CV line, and says which parts your record doesn't cover so you can fill them in from memory.
+Outlines are notes to practise from, not scripts, and preparing again keeps the earlier versions.
+
 ## Pipeline and dashboard
 
 The **Pipeline** board shows every job you're pursuing by stage and how long it has sat there, and reminds you to follow
@@ -315,5 +321,4 @@ tests/            unit/ (Vitest), e2e/ (Playwright), live/ (opt-in)
 
 ## What's next
 
-Checking the tiers against real outcomes and adjusting the weights, cover letters, interview prep, and practice for
-technical tests. The [roadmap](ROADMAP.md) breaks these into steps and shows where each one stands.
+Adjusting the tier weights from real outcomes, and practice for technical tests. The [roadmap](ROADMAP.md) breaks these into steps and shows where each one stands.

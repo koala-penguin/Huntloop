@@ -67,6 +67,15 @@ test("proceed → tailored CV with a flagged line → resolve → download DOCX 
   await letter.getByRole("link", { name: "Download PDF" }).click();
   expect((await letterPdf).suggestedFilename()).toMatch(/Cover-Letter.*\.pdf$/);
 
+  // Interview prep for the same job: likely questions, and STAR outlines from the profile for all but motivation.
+  await page.goto(page.url().replace(/\?.*$/, "?tab=interview"));
+  await page.getByRole("button", { name: "Prepare for the interview" }).click();
+  const prep = page.locator("[data-interview-questions]");
+  await expect(prep.getByRole("heading", { name: /likely questions \(version 1\)/ })).toBeVisible({ timeout: 45_000 });
+  await expect(prep.getByText("Why do you want to work at")).toBeVisible();
+  await expect(prep.locator("[data-outline]").first()).toBeVisible();
+  await expect(prep.getByText("Situation").first()).toBeVisible();
+
   // LinkedIn profile text for the target roles, with character counters and copy buttons.
   await page.goto("/profile?tab=linkedin");
   await page.getByRole("button", { name: "Write my LinkedIn profile" }).click();
