@@ -24,6 +24,8 @@ Same rules as tailored CVs: every claim must rest on a quote from the profile or
 flagged line blocks the download.
 
 - [ ] **Cover letter tab on a job.** Draft, check results, edit and regenerate, in English and Korean.
+  Storage, background writing and the edit/remove re-checks are in place (Sprint 2026-12-19 PR); the tab itself
+  is next.
 - [ ] **Download as Word and PDF**, with local conventions (salutation, length, paper size) handled in code.
 
 ## 4. Interview preparation

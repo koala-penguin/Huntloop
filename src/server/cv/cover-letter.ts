@@ -7,7 +7,8 @@ import { loadJobFit, type JobFit } from "../jobs/fit";
 import { UserFacingError } from "../errors";
 import type { AiContext } from "../ai/client";
 import type { TailorInput } from "../ai/tasks/tailor-cv";
-import { writeCoverLetterBody } from "../ai/tasks/cover-letter";
+import { COVER_LETTER_PROMPT_VERSION, writeCoverLetterBody } from "../ai/tasks/cover-letter";
+import { cvProfileHash, insertCvDocument, type StoredCoverLetter } from "../repo/cv-documents";
 import { cvLanguageFor } from "./assemble";
 import { buildProvenanceContext, checkLine, extractNumbers, type ProvenanceContext } from "./provenance";
 import {
@@ -91,20 +92,25 @@ function letterContext(db: Db, userId: number, jobId: number): LetterContext {
   return { job, profile, fit };
 }
 
-export interface CoverLetterDraft {
-  doc: CoverLetterDocument;
-  flags: CvFlag[];
-  model: string;
-  simulated: boolean;
-  /** The posting's language isn't one Huntloop writes letters in, so the letter is in English. */
-  languageFallback: boolean;
+function provenanceFor(c: LetterContext): ProvenanceContext {
+  return buildProvenanceContext(c.profile, { analysis: c.fit.analysis, score: c.fit.score, plan: null });
 }
 
-/** Writes and checks a cover letter for one job. Not stored yet: the cover-letter tab will keep drafts. */
-export async function writeCoverLetterForJob(ctx: AiContext, jobId: number): Promise<CoverLetterDraft> {
+function postingText(job: JobRow): string {
+  return job.description ?? job.rawText ?? "";
+}
+
+/** Re-runs the checks on a stored letter after the user's edits (or a profile change). */
+export function checkCoverLetter(db: Db, userId: number, jobId: number, doc: CoverLetterDocument): CvFlag[] {
+  const c = letterContext(db, userId, jobId);
+  return validateCoverLetter(doc, provenanceFor(c), postingText(c.job));
+}
+
+/** Writes, checks and stores a new cover letter version for one job. */
+export async function writeCoverLetterForJob(ctx: AiContext, jobId: number): Promise<StoredCoverLetter> {
   const c = letterContext(ctx.db, ctx.userId, jobId);
-  const { language, fallback } = cvLanguageFor(c.fit.analysis.language);
-  const pctx = buildProvenanceContext(c.profile, { analysis: c.fit.analysis, score: c.fit.score, plan: null });
+  const { language } = cvLanguageFor(c.fit.analysis.language);
+  const pctx = provenanceFor(c);
   const input: TailorInput = {
     profile: c.profile,
     job: { title: c.job.title, company: c.job.companyName, country: c.job.country },
@@ -117,6 +123,18 @@ export async function writeCoverLetterForJob(ctx: AiContext, jobId: number): Pro
   };
   const { output, model, simulated } = await writeCoverLetterBody(ctx, input);
   const doc = assembleCoverLetter(output, language);
-  const flags = validateCoverLetter(doc, pctx, c.job.description ?? c.job.rawText ?? "");
-  return { doc, flags, model, simulated, languageFallback: fallback };
+  return insertCvDocument(ctx.db, ctx.userId, {
+    kind: "cover_letter",
+    jobId,
+    profileVersion: c.profile.version,
+    profileHash: cvProfileHash(c.profile.cvText, c.profile.data),
+    analysisId: c.job.analysisId,
+    language,
+    market: c.job.country,
+    model,
+    promptVersion: COVER_LETTER_PROMPT_VERSION,
+    content: doc,
+    flags: validateCoverLetter(doc, pctx, postingText(c.job)),
+    simulated,
+  }) as StoredCoverLetter;
 }

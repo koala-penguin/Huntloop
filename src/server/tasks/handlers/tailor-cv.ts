@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { blockingCount, CV_LANGUAGES } from "@/shared/schemas/cv";
 import { tailorCvForJob, writeLinkedinForUser } from "../../cv/tailor";
+import { writeCoverLetterForJob } from "../../cv/cover-letter";
 import { registerTaskHandler, type TaskContext } from "../runner";
 
 export const TAILOR_CV_TASK = "tailor-cv";
 export const LINKEDIN_PROFILE_TASK = "linkedin-profile";
+export const COVER_LETTER_TASK = "cover-letter";
 
 const tailorPayload = z.object({
   jobId: z.number().int(),
@@ -31,5 +33,16 @@ export async function runLinkedinProfile(ctx: TaskContext): Promise<{ docId: num
   return { docId: doc.id, version: doc.version, blocking: blockingCount(doc.flags) };
 }
 
+const coverLetterPayload = z.object({ jobId: z.number().int() });
+
+/** Writes and checks a new cover letter version for one job. */
+export async function runCoverLetter(ctx: TaskContext): Promise<{ docId: number; version: number; blocking: number }> {
+  const { jobId } = coverLetterPayload.parse(ctx.payload);
+  ctx.progress({ stage: "writing" });
+  const doc = await writeCoverLetterForJob({ db: ctx.db, userId: ctx.userId, signal: ctx.signal }, jobId);
+  return { docId: doc.id, version: doc.version, blocking: blockingCount(doc.flags) };
+}
+
 registerTaskHandler(TAILOR_CV_TASK, { run: runTailorCv, maxAttempts: 1 });
 registerTaskHandler(LINKEDIN_PROFILE_TASK, { run: runLinkedinProfile, maxAttempts: 1 });
+registerTaskHandler(COVER_LETTER_TASK, { run: runCoverLetter, maxAttempts: 1 });

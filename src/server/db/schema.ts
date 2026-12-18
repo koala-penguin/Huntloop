@@ -464,7 +464,7 @@ export const cvDocuments = sqliteTable(
       .notNull()
       .references(() => users.id),
     jobId: integer("job_id").references(() => jobs.id, { onDelete: "cascade" }),
-    /** "cv" | "linkedin" | "base" (the base CV from the CV-builder session; jobId null) */
+    /** "cv" | "linkedin" | "base" (the base CV from the CV-builder session; jobId null) | "cover_letter" */
     kind: text("kind").notNull(),
     version: integer("version").notNull(),
     profileVersion: integer("profile_version").notNull(),

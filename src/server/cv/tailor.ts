@@ -12,6 +12,7 @@ import { planTailoring, writeTailoredCv, TAILOR_PROMPT_VERSION, type TailorInput
 import { writeLinkedinProfile, LINKEDIN_PROMPT_VERSION } from "../ai/tasks/linkedin-profile";
 import { assembleCv, assembleLinkedin, cvContentText, cvLanguageFor } from "./assemble";
 import { buildProvenanceContext, validateCv, validateLinkedin } from "./provenance";
+import { checkCoverLetter } from "./cover-letter";
 import type { CvChecks, CvDocument, CvFlag, CvLanguage, CvLine, LinkedinDocument, TailoringPlan } from "@/shared/schemas/cv";
 
 /**
@@ -154,6 +155,10 @@ export function recheckDocument(db: Db, userId: number, doc: StoredCvDocument, p
     const flags = validateLinkedin(content, buildProvenanceContext(profile, { analysis: null, score: null, plan: null }));
     return updateCvDocument(db, doc.id, { content, flags, ...stamp });
   }
+  if (doc.kind === "cover_letter") {
+    const content = structuredClone(doc.content);
+    return updateCvDocument(db, doc.id, { content, flags: checkCoverLetter(db, userId, doc.jobId!, content), ...stamp });
+  }
   if (doc.kind === "base") {
     const content = structuredClone(doc.content);
     const text = cvContentText(content);
@@ -178,5 +183,5 @@ export function recheckDocument(db: Db, userId: number, doc: StoredCvDocument, p
 export function isCvStale(doc: StoredCvDocument, profile: ProfileVersion | null, job?: Pick<JobRow, "analysisId"> | null): boolean {
   if (!profile) return false;
   if (doc.profileHash !== cvProfileHash(profile.cvText, profile.data)) return true;
-  return doc.kind === "cv" && !!job && doc.analysisId !== job.analysisId;
+  return (doc.kind === "cv" || doc.kind === "cover_letter") && !!job && doc.analysisId !== job.analysisId;
 }

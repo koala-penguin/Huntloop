@@ -6,6 +6,11 @@ import { DEMO_SCREENSHOT_POSTING } from "@/server/ai/fake/generators/jobs";
 import { saveProfileVersion, savePreferences } from "@/server/repo/profile";
 import { createJob } from "@/server/repo/jobs";
 import { processJob } from "@/server/jobs/pipeline";
+import { startCoverLetter } from "@/server/jobs/proceed";
+import { getTask } from "@/server/tasks/runner";
+import { latestCvDocument } from "@/server/repo/cv-documents";
+import { resolveCvLine } from "@/server/cv/resolve";
+import { exportCv } from "@/server/cv/export";
 import { assembleCoverLetter, coverLetterText, validateCoverLetter, writeCoverLetterForJob } from "@/server/cv/cover-letter";
 import { buildProvenanceContext } from "@/server/cv/provenance";
 import { blockingFlags, type CoverLetterOutput } from "@/shared/schemas/cv";
@@ -30,7 +35,7 @@ async function setup() {
   savePreferences(db, userId, { ...defaultPreferences(), targetTitles: ["Senior Frontend Engineer"] });
   const ctx = { db, userId };
   const job = await processJob(ctx, createJob(db, userId, { source: "paste", rawText: DEMO_SCREENSHOT_POSTING }));
-  return { ctx, job };
+  return { db, userId, ctx, job };
 }
 
 describe("cover letter (demo mode)", () => {
@@ -38,14 +43,46 @@ describe("cover letter (demo mode)", () => {
     const { ctx, job } = await setup();
     const draft = await writeCoverLetterForJob(ctx, job.id);
     expect(draft.simulated).toBe(true);
-    expect(draft.doc.language).toBe("en");
-    const sentences = draft.doc.paragraphs.flatMap((p) => p.sentences);
+    expect(draft.content.language).toBe("en");
+    const sentences = draft.content.paragraphs.flatMap((p) => p.sentences);
     expect(sentences[0].about).toBe("employer");
     expect(sentences.at(-1)!.about).toBe("closing");
     expect(sentences.filter((s) => s.about === "candidate").map((s) => s.text)).toContain(HIGHLIGHTS.harbour[0]);
     expect(sentences.filter((s) => s.about === "candidate").every((s) => s.sourceRefs.every((r) => r.verified))).toBe(true);
     expect(blockingFlags(draft.flags)).toEqual([]);
-    expect(coverLetterText(draft.doc).split("\n\n").length).toBe(draft.doc.paragraphs.length);
+    expect(coverLetterText(draft.content).split("\n\n").length).toBe(draft.content.paragraphs.length);
+  });
+
+  it("stores each letter as a new version and re-checks it after the user's edits", async () => {
+    const { db, userId, ctx, job } = await setup();
+    const first = await writeCoverLetterForJob(ctx, job.id);
+    const second = await writeCoverLetterForJob(ctx, job.id);
+    expect([first.version, second.version]).toEqual([1, 2]);
+    expect(latestCvDocument(db, userId, "cover_letter", job.id)!.id).toBe(second.id);
+    // Cover letters aren't mixed up with the job's tailored CVs.
+    expect(latestCvDocument(db, userId, "cv", job.id)).toBeNull();
+
+    const candidate = second.content.paragraphs.flatMap((p) => p.sentences).find((s) => s.about === "candidate")!;
+    const edited = resolveCvLine(db, userId, second.id, candidate.id, { kind: "edit", text: "I led a team of 30 engineers." });
+    expect(edited.kind).toBe("cover_letter");
+    // The user's own words only get warnings.
+    expect(edited.flags.filter((f) => f.lineId === candidate.id).map((f) => [f.kind, f.severity])).toEqual([["number", "warn"]]);
+
+    const removed = resolveCvLine(db, userId, second.id, candidate.id, { kind: "remove" });
+    expect(removed.kind === "cover_letter" && removed.content.paragraphs.flatMap((p) => p.sentences).some((s) => s.id === candidate.id)).toBe(false);
+    expect(removed.flags.some((f) => f.lineId === candidate.id)).toBe(false);
+    expect(removed.edits.map((e) => e.kind)).toEqual(["edit", "remove"]);
+
+    // Word and PDF downloads of cover letters come later; the CV export refuses them.
+    await expect(exportCv(db, userId, second.id, "docx")).rejects.toMatchObject({ code: "not_found" });
+  });
+
+  it("queues one letter at a time per job", async () => {
+    const { db, userId, job } = await setup();
+    const taskId = startCoverLetter(db, userId, job.id);
+    expect(getTask(db, taskId)).toMatchObject({ kind: "cover-letter", status: "queued" });
+    expect(startCoverLetter(db, userId, job.id)).toBe(taskId);
+    expect(() => startCoverLetter(db, userId, job.id + 999)).toThrow();
   });
 });
 

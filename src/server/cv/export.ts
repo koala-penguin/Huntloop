@@ -29,7 +29,7 @@ const filePart = (s: string | null | undefined) =>
  */
 export async function exportCv(db: Db, userId: number, docId: number, format: CvExportFormat): Promise<{ bytes: Buffer; mime: string; fileName: string }> {
   const doc = getCvDocument(db, userId, docId);
-  if (!doc || doc.kind === "linkedin") throw new UserFacingError("not_found");
+  if (!doc || doc.kind === "linkedin" || doc.kind === "cover_letter") throw new UserFacingError("not_found");
   if (blockingFlags(doc.flags).length) throw new UserFacingError("unresolved_flags");
   const t = cvTranslator(doc.content.language);
   const bytes = format === "docx" ? await buildCvDocx(doc.content, t) : await htmlToPdf(renderCvHtml(doc.content, t), doc.content.paper);

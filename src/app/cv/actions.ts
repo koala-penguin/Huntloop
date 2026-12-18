@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { appContext } from "@/server/context";
 import { errorCodeOf } from "@/server/errors";
-import { proceedWithJob, startLinkedinDraft, startTailoring } from "@/server/jobs/proceed";
+import { proceedWithJob, startCoverLetter, startLinkedinDraft, startTailoring } from "@/server/jobs/proceed";
 import { getCvDocument } from "@/server/repo/cv-documents";
 import { answerCvQuestion, resolveCvLine } from "@/server/cv/resolve";
 import { CV_LANGUAGES } from "@/shared/schemas/cv";
@@ -81,6 +81,17 @@ export async function generateLinkedinAction(language: string): Promise<ActionRe
   const { db, user } = appContext();
   try {
     return { ok: true, value: { taskId: startLinkedinDraft(db, user.id, parsed.data) } };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+export async function generateCoverLetterAction(jobId: number): Promise<ActionResult<{ taskId: number }>> {
+  const parsed = z.number().int().positive().safeParse(jobId);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const { db, user } = appContext();
+  try {
+    return { ok: true, value: { taskId: startCoverLetter(db, user.id, parsed.data) } };
   } catch (error) {
     return fail(error);
   }
