@@ -33,6 +33,18 @@ All three interview-prep items are done (see below).
 
 Both practice items are done (see below).
 
+## 6. Next round (planned 2026-12-19)
+
+Sections 1 to 5 are done apart from tuning the tier weights, which waits until people have recorded enough
+applications. These follow on from them, smallest first.
+
+- [ ] **Prepare when an interview is booked.** When a job moves to *Interviewing* and has no interview prep yet, the
+  job page and the pipeline card offer to prepare, in both languages.
+- [ ] **Practice notes on interview questions.** Let the user write their own answer notes under each likely question
+  and mark it practised. The notes stay theirs: they're never checked or fed back into the profile.
+- [ ] **Interview prep in Korean end to end.** A browser test that runs a Korean posting through the interview prep and
+  practice tabs, so the Korean questions, outlines and labels are covered.
+
 ## Done
 
 Finished items move here with the pull request that finished them.

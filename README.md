@@ -19,6 +19,9 @@ key or your own Claude subscription.
   Stretch or Long shot. Every point is backed by a quote from the ad and from your CV.
 - Lets you chat with Claude about any job, and researches the employer with sources.
 - Writes a tailored CV (Word and PDF). Anything it can't trace to your CV is flagged and blocks the download.
+- Writes a cover letter for a job with the same checks, and downloads it as Word or PDF in the market's style.
+- Prepares you for the interview: likely questions for the job, with answer outlines from your own record, and
+  practice questions with worked answers for a technical test.
 - Tracks your applications on a pipeline board, with a coach chat across all of them.
 - Searches for jobs through Adzuna and a Claude web-search agent. SEEK and LinkedIn are optional.
 
