@@ -10,6 +10,7 @@ import type { CvFlag, CvLanguage } from "@/shared/schemas/cv";
 import type { AnswerOutline, InterviewQuestion } from "@/shared/schemas/interview";
 import { answerOutlinesForJob } from "./outlines";
 import { interviewQuestionsForJob, prepContext } from "./questions";
+import { questionKey } from "./notes";
 
 /**
  * A job's interview prep: likely questions and an answer outline for each, kept as versions in
@@ -69,6 +70,22 @@ export function latestInterviewPrep(db: Db, userId: number, jobId: number): Stor
 export function deleteInterviewPrep(db: Db, userId: number, jobId: number, prepId: number): boolean {
   const result = db.delete(cvDocuments).where(and(owner(userId, jobId), eq(cvDocuments.id, prepId))).run();
   return result.changes > 0;
+}
+
+/**
+ * Every question the job's interview prep versions have asked, by question key, in the newest
+ * version's wording. Notes on questions that later versions dropped are shown with these words.
+ */
+export function questionsAskedForJob(db: Db, userId: number, jobId: number): Map<string, string> {
+  const rows = db.select({ content: cvDocuments.content }).from(cvDocuments).where(owner(userId, jobId)).orderBy(desc(cvDocuments.version)).all();
+  const asked = new Map<string, string>();
+  for (const row of rows) {
+    for (const q of (row.content as InterviewPrepContent).questions) {
+      const key = questionKey(q.question);
+      if (key && !asked.has(key)) asked.set(key, q.question);
+    }
+  }
+  return asked;
 }
 
 /** The jobs that have interview prep, for showing which interviews still need it. */

@@ -167,6 +167,21 @@ export function InterviewPrepPanel({ jobId, task, view }: { jobId: number; task:
                 </li>
               ))}
             </ol>
+            {view.earlierNotes.length > 0 && (
+              <details className="rounded-md border border-border p-3" data-earlier-notes>
+                <summary className="cursor-pointer text-sm font-medium">{t("earlierNotes.title", { count: view.earlierNotes.length })}</summary>
+                <p className="mt-2 text-xs text-muted">{t("earlierNotes.hint")}</p>
+                <ul className="mt-2 flex flex-col gap-3">
+                  {view.earlierNotes.map((n) => (
+                    <li key={n.question} className="flex flex-col gap-1" data-earlier-note>
+                      <p className="text-sm font-medium">{n.question}</p>
+                      <p className="whitespace-pre-wrap text-sm">{n.note}</p>
+                      {n.practised && <p className="text-xs text-muted">{t("earlierNotes.practised")}</p>}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </div>
         </Card>
       )}

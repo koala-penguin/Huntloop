@@ -23,9 +23,11 @@ import { runInterviewPrep } from "@/server/tasks/handlers/interview-prep";
 import { getCvDocument } from "@/server/repo/cv-documents";
 import { getTask } from "@/server/tasks/runner";
 import { jobHistory, pipelineBoard } from "@/server/pipeline/outcomes";
-import { notesForJob, questionKey, saveInterviewNote } from "@/server/interview/notes";
+import { notesForJob, questionKey, saveInterviewNote, savePracticeAttempt } from "@/server/interview/notes";
 import { MAX_INTERVIEW_QUESTIONS, type InterviewQuestion, type InterviewQuestionsOutput } from "@/shared/schemas/interview";
 import { defaultPreferences } from "@/shared/schemas/preferences";
+import { eq } from "drizzle-orm";
+import { cvDocuments } from "@/server/db/schema";
 import { testDb } from "../helpers/db";
 import { CV_TEXT } from "../helpers/scoring";
 import { HIGHLIGHTS, tailoringProfile } from "../helpers/tailoring";
@@ -272,6 +274,37 @@ describe("practice notes", () => {
     // Notes go with the job.
     deleteJob(db, userId, job.id);
     expect(notesForJob(db, userId, job.id).size).toBe(0);
+  });
+
+  it("shows notes on questions a newer version dropped, in the words the question was asked", async () => {
+    const { db, userId, ctx, job } = await setup();
+    const first = await writeInterviewPrepForJob(ctx, job.id);
+    const [dropped, kept] = first.content.questions;
+    saveInterviewNote(db, userId, job.id, dropped.question, { note: "Talk about the outage.", practised: true });
+    saveInterviewNote(db, userId, job.id, kept.question, { note: "Still asked.", practised: false });
+    // A note with no words left (only "practised") and practice attempts stay out of the list.
+    saveInterviewNote(db, userId, job.id, first.content.questions[2].question, { note: "", practised: true });
+    savePracticeAttempt(db, userId, job.id, "Estimate the page weight.", { note: "My attempt.", practised: true });
+    const second = await writeInterviewPrepForJob(ctx, job.id);
+    db.update(cvDocuments)
+      .set({ content: { ...second.content, questions: second.content.questions.filter((q) => questionKey(q.question) !== questionKey(dropped.question) && q.id !== first.content.questions[2].id) } })
+      .where(eq(cvDocuments.id, second.id))
+      .run();
+    // A note on a question no version kept shows under its key rather than disappearing.
+    saveInterviewNote(db, userId, job.id, "Why remote?", { note: "Family.", practised: false });
+
+    const row = getJob(db, userId, job.id)!;
+    const view = interviewPrepPanelData(db, userId, row, loadJobFit(db, userId, row));
+    expect(view.questions.find((q) => questionKey(q.question) === questionKey(kept.question))).toMatchObject({ note: "Still asked." });
+    expect(view.earlierNotes).toEqual([
+      { question: dropped.question, note: "Talk about the outage.", practised: true },
+      { question: "why remote", note: "Family.", practised: false },
+    ]);
+
+    // When the question comes back, its note shows with it again and leaves the list.
+    db.update(cvDocuments).set({ content: second.content }).where(eq(cvDocuments.id, second.id)).run();
+    const again = interviewPrepPanelData(db, userId, row, loadJobFit(db, userId, row));
+    expect(again.earlierNotes.map((n) => n.note)).toEqual(["Family."]);
   });
 });
 

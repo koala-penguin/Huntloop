@@ -4,8 +4,8 @@ import type { JobFit } from "../jobs/fit";
 import { getCurrentProfile } from "../repo/profile";
 import { blockingCount, type FlagKind } from "@/shared/schemas/cv";
 import type { InterviewQuestionKind, StarPart } from "@/shared/schemas/interview";
-import { isPrepStale, latestInterviewPrep } from "./prep";
-import { notesForJob, questionKey } from "./notes";
+import { isPrepStale, latestInterviewPrep, questionsAskedForJob } from "./prep";
+import { notesForJob, questionKey, type InterviewNote } from "./notes";
 import { latestInterview } from "../pipeline/outcomes";
 
 export interface InterviewPointView {
@@ -42,6 +42,8 @@ export interface InterviewPrepView {
   canWrite: boolean;
   /** The interview recorded when the job moved to Interviewing (while it's still there). */
   interview: { date: string | null; round: string | null } | null;
+  /** The user's notes on questions an earlier version asked and this one doesn't. They're kept, not lost. */
+  earlierNotes: Array<{ question: string; note: string; practised: boolean }>;
 }
 
 /** The job's interview prep tab: the newest questions and outlines, and whether new ones can be written. */
@@ -51,7 +53,7 @@ export function interviewPrepPanelData(db: Db, userId: number, job: JobRow, fit:
   const prep = latestInterviewPrep(db, userId, job.id);
   const recorded = job.status === "interviewing" ? latestInterview(db, job.id) : null;
   const interview = recorded && (recorded.date || recorded.round) ? recorded : null;
-  if (!prep) return { doc: null, questions: [], uncovered: [], blocking: 0, practised: 0, stale: false, canWrite, interview };
+  if (!prep) return { doc: null, questions: [], uncovered: [], blocking: 0, practised: 0, stale: false, canWrite, interview, earlierNotes: [] };
   const terms = new Map((fit?.analysis.requirements ?? []).map((r) => [r.id, r.normalized]));
   const termsOf = (ids: string[]) => ids.map((id) => terms.get(id)).filter((t): t is string => !!t);
   const roles = new Map((profile?.data.experience ?? []).map((e) => [e.id, [e.title, e.company].filter(Boolean).join(", ")]));
@@ -92,5 +94,19 @@ export function interviewPrepPanelData(db: Db, userId: number, job: JobRow, fit:
     stale: isPrepStale(prep, profile, job),
     canWrite,
     interview,
+    earlierNotes: earlierNotes(db, userId, job.id, notes, questions),
   };
+}
+
+/** Notes (with words in them) whose question this version doesn't ask, newest-asked first. */
+function earlierNotes(db: Db, userId: number, jobId: number, notes: Map<string, InterviewNote>, current: InterviewQuestionView[]): InterviewPrepView["earlierNotes"] {
+  const shown = new Set(current.map((q) => questionKey(q.question)));
+  const left = [...notes].filter(([key, n]) => !shown.has(key) && !key.startsWith("practice:") && n.note);
+  if (!left.length) return [];
+  const asked = questionsAskedForJob(db, userId, jobId);
+  const order = [...asked.keys()];
+  const rank = (key: string) => (asked.has(key) ? order.indexOf(key) : order.length);
+  return left
+    .sort(([a], [b]) => rank(a) - rank(b))
+    .map(([key, n]) => ({ question: asked.get(key) ?? key, note: n.note, practised: n.practised }));
 }

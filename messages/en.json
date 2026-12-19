@@ -2045,7 +2045,12 @@
     },
     "rehearse": "Rehearse in the chat",
     "rehearseHint": "In the Ask AI tab, Claude asks these questions one at a time and gives feedback against each outline. It doesn't see your notes.",
-    "interviewOn": "Your interview: {date}"
+    "interviewOn": "Your interview: {date}",
+    "earlierNotes": {
+      "title": "{count, plural, one {Your note on a question from an earlier version} other {Your notes on # questions from earlier versions}}",
+      "hint": "This version doesn't ask these questions. Your notes are kept, and they show with the question again if a later version asks it.",
+      "practised": "Practised"
+    }
   },
   "practice": {
     "title": "Practice for technical tests",
