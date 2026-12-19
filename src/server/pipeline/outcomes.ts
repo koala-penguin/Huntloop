@@ -4,6 +4,7 @@ import { jobEvents, jobs, type JobRow } from "../db/schema";
 import { listJobs } from "../repo/jobs";
 import { jobIdsWithInterviewPrep } from "../interview/prep";
 import { getCurrentProfile } from "../repo/profile";
+import { jobMaterials } from "../jobs/materials";
 import type { ScoreResult } from "@/shared/schemas/job";
 import { FOLLOW_UP_AFTER_DAYS, MIN_APPLICATIONS_FOR_RATE, PIPELINE_COLUMNS, type StatusEventData } from "@/shared/schemas/pipeline";
 
@@ -24,6 +25,8 @@ export interface PipelineCard {
   followUp: boolean;
   /** An interview is coming and there's no interview prep yet: offer to prepare. */
   prepare: boolean;
+  /** For a job in Interviewing that has prep: how many of its questions are practised. */
+  practised: { practised: number; questions: number } | null;
 }
 
 export interface PipelineBoard {
@@ -46,6 +49,7 @@ function card(job: JobRow, now: Date, prepared: Set<number> | null): PipelineCar
     followUp: job.status === "applied" && daysInStage >= FOLLOW_UP_AFTER_DAYS,
     // Prep needs a profile to outline answers from; without one there is nothing to offer yet.
     prepare: !!prepared && job.status === "interviewing" && !!job.analysisId && !prepared.has(job.id),
+    practised: null,
   };
 }
 
@@ -56,7 +60,14 @@ export function pipelineBoard(db: Db, userId: number, now = new Date()): Pipelin
   const counts = { new: 0, rejected: 0, archived: 0 };
   const prepared = getCurrentProfile(db, userId) ? jobIdsWithInterviewPrep(db, userId) : null;
   for (const job of all) {
-    if (job.status in columns) columns[job.status as keyof typeof columns].push(card(job, now, prepared));
+    if (job.status in columns) {
+      const c = card(job, now, prepared);
+      if (job.status === "interviewing" && prepared?.has(job.id)) {
+        const prep = jobMaterials(db, userId, job.id).interviewPrep;
+        c.practised = prep ? { practised: prep.practised, questions: prep.questions } : null;
+      }
+      columns[job.status as keyof typeof columns].push(c);
+    }
     else if (job.status in counts) counts[job.status as keyof typeof counts]++;
   }
   return { columns, counts };

@@ -58,6 +58,8 @@ Done (see below).
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Practised counts on the pipeline.** Cards in Interviewing with interview prep show how many questions are
+  practised, linking to the prep tab. (Sprint 2026-12-19 PR)
 - [x] **The interview on the prep tab.** While a job is in Interviewing, its Interview prep tab shows the interview
   date and round recorded with the status change. (Sprint 2026-12-19 PR)
 - [x] **Interview dates on the dashboard.** Interviews coming up show the date and round recorded when the job moved

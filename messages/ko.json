@@ -1527,6 +1527,7 @@
     "daysInStage": "{days, plural, =0 {오늘 이 단계로 옮김} other {이 단계에서 #일째}}",
     "followUp": "{days}일째 소식이 없습니다. 연락해 볼까요?",
     "prepare": "면접 준비하기",
+    "practised": "면접 준비: {count}개 중 {practised}개 연습",
     "statsTitle": "결과로 본 등급",
     "statsDescription": "지원한 공고마다 지원 당시의 인터뷰 가능성 등급과 어디까지 진행됐는지 보여 줍니다. 건수가 적으니 참고로만 보세요.",
     "statsMinimum": "등급별로 지원이 {min}건 이상이면 비율도 보여 줍니다.",

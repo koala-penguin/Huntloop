@@ -1527,6 +1527,7 @@
     "daysInStage": "{days, plural, =0 {Moved here today} one {# day in this stage} other {# days in this stage}}",
     "followUp": "No news for {days} days — time to follow up?",
     "prepare": "Prepare for the interview",
+    "practised": "Interview prep: {practised} of {count} practised",
     "statsTitle": "What your outcomes say",
     "statsDescription": "For each job you applied to: its Interview Chance tier when you applied, and how far it went. Small numbers — treat it as a hint.",
     "statsMinimum": "Rates show once a tier has {min} applications.",

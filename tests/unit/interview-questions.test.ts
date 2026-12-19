@@ -232,8 +232,13 @@ describe("offering interview prep", () => {
     setJobStatus(db, userId, unanalysed.id, "interviewing");
     const prepare = () => Object.fromEntries(pipelineBoard(db, userId).columns.interviewing.map((c) => [c.id, c.prepare]));
     expect(prepare()).toEqual({ [job.id]: true, [unanalysed.id]: false });
-    await writeInterviewPrepForJob(ctx, job.id);
+    const prep = await writeInterviewPrepForJob(ctx, job.id);
     expect(prepare()).toEqual({ [job.id]: false, [unanalysed.id]: false });
+    // Once prepared, the card shows how much is practised.
+    saveInterviewNote(db, userId, job.id, prep.content.questions[0].question, { note: "", practised: true });
+    const cards = pipelineBoard(db, userId).columns.interviewing;
+    expect(cards.find((c) => c.id === job.id)!.practised).toEqual({ practised: 1, questions: prep.content.questions.length });
+    expect(cards.find((c) => c.id === unanalysed.id)!.practised).toBeNull();
   });
 });
 

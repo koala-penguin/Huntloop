@@ -49,6 +49,12 @@ export default async function PipelinePage() {
           {t("followUp", { days: job.daysInStage })}
         </p>
       )}
+      {job.practised && (
+        <Link href={`/jobs/${job.id}?tab=interview`} className="flex items-center gap-1 text-xs text-muted hover:underline" data-practised>
+          <MessagesSquare className="size-3.5" aria-hidden />
+          {t("practised", { practised: job.practised.practised, count: job.practised.questions })}
+        </Link>
+      )}
       {job.prepare && (
         <Link href={`/jobs/${job.id}?tab=interview`} className="flex items-center gap-1 text-xs text-accent hover:underline" data-prepare>
           <MessagesSquare className="size-3.5" aria-hidden />
