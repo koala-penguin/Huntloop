@@ -664,6 +664,7 @@
     "needsProfile": "CV를 추가하면 이 공고의 인터뷰 가능성을 볼 수 있습니다.",
     "needsProfileLink": "프로필로 이동",
     "prepareInterview": "이 공고의 면접이 잡혀 있습니다. 예상 질문과 내 경력 기록으로 만든 답변 개요를 준비할 수 있습니다.",
+    "prepareInterviewOn": "{date}에 이 공고의 면접이 잡혀 있습니다. 예상 질문과 내 경력 기록으로 만든 답변 개요를 준비할 수 있습니다.",
     "prepareInterviewLink": "지금 준비하기",
     "notAssessed": "이 공고는 아직 내 프로필과 비교하지 않았습니다.",
     "assessNow": "내 프로필과 비교하기",

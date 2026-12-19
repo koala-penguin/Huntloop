@@ -664,6 +664,7 @@
     "needsProfile": "Add your CV to see your Interview Chance for this job.",
     "needsProfileLink": "Go to your profile",
     "prepareInterview": "You have an interview for this job. Huntloop can list the likely questions and outline answers from your record.",
+    "prepareInterviewOn": "You have an interview for this job on {date}. Huntloop can list the likely questions and outline answers from your record.",
     "prepareInterviewLink": "Prepare now",
     "notAssessed": "This job hasn't been compared with your profile yet.",
     "assessNow": "Compare with my profile",

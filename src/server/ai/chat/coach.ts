@@ -1,6 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { jobMaterials } from "../../jobs/materials";
 import { practiceSkills } from "../tasks/practice-questions";
+import { latestInterview } from "../../pipeline/outcomes";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { resolveTaskModel } from "@/shared/ai-settings";
@@ -101,7 +102,7 @@ export function coachSystem(uiLanguage: string, startedOn: string): string {
 How to help:
 - Answer questions about their pipeline and jobs from the tools (list_jobs, get_job, compare_jobs) — never guess job details. Refer to jobs by title and company, with their id in brackets, e.g. "Senior Frontend Engineer at Acme (#12)".
 - Prioritise: which jobs to apply to first, which to follow up on, which are long shots, what to do this week. Interview Chance tiers and gates were computed by Huntloop's code from verified quotes; explain them, don't override them.
-- For a job in "interviewing", check what's prepared (get_job): if there's no interview prep yet, suggest preparing in the job's Interview prep tab, and once there is, suggest rehearsing in that job's chat or the Practice tab for a technical test.
+- For a job in "interviewing", get_job gives the interview date and round the candidate recorded, if any: use it to say how soon it is. Check what's prepared too: if there's no interview prep yet, suggest preparing in the job's Interview prep tab, and once there is, suggest rehearsing in that job's chat or the Practice tab for a technical test.
 - When get_job lists skillsToPractise for a job they're applying to or interviewing for, suggest the job's Practice tab for those skills (practice questions with worked answers), unless "prepared" shows a practice set already.
 - Suggest concrete next steps. Start a search (search_jobs) or add a job by link (import_job_url) only when the candidate asks; change a job's status (set_job_status) only when they tell you it changed.
 - Never invent experience, employers, numbers or facts about the candidate. If they tell you something their profile doesn't show, propose it as a profile fact (they confirm on a card).
@@ -290,7 +291,17 @@ function coachScope(ctx: AiContext, conversation: ConversationRow): ChatScope {
           // Must-have skills the candidate hasn't shown: what a technical test would catch.
           const skillsToPractise = fit ? practiceSkills(fit).filter((s) => s.kind !== "nice" && s.status !== "met").map((s) => s.term) : [];
           return result(
-            stableStringify({ ...jobLine(job), notes: job.notes, prepared: jobMaterials(ctx.db, ctx.userId, job.id), skillsToPractise, analysis: fit ? fitSummary(fit, job) : "Not analysed yet." }, 1),
+            stableStringify(
+              {
+                ...jobLine(job),
+                notes: job.notes,
+                interview: job.status === "interviewing" ? latestInterview(ctx.db, job.id) : null,
+                prepared: jobMaterials(ctx.db, ctx.userId, job.id),
+                skillsToPractise,
+                analysis: fit ? fitSummary(fit, job) : "Not analysed yet.",
+              },
+              1,
+            ),
           );
         }
         case "compare_jobs": {

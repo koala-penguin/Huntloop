@@ -20,7 +20,7 @@ import { SimpleTabs } from "@/components/ui/tabs";
 import { PostingInput } from "@/components/jobs/posting-input";
 import { JobProgress } from "@/components/jobs/job-progress";
 import { FitReport } from "@/components/jobs/fit-report";
-import { PostingOverview } from "@/components/jobs/posting-overview";
+import { formatDate, PostingOverview } from "@/components/jobs/posting-overview";
 import { DeleteJobButton, PostingTextEditor, ReadFullPostingButton, ReassessButton, RetryIntakeButton, TranslateReport } from "@/components/jobs/job-controls";
 import { StatusSelect } from "@/components/pipeline/status-select";
 import { JobHistory } from "@/components/pipeline/job-history";
@@ -114,6 +114,7 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
   const tLetter = await getTranslations("coverLetter");
   const letter = coverLetterPanelData(db, user.id, job, fit, { paragraphLabel: (number) => tLetter("paragraph", { number }) });
   const interviewPrep = interviewPrepPanelData(db, user.id, job, fit);
+  const interviewWhen = interviewPrep.interview?.date ? formatDate(new Date(`${interviewPrep.interview.date}T00:00:00Z`), locale) : null;
   const practice = practicePanelData(db, user.id, job, fit);
   const proceeded = ["applying", "applied", "interviewing", "offer"].includes(job.status);
   const tabParam = typeof query.tab === "string" ? query.tab : null;
@@ -322,7 +323,7 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
           {translating && <TranslateReport jobId={job.id} />}
           {job.status === "interviewing" && !interviewPrep.doc && interviewPrep.canWrite && tabParam !== "interview" && (
             <Alert tone="neutral" data-prepare-interview>
-              {t("prepareInterview")}{" "}
+              {interviewWhen ? t("prepareInterviewOn", { date: interviewWhen }) : t("prepareInterview")}{" "}
               <Link href={`/jobs/${job.id}?tab=interview`} className="underline">
                 {t("prepareInterviewLink")}
               </Link>

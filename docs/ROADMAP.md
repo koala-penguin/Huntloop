@@ -58,6 +58,8 @@ Done (see below).
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Interview dates for the coach and the job page.** The coach's get_job includes the recorded interview date and
+  round so it can say how soon it is, and the job page's prep notice names the date. (Sprint 2026-12-19 PR)
 - [x] **Practised counts on the pipeline.** Cards in Interviewing with interview prep show how many questions are
   practised, linking to the prep tab. (Sprint 2026-12-19 PR)
 - [x] **The interview on the prep tab.** While a job is in Interviewing, its Interview prep tab shows the interview
