@@ -16,6 +16,8 @@ import { practicePanelData } from "@/server/practice/view";
 import { startPractice } from "@/server/jobs/proceed";
 import { runPractice } from "@/server/tasks/handlers/practice";
 import { getCvDocument } from "@/server/repo/cv-documents";
+import { exportPractice } from "@/server/practice/sheet";
+import mammoth from "mammoth";
 import { notesForJob, practiceKey, questionKey, saveInterviewNote, savePracticeAttempt } from "@/server/interview/notes";
 import { testDb } from "../helpers/db";
 import { CV_TEXT } from "../helpers/scoring";
@@ -145,5 +147,24 @@ describe("practice attempts", () => {
     // Clearing it removes only the attempt.
     savePracticeAttempt(db, userId, job.id, q.question, { note: "", practised: false });
     expect([...notesForJob(db, userId, job.id).keys()]).toEqual([questionKey(q.question)]);
+  });
+});
+
+describe("practice sheet download", () => {
+  it("puts the questions first with any saved attempt, and the worked answers after", async () => {
+    const { db, userId, ctx, job } = await setup();
+    await expect(exportPractice(db, userId, job.id)).rejects.toThrow("not_found");
+    const practice = await writePracticeForJob(ctx, job.id);
+    const [first, second] = practice.content.questions;
+    savePracticeAttempt(db, userId, job.id, first.question, { note: "My own answer.", practised: true });
+    const file = await exportPractice(db, userId, job.id);
+    expect(file.fileName).toMatch(/Practice.*\.docx$/);
+    const { value } = await mammoth.extractRawText({ buffer: file.bytes });
+    const answers = value.indexOf("Worked answers");
+    expect(answers).toBeGreaterThan(0);
+    expect(value.indexOf(`1. ${first.question}`)).toBeLessThan(answers);
+    expect(value.indexOf("Your attempt: My own answer.")).toBeLessThan(answers);
+    expect(value.indexOf(first.workedAnswer)).toBeGreaterThan(answers);
+    if (second) expect(value.indexOf(`2. ${second.question}`)).toBeLessThan(answers);
   });
 });

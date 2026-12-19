@@ -2066,6 +2066,10 @@
       "practised": "Tried",
       "save": "Save attempt",
       "saved": "Saved"
+    },
+    "download": "Download practice sheet (.docx)",
+    "sheet": {
+      "answersTitle": "Worked answers"
     }
   },
   "letterDocument": {

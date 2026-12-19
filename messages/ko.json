@@ -2066,6 +2066,10 @@
       "practised": "풀어 봄",
       "save": "풀이 저장",
       "saved": "저장됨"
+    },
+    "download": "연습 문제 다운로드 (.docx)",
+    "sheet": {
+      "answersTitle": "풀이"
     }
   },
   "letterDocument": {

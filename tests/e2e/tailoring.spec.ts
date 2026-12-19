@@ -105,6 +105,9 @@ test("proceed → tailored CV with a flagged line → resolve → download DOCX 
   await expect(firstAnswer.getByText("What a reviewer looks for")).toBeHidden();
   await firstAnswer.getByText("Show the worked answer").click();
   await expect(firstAnswer.getByText("What a reviewer looks for")).toBeVisible();
+  const practiceDownload = page.waitForEvent("download");
+  await practice.getByRole("link", { name: "Download practice sheet (.docx)" }).click();
+  expect((await practiceDownload).suggestedFilename()).toMatch(/Practice.*\.docx$/);
 
   // LinkedIn profile text for the target roles, with character counters and copy buttons.
   await page.goto("/profile?tab=linkedin");

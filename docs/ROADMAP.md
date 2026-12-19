@@ -42,10 +42,19 @@ applications. All three follow-ups planned here are done too (see below).
 
 Small follow-ups on the new interview tools. Both are done (see below).
 
+## 8. Fourth round (planned 2026-12-19)
+
+- [ ] **Rehearse in the job chat.** A "Rehearse" button on the Interview prep tab starts a mock interview in the job's
+  chat: Claude asks the likely questions one at a time and gives feedback against the outline. The chat sees the
+  questions and outlines but never the user's own notes, as promised.
+- [ ] **Tier weights from real outcomes.** Still waits until people have recorded enough applications (section 2).
+
 ## Done
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Practice sheet download.** The Practice tab downloads a Word file with the questions first, each with room to
+  write or the user's saved attempt, and the worked answers on a page at the end. (Sprint 2026-12-19 PR)
 - [x] **Your own attempt on practice questions.** Each practice question has a box for the user's own answer and a
   "tried" mark, saved in the same notes table under a separate key, so it never mixes with interview notes and is
   never checked or added to the profile. (Sprint 2026-12-19 PR)

@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { Loader2, Sparkles } from "lucide-react";
+import { Download, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/badge";
 import { DemoOutputBadge } from "@/components/ui/demo-output-badge";
@@ -83,7 +83,15 @@ export function PracticePanel({ jobId, task, view }: { jobId: number; task: Task
       {doc && (
         <Card data-practice-questions>
           <div className="flex flex-col gap-4">
-            <h3 className="text-sm font-medium">{t("listTitle", { version: doc.version, count: view.questions.length })}</h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-medium">{t("listTitle", { version: doc.version, count: view.questions.length })}</h3>
+              <Button asChild size="sm" variant="secondary">
+                <a href={`/api/jobs/${jobId}/practice/export`} download>
+                  <Download className="size-3.5" aria-hidden />
+                  {t("download")}
+                </a>
+              </Button>
+            </div>
             <p className="text-xs text-muted">{t("listHint")}</p>
             <p className="text-xs text-muted" data-tried-count>
               {t("triedCount", { tried: view.tried, count: view.questions.length })}
