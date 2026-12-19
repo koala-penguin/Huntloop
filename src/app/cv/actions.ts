@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { appContext } from "@/server/context";
 import { errorCodeOf } from "@/server/errors";
+import { MAX_NOTE_LENGTH, saveInterviewNote } from "@/server/interview/notes";
 import { proceedWithJob, startCoverLetter, startInterviewPrep, startPractice, startLinkedinDraft, startTailoring } from "@/server/jobs/proceed";
 import { getCvDocument } from "@/server/repo/cv-documents";
 import { answerCvQuestion, resolveCvLine } from "@/server/cv/resolve";
@@ -114,6 +115,26 @@ export async function generatePracticeAction(jobId: number): Promise<ActionResul
   const { db, user } = appContext();
   try {
     return { ok: true, value: { taskId: startPractice(db, user.id, parsed.data) } };
+  } catch (error) {
+    return fail(error);
+  }
+}
+
+const interviewNoteInput = z.object({
+  jobId: z.number().int().positive(),
+  question: z.string().min(1).max(2000),
+  note: z.string().max(MAX_NOTE_LENGTH),
+  practised: z.boolean(),
+});
+
+/** Saves the user's own practice note on a likely interview question. */
+export async function saveInterviewNoteAction(input: z.input<typeof interviewNoteInput>): Promise<ActionResult<{ note: string; practised: boolean }>> {
+  const parsed = interviewNoteInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const { db, user } = appContext();
+  try {
+    const { jobId, question, note, practised } = parsed.data;
+    return { ok: true, value: saveInterviewNote(db, user.id, jobId, question, { note, practised }) };
   } catch (error) {
     return fail(error);
   }

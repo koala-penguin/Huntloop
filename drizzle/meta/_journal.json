@@ -120,6 +120,13 @@
       "when": 1794314732386,
       "tag": "0016_cv_builder_rename",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1797640091072,
+      "tag": "0017_interview_notes",
+      "breakpoints": true
     }
   ]
 }

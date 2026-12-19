@@ -14,6 +14,7 @@ import { TaskErrorAlert, taskStopped } from "@/components/tasks/task-error";
 import { generateInterviewPrepAction } from "@/app/cv/actions";
 import type { TaskRef } from "@/shared/job-tasks";
 import type { InterviewPrepView, InterviewQuestionView } from "@/server/interview/view";
+import { InterviewNote } from "./interview-note";
 
 const KNOWN_START_ERRORS = ["not_found", "no_profile", "not_analyzed", "invalid"];
 
@@ -114,6 +115,9 @@ export function InterviewPrepPanel({ jobId, task, view }: { jobId: number; task:
         <Card data-interview-questions>
           <div className="flex flex-col gap-4">
             <h3 className="text-sm font-medium">{t("listTitle", { version: doc.version, count: view.questions.length })}</h3>
+            <p className="text-xs text-muted" data-practised-count>
+              {t("practisedCount", { practised: view.practised, count: view.questions.length })}
+            </p>
             <ol className="flex flex-col gap-4">
               {view.questions.map((q, i) => (
                 <li key={q.id} data-question={q.id} className="flex flex-col gap-2">
@@ -130,6 +134,7 @@ export function InterviewPrepPanel({ jobId, task, view }: { jobId: number; task:
                   ) : (
                     <p className="text-xs text-muted">{q.kind === "motivation" ? t("ownWords") : t("noOutline")}</p>
                   )}
+                  <InterviewNote key={`${q.question}:${q.note}:${q.practised}`} jobId={jobId} question={q.question} note={q.note} practised={q.practised} />
                 </li>
               ))}
             </ol>

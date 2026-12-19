@@ -2017,7 +2017,15 @@
     "exampleOther": "Example from outside your listed roles",
     "missingParts": "Not in your record: {parts}. Fill these in from memory, and only with what really happened.",
     "ownWords": "Answer this one in your own words: your reasons for wanting the job are yours.",
-    "noOutline": "Huntloop found no example in your record for this one. Think of one before the interview."
+    "noOutline": "Huntloop found no example in your record for this one. Think of one before the interview.",
+    "practisedCount": "{practised} of {count} practised. Your notes stay yours: Huntloop doesn't check them or add them to your profile.",
+    "notes": {
+      "label": "Your notes",
+      "placeholder": "Your own words: what you'd say, names and numbers to remember. Only you see these.",
+      "practised": "Practised",
+      "save": "Save notes",
+      "saved": "Saved"
+    }
   },
   "practice": {
     "title": "Practice for technical tests",

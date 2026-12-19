@@ -38,8 +38,6 @@ Both practice items are done (see below).
 Sections 1 to 5 are done apart from tuning the tier weights, which waits until people have recorded enough
 applications. These follow on from them, smallest first.
 
-- [ ] **Practice notes on interview questions.** Let the user write their own answer notes under each likely question
-  and mark it practised. The notes stay theirs: they're never checked or fed back into the profile.
 - [ ] **Interview prep in Korean end to end.** A browser test that runs a Korean posting through the interview prep and
   practice tabs, so the Korean questions, outlines and labels are covered.
 
@@ -47,6 +45,10 @@ applications. These follow on from them, smallest first.
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Practice notes on interview questions.** Under each likely question the user can keep their own notes and mark
+  it practised (new `interview_notes` table, migration 0017). Notes follow the question's text across new versions,
+  go with the job when it's deleted, and are never checked, sent to a model or added to the profile.
+  (Sprint 2026-12-19 PR)
 - [x] **Prepare when an interview is booked.** A job in *Interviewing* with no interview prep shows a notice on its
   page and a "Prepare for the interview" link on its pipeline card, in both languages, until prep is written.
   (Sprint 2026-12-19 PR)

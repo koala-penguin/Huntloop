@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DEMO_SCREENSHOT_POSTING } from "@/server/ai/fake/generators/jobs";
 import { saveProfileVersion, savePreferences } from "@/server/repo/profile";
-import { createJob, getJob, setJobStatus } from "@/server/repo/jobs";
+import { createJob, deleteJob, getJob, setJobStatus } from "@/server/repo/jobs";
 import { processJob } from "@/server/jobs/pipeline";
 import { loadJobFit } from "@/server/jobs/fit";
 import { checkInterviewQuestions, interviewQuestionsForJob } from "@/server/interview/questions";
@@ -20,6 +20,7 @@ import { runInterviewPrep } from "@/server/tasks/handlers/interview-prep";
 import { getCvDocument } from "@/server/repo/cv-documents";
 import { getTask } from "@/server/tasks/runner";
 import { pipelineBoard } from "@/server/pipeline/outcomes";
+import { notesForJob, questionKey, saveInterviewNote } from "@/server/interview/notes";
 import { MAX_INTERVIEW_QUESTIONS, type InterviewQuestion, type InterviewQuestionsOutput } from "@/shared/schemas/interview";
 import { defaultPreferences } from "@/shared/schemas/preferences";
 import { testDb } from "../helpers/db";
@@ -230,5 +231,38 @@ describe("offering interview prep", () => {
     expect(prepare()).toEqual({ [job.id]: true, [unanalysed.id]: false });
     await writeInterviewPrepForJob(ctx, job.id);
     expect(prepare()).toEqual({ [job.id]: false, [unanalysed.id]: false });
+  });
+});
+
+describe("practice notes", () => {
+  it("keeps the user's notes per question across new versions and counts what's practised", async () => {
+    const { db, userId, ctx, job } = await setup();
+    const first = await writeInterviewPrepForJob(ctx, job.id);
+    const q = first.content.questions[0];
+    expect(saveInterviewNote(db, userId, job.id, `  ${q.question.toUpperCase()}  `, { note: "  Mention the migration.\r\nKeep it short. ", practised: true })).toEqual({
+      note: "Mention the migration.\nKeep it short.",
+      practised: true,
+    });
+    const row = () => getJob(db, userId, job.id)!;
+    const view = () => interviewPrepPanelData(db, userId, row(), loadJobFit(db, userId, row()));
+    expect(view().questions[0]).toMatchObject({ note: "Mention the migration.\nKeep it short.", practised: true });
+    expect(view().practised).toBe(1);
+    expect(view().questions.slice(1).every((x) => x.note === "" && !x.practised)).toBe(true);
+
+    // Preparing again asks the same question, so the note stays with it.
+    await writeInterviewPrepForJob(ctx, job.id);
+    expect(view().doc!.version).toBe(2);
+    expect(view().questions.find((x) => questionKey(x.question) === questionKey(q.question))).toMatchObject({ practised: true });
+
+    // Clearing both removes the note; long notes are cut.
+    saveInterviewNote(db, userId, job.id, q.question, { note: "", practised: false });
+    expect(notesForJob(db, userId, job.id).size).toBe(0);
+    expect(saveInterviewNote(db, userId, job.id, q.question, { note: "x".repeat(5000), practised: false }).note).toHaveLength(4000);
+    expect(() => saveInterviewNote(db, userId, 99999, q.question, { note: "a", practised: false })).toThrow("not_found");
+    expect(() => saveInterviewNote(db, userId, job.id, "?!", { note: "a", practised: false })).toThrow("invalid");
+
+    // Notes go with the job.
+    deleteJob(db, userId, job.id);
+    expect(notesForJob(db, userId, job.id).size).toBe(0);
   });
 });

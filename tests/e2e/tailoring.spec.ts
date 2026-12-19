@@ -77,6 +77,13 @@ test("proceed → tailored CV with a flagged line → resolve → download DOCX 
   await expect(prep.getByText("Why do you want to work at")).toBeVisible();
   await expect(prep.locator("[data-outline]").first()).toBeVisible();
   await expect(prep.getByText("Situation").first()).toBeVisible();
+  // The user's own notes on a question, kept after a reload.
+  const firstQuestion = prep.locator("[data-question]").first();
+  await firstQuestion.getByRole("textbox", { name: "Your notes" }).fill("Lead with the checkout rebuild.");
+  await firstQuestion.getByRole("checkbox", { name: "Practised" }).check();
+  await expect(prep.locator("[data-practised-count]")).toContainText(/^1 of \d+ practised/);
+  await page.reload();
+  await expect(page.locator("[data-question]").first().getByRole("textbox", { name: "Your notes" })).toHaveValue("Lead with the checkout rebuild.");
 
   // Practice for a technical test: questions on the posting's skills, worked answers hidden until opened.
   await page.goto(page.url().replace(/\?.*$/, "?tab=practice"));
