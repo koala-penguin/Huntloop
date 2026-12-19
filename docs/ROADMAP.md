@@ -36,15 +36,15 @@ Both practice items are done (see below).
 ## 6. Next round (planned 2026-12-19)
 
 Sections 1 to 5 are done apart from tuning the tier weights, which waits until people have recorded enough
-applications. These follow on from them, smallest first.
-
-- [ ] **Interview prep in Korean end to end.** A browser test that runs a Korean posting through the interview prep and
-  practice tabs, so the Korean questions, outlines and labels are covered.
+applications. All three follow-ups planned here are done too (see below).
 
 ## Done
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Interview prep in Korean end to end.** A browser test runs a Korean posting through the interview prep and
+  practice tabs with the app in Korean, and a unit test checks the demo questions, outlines and practice come back
+  in Korean. (Sprint 2026-12-19 PR)
 - [x] **Practice notes on interview questions.** Under each likely question the user can keep their own notes and mark
   it practised (new `interview_notes` table, migration 0017). Notes follow the question's text across new versions,
   go with the job when it's deleted, and are never checked, sent to a model or added to the profile.
