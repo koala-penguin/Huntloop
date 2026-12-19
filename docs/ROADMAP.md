@@ -58,6 +58,9 @@ Done (see below).
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Tabs open from their own list.** `?tab=…` now opens any tab the page actually shows, worked out from the tabs
+  themselves instead of a separate list that had to be kept in step. It also fixes a blank page when a link asked for
+  the Interview Chance tab before the job was scored. (Sprint 2026-12-19 PR)
 - [x] **A check for new AI tasks.** A unit test fails when an AI task lacks its default effort, its English or Korean
   label, or its demo generator, and CONTRIBUTING lists the pieces a new task needs. (Sprint 2026-12-19 PR)
 - [x] **Interview dates for the coach and the job page.** The coach's get_job includes the recorded interview date and

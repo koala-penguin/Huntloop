@@ -49,7 +49,8 @@ export default async function ProfilePage({ searchParams }: PageProps<"/profile"
 
       {profile ? (
         <SimpleTabs
-          defaultValue={query.tab === "linkedin" ? "linkedin" : "profile"}
+          requested={typeof query.tab === "string" ? query.tab : null}
+          defaultValue="profile"
           tabs={[
             {
               value: "profile",

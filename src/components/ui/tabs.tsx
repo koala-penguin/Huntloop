@@ -2,6 +2,7 @@
 
 import { Tabs } from "radix-ui";
 import type { ReactNode } from "react";
+import { pickTab } from "./pick-tab";
 
 interface TabDef {
   value: string;
@@ -9,9 +10,10 @@ interface TabDef {
   content: ReactNode;
 }
 
-export function SimpleTabs({ tabs, defaultValue }: { tabs: TabDef[]; defaultValue: string }) {
+/** Tabs that open on `requested` (usually ?tab=…) when one of them has that value, else on `defaultValue`. */
+export function SimpleTabs({ tabs, defaultValue, requested }: { tabs: TabDef[]; defaultValue: string; requested?: string | null }) {
   return (
-    <Tabs.Root defaultValue={defaultValue} className="flex flex-col gap-4">
+    <Tabs.Root defaultValue={pickTab(tabs, requested, defaultValue)} className="flex flex-col gap-4">
       <Tabs.List className="flex gap-1 border-b border-border">
         {tabs.map((tab) => (
           <Tabs.Trigger
