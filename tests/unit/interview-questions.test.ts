@@ -15,6 +15,8 @@ import { getCurrentProfile } from "@/server/repo/profile";
 import { blockingFlags } from "@/shared/schemas/cv";
 import { latestInterviewPrep, writeInterviewPrepForJob } from "@/server/interview/prep";
 import { writePracticeForJob } from "@/server/practice/store";
+import { exportInterviewPrep, prepSheet } from "@/server/interview/sheet";
+import mammoth from "mammoth";
 import { interviewPrepPanelData } from "@/server/interview/view";
 import { startInterviewPrep } from "@/server/jobs/proceed";
 import { runInterviewPrep } from "@/server/tasks/handlers/interview-prep";
@@ -296,5 +298,51 @@ describe("job history", () => {
       ["interview_prep_written", String(prep.content.questions.length), "v1"],
       ["practice_written", String(practice.content.questions.length), "v1"],
     ]);
+  });
+});
+
+describe("prep sheet download", () => {
+  it("downloads the newest prep as Word with outlines and the user's notes", async () => {
+    const { db, userId, ctx, job } = await setup();
+    await expect(exportInterviewPrep(db, userId, job.id)).rejects.toThrow("not_found");
+    const prep = await writeInterviewPrepForJob(ctx, job.id);
+    const q = prep.content.questions[0];
+    saveInterviewNote(db, userId, job.id, q.question, { note: "Lead with the checkout rebuild.", practised: true });
+    const file = await exportInterviewPrep(db, userId, job.id, new Date("2026-12-19T00:00:00Z"));
+    expect(file.fileName).toMatch(/Interview-Prep.*\.docx$/);
+    const { value } = await mammoth.extractRawText({ buffer: file.bytes });
+    expect(value).toContain("Interview prep");
+    expect(value).toContain(`1. ${q.question}`);
+    expect(value).toContain("Your notes (Practised): Lead with the checkout rebuild.");
+    expect(value).toContain("Situation: ");
+    expect(value).toContain("19 December 2026");
+    await expect(exportInterviewPrep(db, userId, 99999)).rejects.toThrow("not_found");
+  });
+
+  it("marks untraced points and writes Korean labels for a Korean posting", () => {
+    const sheet = prepSheet(
+      {
+        language: "ko",
+        questions: [
+          {
+            id: "q1",
+            question: "프로젝트 경험을 말씀해 주세요.",
+            kind: "behavioural",
+            why: "흔한 질문입니다.",
+            requirements: [],
+            outline: { role: null, points: [{ id: "a", part: "result", text: "40% 개선", sources: [], flags: [{ id: "f", kind: "unsourced", severity: "block", params: {} }] }], missingParts: ["situation"] },
+            note: "",
+            practised: false,
+          },
+        ],
+      },
+      { title: "프론트엔드 개발자", companyName: "한빛물류", country: "KR" },
+      new Date("2026-12-19T00:00:00Z"),
+    );
+    expect(sheet.title).toBe("면접 준비");
+    expect(sheet.subtitle).toContain("2026년 12월 19일");
+    expect(sheet.questions[0].outline).toContain("결과: 40% 개선 (CV에서 근거를 찾지 못함: 확인 필요)");
+    expect(sheet.questions[0].missing).toContain("상황");
+    expect(sheet.questions[0].notes).toBeNull();
   });
 });

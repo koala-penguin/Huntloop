@@ -84,6 +84,13 @@ test("proceed → tailored CV with a flagged line → resolve → download DOCX 
   await expect(prep.locator("[data-practised-count]")).toContainText(/^1 of \d+ practised/);
   await page.reload();
   await expect(page.locator("[data-question]").first().getByRole("textbox", { name: "Your notes" })).toHaveValue("Lead with the checkout rebuild.");
+  // The prep sheet carries the notes.
+  const sheetDownload = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download prep sheet (.docx)" }).click();
+  const sheet = await sheetDownload;
+  expect(sheet.suggestedFilename()).toMatch(/Interview-Prep.*\.docx$/);
+  const { value: sheetText } = await mammoth.extractRawText({ path: await sheet.path() });
+  expect(sheetText).toContain("Lead with the checkout rebuild.");
 
   // Practice for a technical test: questions on the posting's skills, worked answers hidden until opened.
   await page.goto(page.url().replace(/\?.*$/, "?tab=practice"));

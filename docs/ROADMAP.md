@@ -42,8 +42,6 @@ applications. All three follow-ups planned here are done too (see below).
 
 Small follow-ups on the new interview tools, smallest first.
 
-- [ ] **Interview prep sheet download.** A Word file of the likely questions, outlines and the user's own notes, to
-  print or read offline, in the posting's language.
 - [ ] **Your own attempt on practice questions.** A note box under each practice question, like the interview notes,
   so the user can write an answer before opening the worked one. Kept out of the profile the same way.
 
@@ -51,6 +49,9 @@ Small follow-ups on the new interview tools, smallest first.
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Interview prep sheet download.** The Interview prep tab downloads a Word file of the likely questions, outlines
+  and the user's notes, in the posting's language and the market's paper size. Untraced outline points are kept but
+  marked, since the sheet is for the user alone. (Sprint 2026-12-19 PR)
 - [x] **Prep and practice in the job's history.** Each interview prep or practice set written for a job shows in its
   History tab with the number of questions and the version, in both languages. (Sprint 2026-12-19 PR)
 - [x] **Interview prep in Korean end to end.** A browser test runs a Korean posting through the interview prep and

@@ -2027,6 +2027,11 @@
       "practised": "Practised",
       "save": "Save notes",
       "saved": "Saved"
+    },
+    "download": "Download prep sheet (.docx)",
+    "sheet": {
+      "title": "Interview prep",
+      "untraced": "(couldn't be traced to your CV: check it)"
     }
   },
   "practice": {

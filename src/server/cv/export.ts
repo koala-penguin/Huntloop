@@ -19,7 +19,7 @@ const MIME: Record<CvExportFormat, string> = {
   pdf: "application/pdf",
 };
 
-const filePart = (s: string | null | undefined) =>
+export const filePart = (s: string | null | undefined) =>
   (s ?? "")
     .normalize("NFKC")
     .replace(/[^\p{L}\p{N}]+/gu, "-")
