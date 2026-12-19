@@ -1,7 +1,13 @@
 import { expect, test } from "./fixtures";
 
+// Long enough for Add job, which turns away pasted text under 200 characters.
 const KO_POSTING = `시니어 프론트엔드 개발자
-한빛물류 · 서울
+한빛물류 · 서울 · 정규직
+
+주요 업무
+• 화주와 기사님이 쓰는 배송 관리 웹 애플리케이션을 설계하고 개발합니다.
+• 디자이너, 백엔드 개발자와 함께 새 기능을 기획부터 배포까지 맡습니다.
+• 프론트엔드 코드 리뷰와 테스트 문화를 함께 만들어 갑니다.
 
 자격 요건
 • React와 TypeScript 경험 5년 이상
@@ -14,6 +20,7 @@ test("interview prep and practice for a Korean posting, in Korean", async ({ pag
   await page.goto("/jobs");
   await page.getByRole("textbox", { name: "Job link or posting text" }).fill(KO_POSTING);
   await page.getByRole("button", { name: "Add job" }).click();
+  await expect(page).toHaveURL(/\/jobs\/\d+$/);
   await expect(page.getByRole("tab", { name: "Interview Chance" })).toBeVisible({ timeout: 30_000 });
   const jobUrl = page.url().replace(/\?.*$/, "");
   await page.context().addCookies([{ name: "NEXT_LOCALE", value: "ko", url: jobUrl }]);

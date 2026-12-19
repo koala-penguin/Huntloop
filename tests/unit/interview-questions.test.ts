@@ -271,7 +271,8 @@ describe("practice notes", () => {
 describe("a Korean posting", () => {
   it("gets Korean questions, outlines and practice in demo mode", async () => {
     const { db, userId, ctx } = await setup();
-    const koPosting = `시니어 프론트엔드 개발자\n한빛물류 · 서울\n\n자격 요건\n• React와 TypeScript 경험 5년 이상\n• GraphQL 경험 우대\n\n한빛물류는 물류 플랫폼을 만드는 회사입니다. 서울 본사에서 근무합니다.`;
+    // The same posting as the Korean browser test.
+    const koPosting = `시니어 프론트엔드 개발자\n한빛물류 · 서울 · 정규직\n\n주요 업무\n• 화주와 기사님이 쓰는 배송 관리 웹 애플리케이션을 설계하고 개발합니다.\n• 디자이너, 백엔드 개발자와 함께 새 기능을 기획부터 배포까지 맡습니다.\n• 프론트엔드 코드 리뷰와 테스트 문화를 함께 만들어 갑니다.\n\n자격 요건\n• React와 TypeScript 경험 5년 이상\n• GraphQL 경험 우대\n\n한빛물류는 물류 플랫폼을 만드는 회사입니다. 서울 본사에서 근무합니다.`;
     const ko = await processJob(ctx, createJob(db, userId, { source: "paste", rawText: koPosting }));
     const prep = await writeInterviewPrepForJob(ctx, ko.id);
     expect(prep.content.language).toBe("ko");
