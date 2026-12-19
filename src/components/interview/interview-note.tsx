@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { saveInterviewNoteAction } from "@/app/cv/actions";
 export function InterviewNote({ jobId, question, note, practised }: { jobId: number; question: string; note: string; practised: boolean }) {
   const t = useTranslations("interviewPrep.notes");
   const tErrors = useTranslations("errors");
+  const router = useRouter();
   const id = useId();
   const [text, setText] = useState(note);
   const [done, setDone] = useState(practised);
@@ -28,6 +30,8 @@ export function InterviewNote({ jobId, question, note, practised }: { jobId: num
         setSaved(result.value);
         setText(result.value.note);
         setDone(result.value.practised);
+        // The tab's practised count is worked out on the server.
+        router.refresh();
       }
     });
 
