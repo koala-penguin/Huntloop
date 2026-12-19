@@ -114,7 +114,7 @@ The job's **Cover letter** tab writes the body of a cover letter for that job. E
 a CV line; sentences about the employer need no source but may only use numbers from the posting. Flagged sentences
 are highlighted. Once they're dealt with you can copy the body, or download the letter as Word or PDF with your
 contact details, the date, a greeting and a sign-off added in the market's style (paper size, date format, "Kind regards" or
-"Sincerely").
+"Sincerely"). You can delete the letter shown; the one before it, if any, shows again.
 
 The job's **Interview prep** tab lists the questions that employer is likely to ask you: one for each must-have
 requirement, ones that probe the gaps in your fit, and a couple about motivation and how you work. For each question

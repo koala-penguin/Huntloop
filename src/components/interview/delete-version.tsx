@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { deleteInterviewPrepAction, deletePracticeAction } from "@/app/cv/actions";
+import { deleteCoverLetterAction, deleteInterviewPrepAction, deletePracticeAction } from "@/app/cv/actions";
 
-/** Deletes the version shown on the interview prep or practice tab, after a second press to confirm. */
-export function DeleteVersion({ kind, jobId, id, version }: { kind: "interview" | "practice"; jobId: number; id: number; version: number }) {
+const ACTIONS = { interview: deleteInterviewPrepAction, practice: deletePracticeAction, coverLetter: deleteCoverLetterAction };
+
+/** Deletes the version shown on the cover letter, interview prep or practice tab, after a second press to confirm. */
+export function DeleteVersion({ kind, jobId, id, version }: { kind: keyof typeof ACTIONS; jobId: number; id: number; version: number }) {
   const t = useTranslations("versions");
   const tErrors = useTranslations("errors");
   const router = useRouter();
@@ -24,7 +26,7 @@ export function DeleteVersion({ kind, jobId, id, version }: { kind: "interview" 
     );
   return (
     <span className="flex flex-wrap items-center gap-2" role="group" aria-label={t("confirmLabel", { version })}>
-      <span className="text-xs text-muted">{t("confirmText")}</span>
+      <span className="text-xs text-muted">{t(`confirmText.${kind}`)}</span>
       <Button
         type="button"
         size="sm"
@@ -33,7 +35,7 @@ export function DeleteVersion({ kind, jobId, id, version }: { kind: "interview" 
         onClick={() =>
           start(async () => {
             setError(null);
-            const result = await (kind === "practice" ? deletePracticeAction : deleteInterviewPrepAction)({ jobId, id });
+            const result = await ACTIONS[kind]({ jobId, id });
             if (!result.ok) setError(result.error === "not_found" ? tErrors("not_found") : tErrors("generic", { message: result.error }));
             else {
               setConfirming(false);

@@ -6,6 +6,7 @@ import { appContext } from "@/server/context";
 import { errorCodeOf } from "@/server/errors";
 import { deleteInterviewPrep } from "@/server/interview/prep";
 import { deletePractice } from "@/server/practice/store";
+import { deleteCoverLetter } from "@/server/cv/cover-letter";
 import { MAX_NOTE_LENGTH, saveInterviewNote, savePracticeAttempt } from "@/server/interview/notes";
 import { proceedWithJob, startCoverLetter, startInterviewPrep, startPractice, startLinkedinDraft, startTailoring } from "@/server/jobs/proceed";
 import { getCvDocument } from "@/server/repo/cv-documents";
@@ -173,6 +174,16 @@ export async function deletePracticeAction(input: z.input<typeof versionInput>):
   if (!parsed.success) return { ok: false, error: "invalid" };
   const { db, user } = appContext();
   if (!deletePractice(db, user.id, parsed.data.jobId, parsed.data.id)) return { ok: false, error: "not_found" };
+  revalidatePath(`/jobs/${parsed.data.jobId}`);
+  return { ok: true, value: null };
+}
+
+/** Deletes one cover letter version; the one before it shows again. */
+export async function deleteCoverLetterAction(input: z.input<typeof versionInput>): Promise<ActionResult<null>> {
+  const parsed = versionInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const { db, user } = appContext();
+  if (!deleteCoverLetter(db, user.id, parsed.data.jobId, parsed.data.id)) return { ok: false, error: "not_found" };
   revalidatePath(`/jobs/${parsed.data.jobId}`);
   return { ok: true, value: null };
 }

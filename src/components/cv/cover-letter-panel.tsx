@@ -15,6 +15,7 @@ import { generateCoverLetterAction } from "@/app/cv/actions";
 import type { TaskRef } from "@/shared/job-tasks";
 import type { CoverLetterView } from "@/server/cv/view";
 import { FlagCard } from "./flag-card";
+import { DeleteVersion } from "@/components/interview/delete-version";
 
 const KNOWN_START_ERRORS = ["not_found", "no_profile", "not_analyzed", "invalid"];
 
@@ -142,6 +143,9 @@ export function CoverLetterPanel({ jobId, task, view }: { jobId: number; task: T
                   ),
                 )}
               </div>
+            </div>
+            <div>
+              <DeleteVersion kind="coverLetter" jobId={jobId} id={doc.id} version={doc.version} />
             </div>
             {view.length && <p className="text-xs text-muted">{t("length", view.length)}</p>}
             <p className="text-xs text-muted">{t("bodyHint")}</p>

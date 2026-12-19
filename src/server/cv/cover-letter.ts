@@ -1,5 +1,6 @@
 import type { Db } from "../db/database";
-import type { JobRow } from "../db/schema";
+import { and, eq } from "drizzle-orm";
+import { cvDocuments, type JobRow } from "../db/schema";
 import { getJob } from "../repo/jobs";
 import { getCurrentProfile, type ProfileVersion } from "../repo/profile";
 import { getLocalUser, userLocale } from "../repo/users";
@@ -104,6 +105,15 @@ function postingText(job: JobRow): string {
 export function checkCoverLetter(db: Db, userId: number, jobId: number, doc: CoverLetterDocument): CvFlag[] {
   const c = letterContext(db, userId, jobId);
   return validateCoverLetter(doc, provenanceFor(c), postingText(c.job));
+}
+
+/** Deletes one cover letter version of the user's; the version before it, if any, shows again. */
+export function deleteCoverLetter(db: Db, userId: number, jobId: number, letterId: number): boolean {
+  const result = db
+    .delete(cvDocuments)
+    .where(and(eq(cvDocuments.userId, userId), eq(cvDocuments.kind, "cover_letter"), eq(cvDocuments.jobId, jobId), eq(cvDocuments.id, letterId)))
+    .run();
+  return result.changes > 0;
 }
 
 /** Writes, checks and stores a new cover letter version for one job. */

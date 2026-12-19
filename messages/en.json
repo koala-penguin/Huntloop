@@ -2098,7 +2098,11 @@
   "versions": {
     "delete": "Delete version {version}",
     "confirmLabel": "Delete version {version}?",
-    "confirmText": "Delete this version? The one before it, if any, shows again. Your notes stay.",
+    "confirmText": {
+      "interview": "Delete this version? The one before it, if any, shows again. Your notes stay.",
+      "practice": "Delete this practice set? The one before it, if any, shows again. Your attempts stay.",
+      "coverLetter": "Delete this letter? The one before it, if any, shows again. Downloaded copies aren't touched."
+    },
     "confirm": "Delete",
     "cancel": "Keep it"
   },

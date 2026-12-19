@@ -19,7 +19,8 @@ import mammoth from "mammoth";
 import { loadJobFit } from "@/server/jobs/fit";
 import { jobTaskRefs } from "@/server/jobs/job-tasks";
 import { getJob } from "@/server/repo/jobs";
-import { assembleCoverLetter, coverLetterText, validateCoverLetter, writeCoverLetterForJob } from "@/server/cv/cover-letter";
+import { assembleCoverLetter, coverLetterText, deleteCoverLetter, validateCoverLetter, writeCoverLetterForJob } from "@/server/cv/cover-letter";
+import { writeInterviewPrepForJob } from "@/server/interview/prep";
 import { buildProvenanceContext } from "@/server/cv/provenance";
 import { blockingFlags, type CoverLetterOutput } from "@/shared/schemas/cv";
 import { defaultPreferences } from "@/shared/schemas/preferences";
@@ -81,6 +82,27 @@ describe("cover letter (demo mode)", () => {
     expect(removed.flags.some((f) => f.lineId === candidate.id)).toBe(false);
     expect(removed.edits.map((e) => e.kind)).toEqual(["edit", "remove"]);
 
+  });
+
+  it("deletes only the user's own letter version, showing the one before again", async () => {
+    const { db, userId, ctx, job } = await setup();
+    const first = await writeCoverLetterForJob(ctx, job.id);
+    const second = await writeCoverLetterForJob(ctx, job.id);
+    const prep = await writeInterviewPrepForJob(ctx, job.id);
+
+    // Wrong job, wrong kind or someone else's id: nothing happens.
+    expect(deleteCoverLetter(db, userId, job.id + 1000, second.id)).toBe(false);
+    expect(deleteCoverLetter(db, userId, job.id, prep.id)).toBe(false);
+    expect(deleteCoverLetter(db, userId + 1, job.id, second.id)).toBe(false);
+
+    expect(deleteCoverLetter(db, userId, job.id, second.id)).toBe(true);
+    expect(latestCvDocument(db, userId, "cover_letter", job.id)!.id).toBe(first.id);
+    expect(deleteCoverLetter(db, userId, job.id, second.id)).toBe(false);
+    expect(deleteCoverLetter(db, userId, job.id, first.id)).toBe(true);
+    const row = getJob(db, userId, job.id)!;
+    expect(coverLetterPanelData(db, userId, row, loadJobFit(db, userId, row), { paragraphLabel: (n) => `P${n}` }).doc).toBeNull();
+    // The next letter numbers on from what's left.
+    expect((await writeCoverLetterForJob(ctx, job.id)).version).toBe(1);
   });
 
   it("prepares the cover letter tab: the newest letter, its flags and what blocks copying", async () => {
