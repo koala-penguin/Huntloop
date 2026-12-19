@@ -67,7 +67,13 @@
     "bestBetsInPipeline": "No new jobs to rank. {count, plural, one {The job you're working on is} other {The # jobs you're working on are}} in your pipeline.",
     "openPipeline": "Open the pipeline",
     "spendDetails": "See where it went",
-    "stepProfileCvBuilder": "No CV? Build one with the CV-building interview."
+    "stepProfileCvBuilder": "No CV? Build one with the CV-building interview.",
+    "interviewsTitle": "Interviews coming up",
+    "interviewsDescription": "Jobs you've moved to Interviewing, and how far your prep has got.",
+    "interviewNotPrepared": "Not prepared yet",
+    "interviewPrepared": "Prepared: {practised} of {count} questions practised",
+    "interviewPrepare": "Prepare",
+    "interviewOpen": "Open prep"
   },
   "settings": {
     "title": "Settings",

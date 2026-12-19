@@ -36,6 +36,12 @@ test("pipeline: move a job through stages with outcomes, see its history and how
   await expect(interviewing).toBeVisible();
   // An interview with no prep yet: the card offers to prepare.
   await expect(interviewing.getByRole("link", { name: "Prepare for the interview" })).toHaveAttribute("href", /tab=interview/);
+  // The dashboard lists it under interviews coming up, not prepared yet.
+  await page.goto("/");
+  const upcoming = page.locator("[data-interview-job]").filter({ has: page.locator(`a[href="${new URL(jobUrl).pathname}"]`) });
+  await expect(upcoming.getByText("Not prepared yet")).toBeVisible();
+  await expect(upcoming.getByRole("link", { name: "Prepare" })).toHaveAttribute("href", /tab=interview/);
+  await page.getByRole("link", { name: "Pipeline" }).first().click();
 
   // Outcomes by tier at application time.
   await expect(page.getByRole("heading", { name: "What your outcomes say" })).toBeVisible();

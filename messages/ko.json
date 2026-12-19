@@ -67,7 +67,13 @@
     "bestBetsInPipeline": "평가할 새 공고가 없습니다. 진행 중인 지원 {count}건은 지원 현황에 있습니다.",
     "openPipeline": "지원 현황 열기",
     "spendDetails": "어디에 썼는지 보기",
-    "stepProfileCvBuilder": "CV가 없나요? CV 작성 인터뷰로 만드세요."
+    "stepProfileCvBuilder": "CV가 없나요? CV 작성 인터뷰로 만드세요.",
+    "interviewsTitle": "다가오는 면접",
+    "interviewsDescription": "면접 중으로 옮긴 공고와 면접 준비가 얼마나 됐는지 보여 줍니다.",
+    "interviewNotPrepared": "아직 준비하지 않음",
+    "interviewPrepared": "준비됨: 질문 {count}개 중 {practised}개 연습 완료",
+    "interviewPrepare": "준비하기",
+    "interviewOpen": "준비 자료 보기"
   },
   "settings": {
     "title": "설정",
