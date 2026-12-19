@@ -58,6 +58,8 @@ Done (see below).
 
 Finished items move here with the pull request that finished them.
 
+- [x] **A check for new AI tasks.** A unit test fails when an AI task lacks its default effort, its English or Korean
+  label, or its demo generator, and CONTRIBUTING lists the pieces a new task needs. (Sprint 2026-12-19 PR)
 - [x] **Interview dates for the coach and the job page.** The coach's get_job includes the recorded interview date and
   round so it can say how soon it is, and the job page's prep notice names the date. (Sprint 2026-12-19 PR)
 - [x] **Practised counts on the pipeline.** Cards in Interviewing with interview prep show how many questions are

@@ -33,6 +33,9 @@ The conventions people trip over most:
   rejects hard-coded strings.
 - Claude is only called through `src/server/ai/client.ts`.
 - Every AI task needs a demo-mode generator in `src/server/ai/fake/`, so the app and the tests work without a key.
+  A new task also goes in `AI_TASKS` and `DEFAULT_TASK_EFFORT` (`src/shared/ai-settings.ts`), gets a name and description
+  under `aiTasks` in both message files, and its output schema is listed in `tests/unit/schema-limits.test.ts`.
+  `tests/unit/ai-task-wiring.test.ts` fails if one of these is missing.
 - Database changes go in `src/server/db/schema.ts`, followed by `npm run db:generate`.
 
 ## Lines we don't cross
