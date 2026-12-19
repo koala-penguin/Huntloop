@@ -1589,6 +1589,8 @@
       "no": "아니요",
       "cvExported": "맞춤 CV 다운로드 ({format}, {version})",
       "letterExported": "자기소개서 다운로드 ({format}, {version})",
+      "interviewPrepWritten": "면접 준비: 예상 질문 {count}개 ({version})",
+      "practiceWritten": "연습 문제 {count}개 작성 ({version})",
       "notesTitle": "메모",
       "notesDescription": "이 공고의 채팅에서 내가 또는 AI가 저장한 메모입니다."
     },

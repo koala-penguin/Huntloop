@@ -23,6 +23,8 @@ export async function JobHistory({ entries, notes, requirementQuotes, locale }: 
     }
     if (e.type === "cv_exported") return t("cvExported", { format: (e.to ?? "").toUpperCase(), version: e.note ?? "" });
     if (e.type === "cover_letter_exported") return t("letterExported", { format: (e.to ?? "").toUpperCase(), version: e.note ?? "" });
+    if (e.type === "interview_prep_written") return t("interviewPrepWritten", { count: Number(e.to ?? 0), version: e.note ?? "" });
+    if (e.type === "practice_written") return t("practiceWritten", { count: Number(e.to ?? 0), version: e.note ?? "" });
     return null;
   };
 

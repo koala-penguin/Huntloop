@@ -1589,6 +1589,8 @@
       "no": "no",
       "cvExported": "Downloaded the tailored CV ({format}, {version})",
       "letterExported": "Downloaded the cover letter ({format}, {version})",
+      "interviewPrepWritten": "Prepared for the interview: {count, plural, one {# likely question} other {# likely questions}} ({version})",
+      "practiceWritten": "Wrote {count, plural, one {# practice question} other {# practice questions}} ({version})",
       "notesTitle": "Notes",
       "notesDescription": "Saved by you or the AI in this job's chat."
     },

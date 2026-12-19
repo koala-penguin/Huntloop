@@ -20,7 +20,7 @@ import { startInterviewPrep } from "@/server/jobs/proceed";
 import { runInterviewPrep } from "@/server/tasks/handlers/interview-prep";
 import { getCvDocument } from "@/server/repo/cv-documents";
 import { getTask } from "@/server/tasks/runner";
-import { pipelineBoard } from "@/server/pipeline/outcomes";
+import { jobHistory, pipelineBoard } from "@/server/pipeline/outcomes";
 import { notesForJob, questionKey, saveInterviewNote } from "@/server/interview/notes";
 import { MAX_INTERVIEW_QUESTIONS, type InterviewQuestion, type InterviewQuestionsOutput } from "@/shared/schemas/interview";
 import { defaultPreferences } from "@/shared/schemas/preferences";
@@ -283,5 +283,18 @@ describe("a Korean posting", () => {
     expect(practice.content.language).toBe("ko");
     expect(practice.content.questions.length).toBeGreaterThan(0);
     expect(practice.content.questions.every((q) => /[가-힣]/.test(q.question) && /[가-힣]/.test(q.workedAnswer))).toBe(true);
+  });
+});
+
+describe("job history", () => {
+  it("records each interview prep and practice set written for a job", async () => {
+    const { ctx, db, job } = await setup();
+    const prep = await writeInterviewPrepForJob(ctx, job.id);
+    const practice = await writePracticeForJob(ctx, job.id);
+    const events = jobHistory(db, job.id).filter((e) => e.type === "interview_prep_written" || e.type === "practice_written");
+    expect(events.map((e) => [e.type, e.to, e.note])).toEqual([
+      ["interview_prep_written", String(prep.content.questions.length), "v1"],
+      ["practice_written", String(practice.content.questions.length), "v1"],
+    ]);
   });
 });

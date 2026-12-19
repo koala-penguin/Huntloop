@@ -1,6 +1,6 @@
 import { and, desc, eq, max } from "drizzle-orm";
 import type { Db } from "../db/database";
-import { cvDocuments, type JobRow } from "../db/schema";
+import { cvDocuments, jobEvents, type JobRow } from "../db/schema";
 import type { AiContext } from "../ai/client";
 import { PRACTICE_PROMPT_VERSION } from "../ai/tasks/practice-questions";
 import { PRACTICE_KIND } from "../repo/cv-documents";
@@ -89,5 +89,6 @@ export async function writePracticeForJob(ctx: AiContext, jobId: number): Promis
     })
     .returning()
     .get();
+  db.insert(jobEvents).values({ jobId, type: "practice_written", toValue: String(content.questions.length), note: `v${row.version}` }).run();
   return toStored(row);
 }

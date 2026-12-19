@@ -1,6 +1,6 @@
 import { and, desc, eq, isNotNull, max } from "drizzle-orm";
 import type { Db } from "../db/database";
-import { cvDocuments, type JobRow } from "../db/schema";
+import { cvDocuments, jobEvents, type JobRow } from "../db/schema";
 import type { AiContext } from "../ai/client";
 import { ANSWER_OUTLINES_PROMPT_VERSION } from "../ai/tasks/answer-outlines";
 import { INTERVIEW_QUESTIONS_PROMPT_VERSION } from "../ai/tasks/interview-questions";
@@ -115,5 +115,6 @@ export async function writeInterviewPrepForJob(ctx: AiContext, jobId: number, on
     })
     .returning()
     .get();
+  db.insert(jobEvents).values({ jobId, type: "interview_prep_written", toValue: String(content.questions.length), note: `v${row.version}` }).run();
   return toStored(row);
 }

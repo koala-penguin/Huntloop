@@ -38,10 +38,21 @@ Both practice items are done (see below).
 Sections 1 to 5 are done apart from tuning the tier weights, which waits until people have recorded enough
 applications. All three follow-ups planned here are done too (see below).
 
+## 7. Third round (planned 2026-12-19)
+
+Small follow-ups on the new interview tools, smallest first.
+
+- [ ] **Interview prep sheet download.** A Word file of the likely questions, outlines and the user's own notes, to
+  print or read offline, in the posting's language.
+- [ ] **Your own attempt on practice questions.** A note box under each practice question, like the interview notes,
+  so the user can write an answer before opening the worked one. Kept out of the profile the same way.
+
 ## Done
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Prep and practice in the job's history.** Each interview prep or practice set written for a job shows in its
+  History tab with the number of questions and the version, in both languages. (Sprint 2026-12-19 PR)
 - [x] **Interview prep in Korean end to end.** A browser test runs a Korean posting through the interview prep and
   practice tabs with the app in Korean, and a unit test checks the demo questions, outlines and practice come back
   in Korean. (Sprint 2026-12-19 PR)
