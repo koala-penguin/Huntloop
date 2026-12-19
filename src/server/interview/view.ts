@@ -6,6 +6,7 @@ import { blockingCount, type FlagKind } from "@/shared/schemas/cv";
 import type { InterviewQuestionKind, StarPart } from "@/shared/schemas/interview";
 import { isPrepStale, latestInterviewPrep } from "./prep";
 import { notesForJob, questionKey } from "./notes";
+import { latestInterview } from "../pipeline/outcomes";
 
 export interface InterviewPointView {
   id: string;
@@ -39,6 +40,8 @@ export interface InterviewPrepView {
   practised: number;
   stale: boolean;
   canWrite: boolean;
+  /** The interview recorded when the job moved to Interviewing (while it's still there). */
+  interview: { date: string | null; round: string | null } | null;
 }
 
 /** The job's interview prep tab: the newest questions and outlines, and whether new ones can be written. */
@@ -46,7 +49,9 @@ export function interviewPrepPanelData(db: Db, userId: number, job: JobRow, fit:
   const profile = getCurrentProfile(db, userId);
   const canWrite = !!profile && !!fit;
   const prep = latestInterviewPrep(db, userId, job.id);
-  if (!prep) return { doc: null, questions: [], uncovered: [], blocking: 0, practised: 0, stale: false, canWrite };
+  const recorded = job.status === "interviewing" ? latestInterview(db, job.id) : null;
+  const interview = recorded && (recorded.date || recorded.round) ? recorded : null;
+  if (!prep) return { doc: null, questions: [], uncovered: [], blocking: 0, practised: 0, stale: false, canWrite, interview };
   const terms = new Map((fit?.analysis.requirements ?? []).map((r) => [r.id, r.normalized]));
   const termsOf = (ids: string[]) => ids.map((id) => terms.get(id)).filter((t): t is string => !!t);
   const roles = new Map((profile?.data.experience ?? []).map((e) => [e.id, [e.title, e.company].filter(Boolean).join(", ")]));
@@ -86,5 +91,6 @@ export function interviewPrepPanelData(db: Db, userId: number, job: JobRow, fit:
     practised: questions.filter((q) => q.practised).length,
     stale: isPrepStale(prep, profile, job),
     canWrite,
+    interview,
   };
 }

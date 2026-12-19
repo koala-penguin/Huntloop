@@ -58,6 +58,8 @@ Done (see below).
 
 Finished items move here with the pull request that finished them.
 
+- [x] **The interview on the prep tab.** While a job is in Interviewing, its Interview prep tab shows the interview
+  date and round recorded with the status change. (Sprint 2026-12-19 PR)
 - [x] **Interview dates on the dashboard.** Interviews coming up show the date and round recorded when the job moved
   to Interviewing, soonest first. (Sprint 2026-12-19 PR)
 - [x] **No prep offer without a profile.** Pipeline cards offer interview prep only once there's a profile to outline

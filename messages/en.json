@@ -2042,7 +2042,8 @@
       "untraced": "(couldn't be traced to your CV: check it)"
     },
     "rehearse": "Rehearse in the chat",
-    "rehearseHint": "In the Ask AI tab, Claude asks these questions one at a time and gives feedback against each outline. It doesn't see your notes."
+    "rehearseHint": "In the Ask AI tab, Claude asks these questions one at a time and gives feedback against each outline. It doesn't see your notes.",
+    "interviewOn": "Your interview: {date}"
   },
   "practice": {
     "title": "Practice for technical tests",

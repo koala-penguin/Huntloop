@@ -370,3 +370,18 @@ describe("deleting versions", () => {
     expect((await writeInterviewPrepForJob(ctx, job.id)).version).toBe(2);
   });
 });
+
+describe("the interview on the prep tab", () => {
+  it("shows the recorded date and round while the job is in Interviewing", async () => {
+    const { db, userId, job } = await setup();
+    const view = () => {
+      const row = getJob(db, userId, job.id)!;
+      return interviewPrepPanelData(db, userId, row, loadJobFit(db, userId, row)).interview;
+    };
+    expect(view()).toBeNull();
+    setJobStatus(db, userId, job.id, "interviewing", undefined, { date: "2026-12-22", channel: null, round: "Phone screen", stage: null, note: null });
+    expect(view()).toEqual({ date: "2026-12-22", round: "Phone screen" });
+    setJobStatus(db, userId, job.id, "offer");
+    expect(view()).toBeNull();
+  });
+});
