@@ -58,6 +58,9 @@ Done (see below).
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Delete warnings name everything that goes.** Deleting a job (one or many) now says that its cover letters,
+  interview prep, practice sets and your notes and attempts go with it, not only its CVs and chats; a test checks
+  each of those is really removed. (Sprint 2026-12-19 PR)
 - [x] **Notes on dropped questions stay visible.** When a newer interview prep version no longer asks a question
   you wrote a note on, the note is listed under the questions in the words the question was asked, instead of
   being kept out of sight. Practice attempts on questions a newer set dropped are listed the same way.
