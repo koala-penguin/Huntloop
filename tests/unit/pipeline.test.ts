@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createJob, getJob, setJobStatus, updateJob } from "@/server/repo/jobs";
-import { componentOutcomes, jobHistory, latestInterview, outcomeStats, pipelineBoard, tierOrderFlags, type TierOutcome } from "@/server/pipeline/outcomes";
+import { componentOutcomes, jobHistory, latestInterview, localDay, orderInterviews, outcomeStats, pipelineBoard, tierOrderFlags, type TierOutcome } from "@/server/pipeline/outcomes";
 import type { ScoreResult } from "@/shared/schemas/job";
 import { MIN_APPLICATIONS_FOR_RATE } from "@/shared/schemas/pipeline";
 import { testDb } from "../helpers/db";
@@ -160,5 +160,22 @@ describe("which part of the score went with interviews", () => {
     const k = job(db, userId, "good", "B");
     setJobStatus(db, userId, k.id, "interviewing");
     expect(latestInterview(db, k.id)).toEqual({ date: null, round: null });
+  });
+});
+
+describe("interviews on the dashboard", () => {
+  const item = (id: string, date: string | null, withInterview = true) => ({ id, interview: withInterview ? { date } : null });
+
+  it("puts upcoming interviews first, then undated ones, then passed ones (newest first)", () => {
+    const ordered = orderInterviews(
+      [item("past-old", "2026-12-01"), item("none", null, false), item("later", "2027-01-10"), item("past-new", "2026-12-18"), item("today", "2026-12-20"), item("undated", null), item("soon", "2026-12-22")],
+      "2026-12-20",
+    );
+    expect(ordered.map((i) => i.id)).toEqual(["today", "soon", "later", "none", "undated", "past-new", "past-old"]);
+    expect(ordered.filter((i) => i.past).map((i) => i.id)).toEqual(["past-new", "past-old"]);
+  });
+
+  it("writes today's date the way interview dates are recorded", () => {
+    expect(localDay(new Date(2026, 0, 5, 23, 30))).toBe("2026-01-05");
   });
 });

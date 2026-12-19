@@ -226,3 +226,21 @@ export function latestInterview(db: Db, jobId: number): { date: string | null; r
   if (!last) return null;
   return { date: last.data?.outcome?.date ?? null, round: last.data?.outcome?.round ?? null };
 }
+
+/** The local calendar day as YYYY-MM-DD, the form interview dates are recorded in. */
+export function localDay(d: Date = new Date()): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/**
+ * Orders interviews for the dashboard: upcoming ones soonest first (today counts as upcoming), then
+ * ones without a date, then ones whose date has passed, most recent first. A passed one is marked, so
+ * the dashboard can ask how it went instead of calling it "coming up".
+ */
+export function orderInterviews<T extends { interview: { date: string | null } | null }>(items: T[], today: string): Array<T & { past: boolean }> {
+  const dateOf = (item: T) => item.interview?.date ?? null;
+  const upcoming = items.filter((i) => (dateOf(i) ?? "") >= today && dateOf(i) !== null).sort((a, b) => dateOf(a)!.localeCompare(dateOf(b)!));
+  const undated = items.filter((i) => dateOf(i) === null);
+  const past = items.filter((i) => dateOf(i) !== null && dateOf(i)! < today).sort((a, b) => dateOf(b)!.localeCompare(dateOf(a)!));
+  return [...upcoming.map((i) => ({ ...i, past: false })), ...undated.map((i) => ({ ...i, past: false })), ...past.map((i) => ({ ...i, past: true }))];
+}

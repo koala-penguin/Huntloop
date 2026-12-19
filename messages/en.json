@@ -69,12 +69,14 @@
     "spendDetails": "See where it went",
     "stepProfileCvBuilder": "No CV? Build one with the CV-building interview.",
     "interviewsTitle": "Interviews coming up",
-    "interviewsDescription": "Jobs you've moved to Interviewing, and how far your prep has got.",
+    "interviewsDescription": "Jobs you've moved to Interviewing, and how far your prep has got. Once the date has passed, record how it went on the job's page.",
     "interviewNotPrepared": "Not prepared yet",
     "interviewPrepared": "Prepared: {practised} of {count} questions practised",
     "interviewPrepare": "Prepare",
     "interviewOpen": "Open prep",
-    "interviewOn": "Interview on {date}"
+    "interviewOn": "Interview on {date}",
+    "interviewWas": "Interview was on {date}",
+    "interviewRecord": "Record how it went"
   },
   "settings": {
     "title": "Settings",

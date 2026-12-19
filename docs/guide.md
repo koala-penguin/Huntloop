@@ -152,7 +152,7 @@ current score. It is a report only; Huntloop never changes its weights from it.
 
 The dashboard lists your best bets: jobs you haven't applied to yet, strongest first. Once you have interviews, it also
 lists them, soonest first, with the interview date and round you recorded, how far your prep has got and a link
-to prepare.
+to prepare. An interview whose date has passed moves to the end with a link to record how it went.
 
 ![Dashboard](screenshots/en/07-dashboard.png)
 
