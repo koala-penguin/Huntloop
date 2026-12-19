@@ -2058,6 +2058,14 @@
       "design": "Design",
       "concept": "Concept",
       "scenario": "Scenario"
+    },
+    "triedCount": "{tried} of {count} tried.",
+    "attempt": {
+      "label": "Your attempt",
+      "placeholder": "Write your answer here before you open the worked one. It stays yours and never goes into your profile.",
+      "practised": "Tried",
+      "save": "Save attempt",
+      "saved": "Saved"
     }
   },
   "letterDocument": {

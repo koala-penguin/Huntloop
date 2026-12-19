@@ -16,6 +16,7 @@ import { practicePanelData } from "@/server/practice/view";
 import { startPractice } from "@/server/jobs/proceed";
 import { runPractice } from "@/server/tasks/handlers/practice";
 import { getCvDocument } from "@/server/repo/cv-documents";
+import { notesForJob, practiceKey, questionKey, saveInterviewNote, savePracticeAttempt } from "@/server/interview/notes";
 import { testDb } from "../helpers/db";
 import { CV_TEXT } from "../helpers/scoring";
 import { tailoringProfile } from "../helpers/tailoring";
@@ -121,5 +122,28 @@ describe("practice tab", () => {
     expect(result.questions).toBeGreaterThan(0);
     expect(progress).toEqual([{ stage: "writing" }]);
     expect(() => startPractice(db, userId, 99999)).toThrow("not_found");
+  });
+});
+
+describe("practice attempts", () => {
+  it("keeps the user's own attempt per practice question, apart from interview notes", async () => {
+    const { db, userId, ctx, job } = await setup();
+    const practice = await writePracticeForJob(ctx, job.id);
+    const q = practice.content.questions[0];
+    savePracticeAttempt(db, userId, job.id, q.question, { note: "Start from the user's problem.", practised: true });
+    // An interview note on a question with the same words is a different note.
+    saveInterviewNote(db, userId, job.id, q.question, { note: "Interview version.", practised: false });
+    expect(practiceKey(q.question)).not.toBe(questionKey(q.question));
+    expect(notesForJob(db, userId, job.id).size).toBe(2);
+
+    const row = getJob(db, userId, job.id)!;
+    const view = practicePanelData(db, userId, row, loadJobFit(db, userId, row));
+    expect(view.questions[0]).toMatchObject({ attempt: "Start from the user's problem.", tried: true });
+    expect(view.tried).toBe(1);
+    expect(view.questions.slice(1).every((x) => x.attempt === "" && !x.tried)).toBe(true);
+
+    // Clearing it removes only the attempt.
+    savePracticeAttempt(db, userId, job.id, q.question, { note: "", practised: false });
+    expect([...notesForJob(db, userId, job.id).keys()]).toEqual([questionKey(q.question)]);
   });
 });

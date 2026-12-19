@@ -2058,6 +2058,14 @@
       "design": "설계",
       "concept": "개념",
       "scenario": "상황"
+    },
+    "triedCount": "{count}개 중 {tried}개 풀어 봄.",
+    "attempt": {
+      "label": "내 풀이",
+      "placeholder": "풀이를 열기 전에 여기에 직접 답을 적어 보세요. 내 것으로만 남고 프로필에는 들어가지 않습니다.",
+      "practised": "풀어 봄",
+      "save": "풀이 저장",
+      "saved": "저장됨"
     }
   },
   "letterDocument": {

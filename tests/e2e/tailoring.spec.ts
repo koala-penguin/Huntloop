@@ -97,6 +97,10 @@ test("proceed → tailored CV with a flagged line → resolve → download DOCX 
   await page.getByRole("button", { name: "Write practice questions" }).click();
   const practice = page.locator("[data-practice-questions]");
   await expect(practice.getByRole("heading", { name: /practice questions? \(version 1\)/ })).toBeVisible({ timeout: 45_000 });
+  // Try it first: the attempt is saved and counted.
+  await practice.getByRole("textbox", { name: "Your attempt" }).first().fill("Explain the problem first, then an example.");
+  await practice.getByRole("checkbox", { name: "Tried" }).first().check();
+  await expect(practice.locator("[data-tried-count]")).toContainText(/^1 of \d+ tried/);
   const firstAnswer = practice.locator("details").first();
   await expect(firstAnswer.getByText("What a reviewer looks for")).toBeHidden();
   await firstAnswer.getByText("Show the worked answer").click();

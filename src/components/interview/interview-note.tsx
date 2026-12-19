@@ -6,11 +6,14 @@ import { useId, useState, useTransition } from "react";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label, Textarea } from "@/components/ui/form";
-import { saveInterviewNoteAction } from "@/app/cv/actions";
+import { saveInterviewNoteAction, savePracticeAttemptAction } from "@/app/cv/actions";
 
-/** The user's own practice note under a likely question, and a "practised" mark. Never checked or sent anywhere. */
-export function InterviewNote({ jobId, question, note, practised }: { jobId: number; question: string; note: string; practised: boolean }) {
-  const t = useTranslations("interviewPrep.notes");
+/**
+ * The user's own note under a likely interview question (or their attempt at a practice question), and a
+ * "practised" (or "tried") mark. Never checked or sent anywhere.
+ */
+export function InterviewNote({ jobId, question, note, practised, kind = "interview" }: { jobId: number; question: string; note: string; practised: boolean; kind?: "interview" | "practice" }) {
+  const t = useTranslations(kind === "practice" ? "practice.attempt" : "interviewPrep.notes");
   const tErrors = useTranslations("errors");
   const router = useRouter();
   const id = useId();
@@ -24,7 +27,7 @@ export function InterviewNote({ jobId, question, note, practised }: { jobId: num
   const save = (next: { note: string; practised: boolean }) =>
     start(async () => {
       setError(null);
-      const result = await saveInterviewNoteAction({ jobId, question, ...next });
+      const result = await (kind === "practice" ? savePracticeAttemptAction : saveInterviewNoteAction)({ jobId, question, ...next });
       if (!result.ok) setError(result.error === "not_found" ? tErrors("not_found") : tErrors("generic", { message: result.error }));
       else {
         setSaved(result.value);
@@ -36,7 +39,7 @@ export function InterviewNote({ jobId, question, note, practised }: { jobId: num
     });
 
   return (
-    <div className="flex flex-col gap-2" data-interview-note>
+    <div className="flex flex-col gap-2" data-interview-note={kind}>
       <Label htmlFor={id} className="text-xs">
         {t("label")}
       </Label>

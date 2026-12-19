@@ -40,15 +40,15 @@ applications. All three follow-ups planned here are done too (see below).
 
 ## 7. Third round (planned 2026-12-19)
 
-Small follow-ups on the new interview tools, smallest first.
-
-- [ ] **Your own attempt on practice questions.** A note box under each practice question, like the interview notes,
-  so the user can write an answer before opening the worked one. Kept out of the profile the same way.
+Small follow-ups on the new interview tools. Both are done (see below).
 
 ## Done
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Your own attempt on practice questions.** Each practice question has a box for the user's own answer and a
+  "tried" mark, saved in the same notes table under a separate key, so it never mixes with interview notes and is
+  never checked or added to the profile. (Sprint 2026-12-19 PR)
 - [x] **Interview prep sheet download.** The Interview prep tab downloads a Word file of the likely questions, outlines
   and the user's notes, in the posting's language and the market's paper size. Untraced outline points are kept but
   marked, since the sheet is for the user alone. (Sprint 2026-12-19 PR)

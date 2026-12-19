@@ -14,6 +14,7 @@ import { TaskErrorAlert, taskStopped } from "@/components/tasks/task-error";
 import { generatePracticeAction } from "@/app/cv/actions";
 import type { TaskRef } from "@/shared/job-tasks";
 import type { PracticeView } from "@/server/practice/view";
+import { InterviewNote } from "@/components/interview/interview-note";
 
 const KNOWN_START_ERRORS = ["not_found", "not_analyzed", "invalid"];
 
@@ -84,6 +85,9 @@ export function PracticePanel({ jobId, task, view }: { jobId: number; task: Task
           <div className="flex flex-col gap-4">
             <h3 className="text-sm font-medium">{t("listTitle", { version: doc.version, count: view.questions.length })}</h3>
             <p className="text-xs text-muted">{t("listHint")}</p>
+            <p className="text-xs text-muted" data-tried-count>
+              {t("triedCount", { tried: view.tried, count: view.questions.length })}
+            </p>
             <ol className="flex flex-col gap-4">
               {view.questions.map((q, i) => (
                 <li key={q.id} data-practice-question={q.id} className="flex flex-col gap-2">
@@ -95,6 +99,7 @@ export function PracticePanel({ jobId, task, view }: { jobId: number; task: Task
                   <p className="whitespace-pre-wrap text-sm font-medium" lang={doc.language}>
                     {`${i + 1}. ${q.question}`}
                   </p>
+                  <InterviewNote key={`${q.question}:${q.attempt}:${q.tried}`} kind="practice" jobId={jobId} question={q.question} note={q.attempt} practised={q.tried} />
                   <details className="rounded-md border border-border p-3 text-sm">
                     <summary className="cursor-pointer text-xs font-medium">{t("showAnswer")}</summary>
                     <div className="mt-2 flex flex-col gap-2" lang={doc.language}>
