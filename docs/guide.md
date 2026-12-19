@@ -124,7 +124,9 @@ Outlines are notes to practise from, not scripts, and preparing again keeps the 
 to Interviewing and haven't prepared yet, its page and its pipeline card offer to. Under each question you can keep
 your own notes and mark it practised; notes stay with the question when you prepare again, and Huntloop never checks
 them, sends them to Claude or adds them to your profile. **Download prep sheet** gives you the questions, outlines and
-your notes as a Word file to print or read offline.
+your notes as a Word file to print or read offline. **Rehearse in the chat** runs a mock interview in the job's Ask AI
+tab: Claude asks the likely questions one at a time and gives feedback against each outline. It sees the questions and
+outlines, never your notes.
 
 The job's **Practice** tab writes practice questions for a technical test on the skills the posting asks for (coding,
 design, concepts and scenarios, from warm-ups to stretch questions), with warm-ups for skills you haven't shown yet.

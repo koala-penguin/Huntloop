@@ -228,3 +228,40 @@ describe("toApiMessages", () => {
     expect((messages[2].content as Array<{ type: string }>).map((b) => b.type)).toEqual(["tool_result", "text"]);
   });
 });
+
+describe("rehearsing the interview in the job chat", () => {
+  const textOf = (events: ChatEvent[]) => events.filter((e) => e.type === "text").map((e) => (e as { delta: string }).delta).join("");
+
+  it("sees new interview prep (never the user's notes) and runs a mock interview one question at a time", async () => {
+    const { db, userId, ctx, job, conversation } = await setup();
+    const { writeInterviewPrepForJob } = await import("@/server/interview/prep");
+    const { saveInterviewNote } = await import("@/server/interview/notes");
+    expect(conversation.system).toContain("Rehearsing:");
+
+    // A conversation that started before the prep learns about it in the next turn.
+    await turn(ctx, conversation.id, "Am I a good fit?");
+    const prep = await writeInterviewPrepForJob(ctx, job.id);
+    saveInterviewNote(db, userId, job.id, prep.content.questions[0].question, { note: "SECRET NOTE never for the model", practised: true });
+    const first = textOf(await turn(ctx, conversation.id, "Rehearse my interview with me"));
+    const sent = JSON.stringify(requests.at(-1));
+    expect(sent).toContain("<interview_prep version=\\\"1\\\">");
+    expect(sent).toContain("Interview prep version 1 is ready");
+    expect(sent).not.toContain("SECRET NOTE");
+    expect(first).toContain(`**Q1.** ${prep.content.questions[0].question}`);
+
+    // An answer gets feedback and the next question; an answer that looks like experience isn't proposed as a fact.
+    const second = textOf(await turn(ctx, conversation.id, "I led the checkout rebuild at my last job."));
+    expect(second).toContain(`**Q2.** ${prep.content.questions[1].question}`);
+    expect(listChatActions(ctx, conversation.id)).toEqual([]);
+  });
+
+  it("puts the interview prep in a new conversation's first message", async () => {
+    const { ctx, job } = await setup();
+    const { writeInterviewPrepForJob } = await import("@/server/interview/prep");
+    await writeInterviewPrepForJob(ctx, job.id);
+    const conversation = createJobConversation(ctx, getJob(ctx.db, ctx.userId, job.id)!);
+    await turn(ctx, conversation.id, "Rehearse my interview with me");
+    const firstMessage = JSON.stringify(requests.at(-1)!.messages[0]);
+    expect(firstMessage).toContain("<interview_prep version=");
+  });
+});

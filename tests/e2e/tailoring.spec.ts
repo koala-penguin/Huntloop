@@ -91,6 +91,10 @@ test("proceed → tailored CV with a flagged line → resolve → download DOCX 
   expect(sheet.suggestedFilename()).toMatch(/Interview-Prep.*\.docx$/);
   const { value: sheetText } = await mammoth.extractRawText({ path: await sheet.path() });
   expect(sheetText).toContain("Lead with the checkout rebuild.");
+  // Rehearse in the job chat: Claude asks the likely questions one at a time.
+  await page.getByRole("link", { name: "Rehearse in the chat" }).click();
+  await page.getByRole("button", { name: "Rehearse my interview with me" }).click();
+  await expect(page.locator('[data-role="assistant"]').filter({ hasText: "Let's rehearse." })).toBeVisible({ timeout: 15_000 });
 
   // Practice for a technical test: questions on the posting's skills, worked answers hidden until opened.
   await page.goto(page.url().replace(/\?.*$/, "?tab=practice"));

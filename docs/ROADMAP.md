@@ -44,15 +44,16 @@ Small follow-ups on the new interview tools. Both are done (see below).
 
 ## 8. Fourth round (planned 2026-12-19)
 
-- [ ] **Rehearse in the job chat.** A "Rehearse" button on the Interview prep tab starts a mock interview in the job's
-  chat: Claude asks the likely questions one at a time and gives feedback against the outline. The chat sees the
-  questions and outlines but never the user's own notes, as promised.
 - [ ] **Tier weights from real outcomes.** Still waits until people have recorded enough applications (section 2).
 
 ## Done
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Rehearse in the job chat.** The job chat gets the newest interview prep (questions and outlines, never the
+  user's notes) in a new conversation's first message or as a context update when prep is written mid-conversation,
+  and runs a mock interview on request: one question at a time, feedback against the outline. The Interview prep tab
+  links to it and the chat offers it as a suggestion; demo mode rehearses too. (Sprint 2026-12-19 PR)
 - [x] **Practice sheet download.** The Practice tab downloads a Word file with the questions first, each with room to
   write or the user's saved attempt, and the worked answers on a page at the end. (Sprint 2026-12-19 PR)
 - [x] **Your own attempt on practice questions.** Each practice question has a box for the user's own answer and a

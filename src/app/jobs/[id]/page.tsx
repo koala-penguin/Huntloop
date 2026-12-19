@@ -377,7 +377,7 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
                       <CardDescription>{fit && !fit.hasProfile ? t("chatDescriptionNoProfile") : t("chatDescription")}</CardDescription>
                     </CardHeader>
                     <ChatPanel
-                      scope={{ kind: "job", jobId: job.id }}
+                      scope={{ kind: "job", jobId: job.id, canRehearse: !!interviewPrep.doc }}
                       items={chatItems}
                       hasConversation={!!conversation}
                       provider={conversation ? (conversation.provider as Connection) : null}

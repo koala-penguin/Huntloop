@@ -941,7 +941,8 @@
       "explain": "Explain this posting in plain words",
       "fit": "Am I a good fit for this job?",
       "improve": "How can I improve my chances?",
-      "research": "Research this employer"
+      "research": "Research this employer",
+      "rehearse": "Rehearse my interview with me"
     },
     "error": {
       "refusal": "Claude declined to answer that. Try rephrasing your message.",
@@ -2032,7 +2033,9 @@
     "sheet": {
       "title": "Interview prep",
       "untraced": "(couldn't be traced to your CV: check it)"
-    }
+    },
+    "rehearse": "Rehearse in the chat",
+    "rehearseHint": "In the Ask AI tab, Claude asks these questions one at a time and gives feedback against each outline. It doesn't see your notes."
   },
   "practice": {
     "title": "Practice for technical tests",
