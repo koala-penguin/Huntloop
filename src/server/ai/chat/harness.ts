@@ -13,6 +13,7 @@ import { getLocalUser, userLocale } from "../../repo/users";
 import { loadJobFit } from "../../jobs/fit";
 import { UserFacingError } from "../../errors";
 import { jobChatContext, jobChatSystem, jobStateDigest } from "./context";
+import { interviewPrepForChat } from "../../interview/chat";
 import { JOB_CHAT_TOOLSET_VERSION, isClientTool, jobChatTools, toolInputSchemas } from "./tools";
 import { companyResearchHooks } from "./research-hooks";
 import { latestCvDocument } from "../../repo/cv-documents";
@@ -72,7 +73,7 @@ function currentDigest(ctx: AiContext, job: JobRow, conversationId: number | nul
   return {
     fit,
     digest: <Record<string, unknown>>{
-      ...jobStateDigest(job, fit, researchReady(ctx, job), cvDraftState(ctx, job)),
+      ...jobStateDigest(job, fit, researchReady(ctx, job), cvDraftState(ctx, job), interviewPrepForChat(ctx.db, ctx.userId, job.id)?.version ?? null),
       actions: Object.fromEntries(actions.map((a) => [a.toolUseId, a.status])),
     },
   };
@@ -100,7 +101,7 @@ export function createJobConversation(ctx: AiContext, job: JobRow, now = new Dat
     })
     .returning()
     .get();
-  const context = jobChatContext(job, fit, getCurrentProfile(ctx.db, ctx.userId), getPreferences(ctx.db, ctx.userId), companyResearchHooks.summaryFor(ctx, job));
+  const context = jobChatContext(job, fit, getCurrentProfile(ctx.db, ctx.userId), getPreferences(ctx.db, ctx.userId), companyResearchHooks.summaryFor(ctx, job), interviewPrepForChat(ctx.db, ctx.userId, job.id)?.block ?? null);
   ctx.db.insert(chatMessages).values({ conversationId: conversation.id, seq: 0, role: "user", kind: "context", content: context }).run();
   return conversation;
 }
@@ -152,6 +153,8 @@ export function describeStateChange(before: Record<string, unknown> | null, afte
     }
   }
   if (changed("researchReady") && after.researchReady) lines.push("Employer research has finished; its report is included below.");
+  if (changed("interviewPrep") && after.interviewPrep) lines.push(`Interview prep version ${after.interviewPrep} is ready (likely questions with answer outlines); it is included below.`);
+  if (changed("interviewPrep") && !after.interviewPrep && before.interviewPrep) lines.push("The candidate deleted the interview prep: don't rehearse from the questions you saw earlier unless they prepare again.");
   if (changed("cvDraft") && after.cvDraft) {
     const draft = after.cvDraft as { version: number; blocking: number };
     lines.push(
@@ -240,7 +243,8 @@ function jobScope(ctx: AiContext, conversation: ConversationRow): ChatScope {
       const update = describeStateChange(previous, digest, listChatActions(ctx, conversation.id));
       if (!update) return null;
       const research = digest.researchReady && previous && !previous.researchReady ? companyResearchHooks.summaryFor(ctx, job!) : null;
-      return `${update}${research ? `\n<employer_research>\n${research}\n</employer_research>` : ""}`;
+      const prep = digest.interviewPrep && previous && previous.interviewPrep !== digest.interviewPrep ? interviewPrepForChat(ctx.db, ctx.userId, job!.id) : null;
+      return `${update}${research ? `\n<employer_research>\n${research}\n</employer_research>` : ""}${prep ? `\n${prep.block}` : ""}`;
     },
     runTool: (block, emit, messageId) => runTool(ctx, conversation, job!, block, emit, messageId),
   };

@@ -122,4 +122,36 @@ describe("coach", () => {
     await turn(ctx, conversation.id, "Tell me about job 999");
     expect(toolResults(requests.at(-1)!)[0]).toMatchObject({ is_error: true, content: "There is no job #999." });
   });
+
+  it("tells the coach what's prepared for a job, counting notes without quoting them", async () => {
+    const { db, userId, ctx, a } = await setup();
+    const { writeInterviewPrepForJob } = await import("@/server/interview/prep");
+    const { saveInterviewNote } = await import("@/server/interview/notes");
+    const { jobMaterials } = await import("@/server/jobs/materials");
+    expect(jobMaterials(db, userId, a.id)).toEqual({ tailoredCv: null, coverLetter: null, interviewPrep: null, practice: null });
+    setJobStatus(db, userId, a.id, "interviewing");
+    const prep = await writeInterviewPrepForJob(ctx, a.id);
+    saveInterviewNote(db, userId, a.id, prep.content.questions[0].question, { note: "PRIVATE NOTE", practised: true });
+    expect(jobMaterials(db, userId, a.id).interviewPrep).toEqual({ version: 1, questions: prep.content.questions.length, practised: 1 });
+
+    const conversation = createCoachConversation(ctx);
+    expect(conversation.system).toContain("Interview prep tab");
+    override = (req) =>
+      toolResults(req.body).length || req.body.messages.at(-1)!.role !== "user" || typeof req.body.messages.at(-1)!.content === "string"
+        ? demoCoach(req)
+        : { content: [{ type: "tool_use", id: "toolu_get_prepared", name: "get_job", input: { job_id: a.id } }], stop_reason: "tool_use" };
+    await turn(ctx, conversation.id, "Am I ready for the interview?");
+    const content = String(toolResults(requests.at(-1)!)[0].content);
+    expect(JSON.parse(content).prepared.interviewPrep).toEqual({ version: 1, questions: prep.content.questions.length, practised: 1 });
+    expect(content).not.toContain("PRIVATE NOTE");
+    // Must-have skills not shown yet are listed for practice.
+    const { practiceSkills } = await import("@/server/ai/tasks/practice-questions");
+    const { loadJobFit } = await import("@/server/jobs/fit");
+    const { getJob } = await import("@/server/repo/jobs");
+    const fit = loadJobFit(db, userId, getJob(db, userId, a.id)!)!;
+    const expected = practiceSkills(fit).filter((s) => s.kind !== "nice" && s.status !== "met").map((s) => s.term);
+    expect(expected.length).toBeGreaterThan(0);
+    expect(JSON.parse(content).skillsToPractise).toEqual(expected);
+    expect(conversation.system).toContain("skillsToPractise");
+  });
 });

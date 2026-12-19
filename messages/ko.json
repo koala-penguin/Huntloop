@@ -67,7 +67,13 @@
     "bestBetsInPipeline": "평가할 새 공고가 없습니다. 진행 중인 지원 {count}건은 지원 현황에 있습니다.",
     "openPipeline": "지원 현황 열기",
     "spendDetails": "어디에 썼는지 보기",
-    "stepProfileCvBuilder": "CV가 없나요? CV 작성 인터뷰로 만드세요."
+    "stepProfileCvBuilder": "CV가 없나요? CV 작성 인터뷰로 만드세요.",
+    "interviewsTitle": "다가오는 면접",
+    "interviewsDescription": "면접 중으로 옮긴 공고와 면접 준비가 얼마나 됐는지 보여 줍니다.",
+    "interviewNotPrepared": "아직 준비하지 않음",
+    "interviewPrepared": "준비됨: 질문 {count}개 중 {practised}개 연습 완료",
+    "interviewPrepare": "준비하기",
+    "interviewOpen": "준비 자료 보기"
   },
   "settings": {
     "title": "설정",
@@ -288,6 +294,22 @@
     "linkedinProfile": {
       "name": "LinkedIn 프로필 문구",
       "description": "LinkedIn 헤드라인, 소개, 경력 설명을 작성합니다."
+    },
+    "coverLetter": {
+      "name": "자기소개서",
+      "description": "공고에 맞춘 자기소개서를 프로필에 있는 내용만으로 씁니다."
+    },
+    "interviewQuestions": {
+      "name": "면접 예상 질문",
+      "description": "공고에 맞춰 면접에서 나올 만한 질문을 정리합니다."
+    },
+    "answerOutlines": {
+      "name": "답변 개요",
+      "description": "예상 면접 질문에 대한 답변 개요를 내 경력 기록만으로 정리합니다."
+    },
+    "practiceQuestions": {
+      "name": "연습 문제",
+      "description": "공고가 요구하는 기술에 맞춰 풀이가 있는 연습 문제를 만듭니다."
     },
     "coach": {
       "name": "코치",
@@ -640,6 +662,8 @@
     "rerunFailed": "마지막 업데이트가 완료되지 않았습니다: {error}",
     "needsProfile": "CV를 추가하면 이 공고의 인터뷰 가능성을 볼 수 있습니다.",
     "needsProfileLink": "프로필로 이동",
+    "prepareInterview": "이 공고의 면접이 잡혀 있습니다. 예상 질문과 내 경력 기록으로 만든 답변 개요를 준비할 수 있습니다.",
+    "prepareInterviewLink": "지금 준비하기",
     "notAssessed": "이 공고는 아직 내 프로필과 비교하지 않았습니다.",
     "assessNow": "내 프로필과 비교하기",
     "profileChanged": "이 평가 이후 CV, 기술 또는 확인된 사실이 바뀌었습니다. 반영하려면 평가를 업데이트하세요.",
@@ -682,6 +706,9 @@
       "disabledLink": "설정 열기"
     },
     "tabCv": "CV",
+    "tabLetter": "자기소개서",
+    "tabInterview": "면접 준비",
+    "tabPractice": "연습",
     "tabHistory": "기록"
   },
   "jobStatus": {
@@ -920,7 +947,8 @@
       "explain": "이 공고를 쉽게 설명해 줘",
       "fit": "이 공고가 나한테 맞을까?",
       "improve": "가능성을 높이려면 어떻게 해야 해?",
-      "research": "이 회사를 조사해 줘"
+      "research": "이 회사를 조사해 줘",
+      "rehearse": "면접 연습을 같이 해 주세요"
     },
     "error": {
       "refusal": "Claude가 이 질문에는 답하지 않았습니다. 다르게 표현해 보세요.",
@@ -1441,7 +1469,8 @@
       "do_not_claim": "프로필에서 확인되지 않는 {term}을(를) 주장합니다.",
       "term": "이 경력에서 확인되지 않는 {term}을(를) 언급합니다.",
       "over_limit": "LinkedIn 글자 수 제한을 넘습니다: {limit}자 중 {length}자.",
-      "length": "약 {pages}페이지입니다. 이 시장에서는 보통 {min}–{max}페이지입니다."
+      "length": "약 {pages}페이지입니다. 이 시장에서는 보통 {min}–{max}페이지입니다.",
+      "letter_length": "약 {words}단어입니다. 자기소개서는 {min}–{max}단어가 읽기 좋습니다."
     },
     "sources": "근거 ({count})",
     "sourceFound": "{source}에서 찾음: “{quote}”",
@@ -1496,14 +1525,25 @@
     "appliedOn": "{date} 지원",
     "daysInStage": "{days, plural, =0 {오늘 이 단계로 옮김} other {이 단계에서 #일째}}",
     "followUp": "{days}일째 소식이 없습니다. 연락해 볼까요?",
+    "prepare": "면접 준비하기",
     "statsTitle": "결과로 본 등급",
     "statsDescription": "지원한 공고마다 지원 당시의 인터뷰 가능성 등급과 어디까지 진행됐는지 보여 줍니다. 건수가 적으니 참고로만 보세요.",
+    "statsMinimum": "등급별로 지원이 {min}건 이상이면 비율도 보여 줍니다.",
     "statsTier": "지원 당시 등급",
     "statsApplied": "지원",
     "statsInterviews": "면접",
+    "statsOutOfOrder": "{lower} 등급 공고가 {higher} 등급보다 면접으로 더 자주 이어졌습니다. 내 분야에서는 등급이 잘 맞지 않을 수 있으니 참고만 하세요.",
+    "componentsTitle": "면접으로 이어진 점수 요소",
+    "componentsDescription": "면접까지 간 지원과 면접 없이 불합격한 지원의 점수 요소별 평균입니다. 아직 결과를 기다리는 지원은 빠집니다. 참고용 보고서일 뿐이며, Huntloop가 이걸 보고 가중치를 바꾸지는 않습니다.",
+    "componentsTooFew": "면접까지 간 지원과 면접 없이 불합격한 지원이 각각 {min}건 이상이면 보입니다. 지금은 {interviewed}건, {notInterviewed}건입니다.",
+    "componentsColumn": "점수 요소",
+    "componentsInterviewed": "면접까지 감 ({count})",
+    "componentsNotInterviewed": "면접 없이 불합격 ({count})",
+    "percent": "{percent}%",
     "statsOffers": "오퍼",
     "unscored": "평가 안 됨",
     "rate": "{count} ({percent}%)",
+    "rateTooFew": "{count} (판단하기엔 적음)",
     "outcome": {
       "title": {
         "applied": "지원했군요. 기록할 내용이 있나요?",
@@ -1555,6 +1595,9 @@
       "yes": "예",
       "no": "아니요",
       "cvExported": "맞춤 CV 다운로드 ({format}, {version})",
+      "letterExported": "자기소개서 다운로드 ({format}, {version})",
+      "interviewPrepWritten": "면접 준비: 예상 질문 {count}개 ({version})",
+      "practiceWritten": "연습 문제 {count}개 작성 ({version})",
       "notesTitle": "메모",
       "notesDescription": "이 공고의 채팅에서 내가 또는 AI가 저장한 메모입니다."
     },
@@ -1927,5 +1970,129 @@
     "stageTitle": {
       "setup": "내 상황"
     }
+  },
+  "coverLetter": {
+    "title": "자기소개서",
+    "description": "Huntloop이 실제 경력을 바탕으로 이 공고에 맞는 자기소개서 본문을 쓰고, 나에 대한 모든 문장을 이력서와 확인된 사실에 비추어 확인합니다. 다운로드할 때 연락처, 날짜, 인사말과 맺음말이 붙습니다.",
+    "write": "자기소개서 쓰기",
+    "rewrite": "다시 쓰기",
+    "costHint": "Opus 기준 약 $0.10–0.30입니다.",
+    "writing": "자기소개서를 쓰는 중…",
+    "needsProfile": "자기소개서를 쓰려면 프로필을 추가하고 공고 분석이 끝날 때까지 기다려 주세요.",
+    "stale": "이 자기소개서를 쓴 뒤 프로필이나 공고가 바뀌었습니다.",
+    "blocking": "{count, plural, other {#개 문장}}을 확인해야 자기소개서를 복사할 수 있습니다.",
+    "checkTitle": "확인할 문장",
+    "checkDescription": "이력서나 확인된 사실에서 근거를 찾지 못한 문장입니다. 삭제하거나, 직접 고쳐 쓰거나, 사실임을 확인해 주세요.",
+    "paragraph": "{number}번째 문단",
+    "bodyTitle": "자기소개서 (버전 {version})",
+    "bodyHint": "강조된 문장은 아직 확인이 필요합니다.",
+    "length": "약 {words}단어입니다. 자기소개서는 {min}–{max}단어가 읽기 좋습니다.",
+    "copy": "자기소개서 복사",
+    "copied": "복사됨",
+    "download": {
+      "docx": "Word(.docx) 다운로드",
+      "pdf": "PDF 다운로드",
+      "blocked": "강조된 문장을 먼저 확인해야 복사하거나 다운로드할 수 있습니다."
+    }
+  },
+  "interviewPrep": {
+    "title": "면접 준비",
+    "description": "공고의 요구사항과 적합도의 부족한 부분을 바탕으로 면접에서 나올 만한 질문을 정리하고, 각 답변을 내 CV와 확인된 사실만으로 STAR 형식(상황, 과제, 행동, 결과)의 개요로 만들어 드립니다. 개요는 연습용 메모이며 외워서 읽을 대본이 아닙니다.",
+    "write": "면접 준비하기",
+    "rewrite": "다시 준비하기",
+    "costHint": "Opus 기준 약 $0.10–0.40입니다.",
+    "writing": {
+      "questions": "예상 질문을 정리하는 중…",
+      "outlines": "내 경력 기록으로 답변 개요를 만드는 중…"
+    },
+    "needsProfile": "면접을 준비하려면 프로필을 추가하고 공고 분석이 끝날 때까지 기다려 주세요.",
+    "stale": "이 질문을 준비한 뒤로 프로필이나 공고가 바뀌었습니다.",
+    "blocking": "답변 항목 {count}개를 CV나 확인된 사실에서 찾지 못했습니다. 강조된 항목은 확인한 뒤에 사용하세요.",
+    "uncovered": "아직 이 필수 요구사항을 다루는 질문이 없습니다: {terms}. 이 부분에 대한 사례도 준비해 두세요.",
+    "listTitle": "예상 질문 {count}개 (버전 {version})",
+    "kind": {
+      "requirement": "요구사항",
+      "gap": "확인할 수 있는 부족한 부분",
+      "motivation": "지원 동기",
+      "behavioural": "일하는 방식"
+    },
+    "part": {
+      "situation": "상황",
+      "task": "과제",
+      "action": "행동",
+      "result": "결과"
+    },
+    "exampleFrom": "{role}에서의 사례",
+    "exampleOther": "등록된 경력 밖의 사례",
+    "missingParts": "기록에 없는 부분: {parts}. 실제로 있었던 일만 기억을 떠올려 채워 주세요.",
+    "ownWords": "이 질문은 직접 답해 주세요. 지원하는 이유는 본인만 말할 수 있습니다.",
+    "noOutline": "기록에서 이 질문에 맞는 사례를 찾지 못했습니다. 면접 전에 사례를 하나 생각해 두세요.",
+    "practisedCount": "{count}개 중 {practised}개 연습 완료. 메모는 내 것으로만 남고, Huntloop가 검사하거나 프로필에 넣지 않습니다.",
+    "notes": {
+      "label": "내 메모",
+      "placeholder": "하고 싶은 말, 기억할 이름과 숫자를 내 말로 적어 두세요. 나만 볼 수 있습니다.",
+      "practised": "연습 완료",
+      "save": "메모 저장",
+      "saved": "저장됨"
+    },
+    "download": "준비 자료 다운로드 (.docx)",
+    "sheet": {
+      "title": "면접 준비",
+      "untraced": "(CV에서 근거를 찾지 못함: 확인 필요)"
+    },
+    "rehearse": "채팅에서 연습하기",
+    "rehearseHint": "AI에게 묻기 탭에서 Claude가 이 질문을 하나씩 묻고 답변 개요를 기준으로 피드백을 줍니다. 내 메모는 보지 않습니다."
+  },
+  "practice": {
+    "title": "기술 테스트 연습",
+    "description": "공고가 요구하는 기술에 맞춘 연습 문제입니다. 문제마다 풀이와 평가자가 보는 점이 함께 있습니다. 공고만 보고 만들기 때문에, 여기서 한 연습은 프로필이나 CV에 들어가지 않습니다.",
+    "write": "연습 문제 만들기",
+    "rewrite": "새 문제 세트 만들기",
+    "costHint": "Opus 기준 약 $0.05–0.20입니다.",
+    "writing": "연습 문제를 만드는 중…",
+    "needsAnalysis": "연습 문제를 만들려면 공고 분석이 끝날 때까지 기다려 주세요.",
+    "stale": "이 문제를 만든 뒤로 공고가 다시 분석되었습니다.",
+    "unpractised": "아직 이 필수 기술을 연습하는 문제가 없습니다: {terms}.",
+    "listTitle": "연습 문제 {count}개 (버전 {version})",
+    "listHint": "풀이를 열기 전에 먼저 직접 풀어 보세요.",
+    "showAnswer": "풀이 보기",
+    "keyPoints": "평가자가 보는 점",
+    "level": {
+      "warmup": "워밍업",
+      "core": "핵심",
+      "stretch": "심화"
+    },
+    "format": {
+      "coding": "코딩",
+      "design": "설계",
+      "concept": "개념",
+      "scenario": "상황"
+    },
+    "triedCount": "{count}개 중 {tried}개 풀어 봄.",
+    "attempt": {
+      "label": "내 풀이",
+      "placeholder": "풀이를 열기 전에 여기에 직접 답을 적어 보세요. 내 것으로만 남고 프로필에는 들어가지 않습니다.",
+      "practised": "풀어 봄",
+      "save": "풀이 저장",
+      "saved": "저장됨"
+    },
+    "download": "연습 문제 다운로드 (.docx)",
+    "sheet": {
+      "answersTitle": "풀이"
+    }
+  },
+  "versions": {
+    "delete": "버전 {version} 삭제",
+    "confirmLabel": "버전 {version}을 삭제할까요?",
+    "confirmText": "이 버전을 삭제할까요? 이전 버전이 있으면 다시 보입니다. 내 메모는 그대로 남습니다.",
+    "confirm": "삭제",
+    "cancel": "남겨 두기"
+  },
+  "letterDocument": {
+    "recipient": "{company} 귀중",
+    "salutation": "채용 담당자님께",
+    "salutationCompany": "{company} 채용 담당자님께",
+    "closing": "감사합니다.",
+    "closingUs": "감사합니다."
   }
 }

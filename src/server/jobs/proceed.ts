@@ -3,7 +3,9 @@ import type { Db } from "../db/database";
 import { tasks } from "../db/schema";
 import type { CvLanguage } from "@/shared/schemas/cv";
 import { enqueueTask } from "../tasks/runner";
-import { LINKEDIN_PROFILE_TASK, TAILOR_CV_TASK } from "../tasks/handlers/tailor-cv";
+import { COVER_LETTER_TASK, LINKEDIN_PROFILE_TASK, TAILOR_CV_TASK } from "../tasks/handlers/tailor-cv";
+import { INTERVIEW_PREP_TASK } from "../tasks/handlers/interview-prep";
+import { PRACTICE_TASK } from "../tasks/handlers/practice";
 import { getJob, setJobStatus } from "../repo/jobs";
 import { getCurrentProfile } from "../repo/profile";
 import { latestCvDocument } from "../repo/cv-documents";
@@ -53,4 +55,36 @@ export function startLinkedinDraft(db: Db, userId: number, language: CvLanguage)
     .get();
   if (last && ["queued", "running"].includes(last.status)) return last.id;
   return enqueueTask(db, userId, LINKEDIN_PROFILE_TASK, { language }).id;
+}
+
+/** Queues a new cover letter for a job (or returns the one already being written). */
+export function startCoverLetter(db: Db, userId: number, jobId: number): number {
+  const running = activeTaskForJob(db, userId, COVER_LETTER_TASK, jobId);
+  if (running) return running;
+  if (!getCurrentProfile(db, userId)) throw new UserFacingError("no_profile");
+  const job = getJob(db, userId, jobId);
+  if (!job) throw new UserFacingError("not_found");
+  if (!job.analysisId) throw new UserFacingError("not_analyzed");
+  return enqueueTask(db, userId, COVER_LETTER_TASK, { jobId }).id;
+}
+
+/** Queues interview prep (likely questions and answer outlines) for one job, unless one is already running. */
+export function startInterviewPrep(db: Db, userId: number, jobId: number): number {
+  const running = activeTaskForJob(db, userId, INTERVIEW_PREP_TASK, jobId);
+  if (running) return running;
+  if (!getCurrentProfile(db, userId)) throw new UserFacingError("no_profile");
+  const job = getJob(db, userId, jobId);
+  if (!job) throw new UserFacingError("not_found");
+  if (!job.analysisId) throw new UserFacingError("not_analyzed");
+  return enqueueTask(db, userId, INTERVIEW_PREP_TASK, { jobId }).id;
+}
+
+/** Queues practice questions for one job's skills, unless a set is already being written. Needs no profile. */
+export function startPractice(db: Db, userId: number, jobId: number): number {
+  const running = activeTaskForJob(db, userId, PRACTICE_TASK, jobId);
+  if (running) return running;
+  const job = getJob(db, userId, jobId);
+  if (!job) throw new UserFacingError("not_found");
+  if (!job.analysisId) throw new UserFacingError("not_analyzed");
+  return enqueueTask(db, userId, PRACTICE_TASK, { jobId }).id;
 }

@@ -16,12 +16,16 @@ export type LineAction = { kind: "remove" } | { kind: "edit"; text: string } | {
 const MAX_LINE = 600;
 
 function allLines(doc: StoredCvDocument): CvLine[] {
+  if (doc.kind === "cover_letter") return doc.content.paragraphs.flatMap((p) => p.sentences);
   if (doc.kind !== "linkedin") return [...doc.content.summary, ...doc.content.roles.flatMap((r) => r.bullets)];
   return [doc.content.headline, ...doc.content.about, ...doc.content.positions.flatMap((p) => p.bullets)];
 }
 
 function removeLine(doc: StoredCvDocument, lineId: string): void {
-  if (doc.kind !== "linkedin") {
+  if (doc.kind === "cover_letter") {
+    for (const p of doc.content.paragraphs) p.sentences = p.sentences.filter((l) => l.id !== lineId);
+    doc.content.paragraphs = doc.content.paragraphs.filter((p) => p.sentences.length > 0);
+  } else if (doc.kind !== "linkedin") {
     const c: CvDocument = doc.content;
     c.summary = c.summary.filter((l) => l.id !== lineId);
     for (const r of c.roles) r.bullets = r.bullets.filter((l) => l.id !== lineId);

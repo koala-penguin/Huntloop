@@ -10,8 +10,10 @@ import { callStructured, resetAiClient } from "@/server/ai/client";
 import { getFakeGenerator, registerFakeGenerator, strictUnionParams, type FakeRequest } from "@/server/ai/fake/transport";
 import { analyzePosting } from "@/server/ai/tasks/analyze-posting";
 import { assessmentSchema, postingAnalysisSchema } from "@/shared/schemas/job";
-import { linkedinOutputSchema, tailoredCvSchema, tailoringPlanSchema } from "@/shared/schemas/cv";
+import { coverLetterOutputSchema, linkedinOutputSchema, tailoredCvSchema, tailoringPlanSchema } from "@/shared/schemas/cv";
 import { searchFiltersSchema } from "@/shared/schemas/search";
+import { answerOutlinesOutputSchema, interviewQuestionsOutputSchema } from "@/shared/schemas/interview";
+import { practiceOutputSchema } from "@/shared/schemas/practice";
 import { companyReportSchema } from "@/shared/schemas/company";
 import { profileExtractionSchema } from "@/server/ai/tasks/extract-profile";
 import { transcriptionSchema } from "@/server/ai/tasks/transcribe-posting";
@@ -27,6 +29,10 @@ const STRUCTURED: Record<string, z.ZodType> = {
   assessmentSchema,
   profileExtractionSchema,
   linkedinOutputSchema,
+  coverLetterOutputSchema,
+  interviewQuestionsOutputSchema,
+  answerOutlinesOutputSchema,
+  practiceOutputSchema,
   tailoringPlanSchema,
   tailoredCvSchema,
   translationSchema,

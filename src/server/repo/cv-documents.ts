@@ -2,10 +2,16 @@ import { and, desc, eq, isNull, max } from "drizzle-orm";
 import type { Db } from "../db/database";
 import { cvDocuments } from "../db/schema";
 import { hashJson } from "../hash";
-import type { CvChecks, CvDocument, CvEdit, CvFlag, LinkedinDocument, TailoringPlan } from "@/shared/schemas/cv";
+import type { CoverLetterDocument, CvChecks, CvDocument, CvEdit, CvFlag, LinkedinDocument, TailoringPlan } from "@/shared/schemas/cv";
 import type { ProfileData } from "@/shared/schemas/profile";
 
-export type CvDocumentKind = "cv" | "linkedin" | "base";
+export type CvDocumentKind = "cv" | "linkedin" | "base" | "cover_letter";
+
+/** Interview prep for a job is kept in the same table under this kind (see src/server/interview/prep.ts). */
+export const INTERVIEW_PREP_KIND = "interview_prep";
+/** Practice for technical tests (src/server/practice/store.ts), kept in the same table. */
+export const PRACTICE_KIND = "practice";
+const NOT_CV_KINDS: string[] = [INTERVIEW_PREP_KIND, PRACTICE_KIND];
 
 interface StoredBase {
   id: number;
@@ -45,7 +51,13 @@ export interface StoredBaseCv extends StoredBase {
   checks: CvChecks | null;
 }
 
-export type StoredCvDocument = StoredCv | StoredLinkedin | StoredBaseCv;
+/** A cover letter body for one job, checked like a tailored CV. */
+export interface StoredCoverLetter extends StoredBase {
+  kind: "cover_letter";
+  content: CoverLetterDocument;
+}
+
+export type StoredCvDocument = StoredCv | StoredLinkedin | StoredBaseCv | StoredCoverLetter;
 
 /** Everything a tailored CV or LinkedIn draft is written from: CV text, roles and highlights, facts, contacts. */
 export function cvProfileHash(cvText: string, data: ProfileData): string {
@@ -70,6 +82,7 @@ function toStored(row: typeof cvDocuments.$inferSelect): StoredCvDocument {
     updatedAt: row.updatedAt,
   };
   if (row.kind === "linkedin") return { ...base, kind: "linkedin", content: row.content as LinkedinDocument };
+  if (row.kind === "cover_letter") return { ...base, kind: "cover_letter", content: row.content as CoverLetterDocument };
   if (row.kind === "base") return { ...base, kind: "base", plan: null, content: row.content as CvDocument, checks: (row.checks ?? null) as CvChecks | null };
   return { ...base, kind: "cv", plan: (row.plan ?? null) as TailoringPlan | null, content: row.content as CvDocument, checks: (row.checks ?? null) as CvChecks | null };
 }
@@ -83,12 +96,14 @@ export function getCvDocument(db: Db, userId: number, id: number): StoredCvDocum
     .from(cvDocuments)
     .where(and(eq(cvDocuments.userId, userId), eq(cvDocuments.id, id)))
     .get();
-  return row ? toStored(row) : null;
+  // Interview prep and practice share the table but aren't CV documents: they can't be edited, exported or revised.
+  return row && !NOT_CV_KINDS.includes(row.kind) ? toStored(row) : null;
 }
 
 export function latestCvDocument(db: Db, userId: number, kind: "cv", jobId: number): StoredCv | null;
 export function latestCvDocument(db: Db, userId: number, kind: "linkedin", jobId: null): StoredLinkedin | null;
 export function latestCvDocument(db: Db, userId: number, kind: "base", jobId: null): StoredBaseCv | null;
+export function latestCvDocument(db: Db, userId: number, kind: "cover_letter", jobId: number): StoredCoverLetter | null;
 export function latestCvDocument(db: Db, userId: number, kind: CvDocumentKind, jobId: number | null): StoredCvDocument | null {
   const row = db.select().from(cvDocuments).where(owner(userId, kind, jobId)).orderBy(desc(cvDocuments.version)).limit(1).get();
   return row ? toStored(row) : null;
