@@ -52,13 +52,14 @@ Done (see below).
 
 ## 10. Sixth round (planned 2026-12-19)
 
-- [ ] **Practice in the coach's view too.** The coach suggests the Practice tab for jobs whose posting asks for
-  technical skills the candidate hasn't shown, using the counts it already sees.
+Done (see below).
 
 ## Done
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Practice in the coach's view too.** The coach's get_job lists the must-have skills the candidate hasn't shown
+  yet, and the coach suggests the job's Practice tab for them when no practice set exists. (Sprint 2026-12-19 PR)
 - [x] **Interviews on the dashboard.** The dashboard lists jobs in Interviewing with how far their prep has got
   (not prepared yet, or how many questions are practised) and a link to prepare, in both languages.
   (Sprint 2026-12-19 PR)

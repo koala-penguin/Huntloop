@@ -144,5 +144,14 @@ describe("coach", () => {
     const content = String(toolResults(requests.at(-1)!)[0].content);
     expect(JSON.parse(content).prepared.interviewPrep).toEqual({ version: 1, questions: prep.content.questions.length, practised: 1 });
     expect(content).not.toContain("PRIVATE NOTE");
+    // Must-have skills not shown yet are listed for practice.
+    const { practiceSkills } = await import("@/server/ai/tasks/practice-questions");
+    const { loadJobFit } = await import("@/server/jobs/fit");
+    const { getJob } = await import("@/server/repo/jobs");
+    const fit = loadJobFit(db, userId, getJob(db, userId, a.id)!)!;
+    const expected = practiceSkills(fit).filter((s) => s.kind !== "nice" && s.status !== "met").map((s) => s.term);
+    expect(expected.length).toBeGreaterThan(0);
+    expect(JSON.parse(content).skillsToPractise).toEqual(expected);
+    expect(conversation.system).toContain("skillsToPractise");
   });
 });
