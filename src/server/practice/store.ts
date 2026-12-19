@@ -6,6 +6,7 @@ import { PRACTICE_PROMPT_VERSION } from "../ai/tasks/practice-questions";
 import { PRACTICE_KIND } from "../repo/cv-documents";
 import { getCurrentProfile } from "../repo/profile";
 import { getJob } from "../repo/jobs";
+import { UserFacingError } from "../errors";
 import type { CvLanguage } from "@/shared/schemas/cv";
 import type { PracticeQuestion } from "@/shared/schemas/practice";
 import { practiceQuestionsForJob } from "./questions";
@@ -70,7 +71,9 @@ export function isPracticeStale(practice: StoredPractice, job: JobRow): boolean 
 export async function writePracticeForJob(ctx: AiContext, jobId: number): Promise<StoredPractice> {
   const draft = await practiceQuestionsForJob(ctx, jobId);
   const { db, userId } = ctx;
-  const job = getJob(db, userId, jobId)!;
+  // The job can be deleted while the model writes; don't store a set for a job that's gone.
+  const job = getJob(db, userId, jobId);
+  if (!job) throw new UserFacingError("not_found");
   // The table needs a profile version; practice doesn't depend on it (0 when there's no profile yet).
   const profile = getCurrentProfile(db, userId);
   const current = db.select({ v: max(cvDocuments.version) }).from(cvDocuments).where(owner(userId, jobId)).get();

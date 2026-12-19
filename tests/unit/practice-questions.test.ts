@@ -168,3 +168,22 @@ describe("practice sheet download", () => {
     if (second) expect(value.indexOf(`2. ${second.question}`)).toBeLessThan(answers);
   });
 });
+
+describe("a job deleted while practice is written", () => {
+  it("stores nothing and says the job is gone", async () => {
+    const { db, userId, ctx, job } = await setup();
+    const { deleteJob } = await import("@/server/repo/jobs");
+    const { getFakeGenerator, registerFakeGenerator } = await import("@/server/ai/fake/transport");
+    const demo = getFakeGenerator("practiceQuestions")!;
+    registerFakeGenerator("practiceQuestions", (req) => {
+      deleteJob(db, userId, job.id);
+      return demo(req);
+    });
+    try {
+      await expect(writePracticeForJob(ctx, job.id)).rejects.toThrow("not_found");
+      expect(latestPractice(db, userId, job.id)).toBeNull();
+    } finally {
+      registerFakeGenerator("practiceQuestions", demo);
+    }
+  });
+});

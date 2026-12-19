@@ -154,6 +154,7 @@ export function describeStateChange(before: Record<string, unknown> | null, afte
   }
   if (changed("researchReady") && after.researchReady) lines.push("Employer research has finished; its report is included below.");
   if (changed("interviewPrep") && after.interviewPrep) lines.push(`Interview prep version ${after.interviewPrep} is ready (likely questions with answer outlines); it is included below.`);
+  if (changed("interviewPrep") && !after.interviewPrep && before.interviewPrep) lines.push("The candidate deleted the interview prep: don't rehearse from the questions you saw earlier unless they prepare again.");
   if (changed("cvDraft") && after.cvDraft) {
     const draft = after.cvDraft as { version: number; blocking: number };
     lines.push(

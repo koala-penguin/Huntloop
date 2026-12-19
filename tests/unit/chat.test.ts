@@ -264,4 +264,10 @@ describe("rehearsing the interview in the job chat", () => {
     const firstMessage = JSON.stringify(requests.at(-1)!.messages[0]);
     expect(firstMessage).toContain("<interview_prep version=");
   });
+
+  it("tells the chat when the interview prep is deleted", () => {
+    expect(describeStateChange({ interviewPrep: 1 }, { interviewPrep: null }, [])).toMatch(/deleted the interview prep/);
+    expect(describeStateChange({ interviewPrep: 2 }, { interviewPrep: 1 }, [])).toMatch(/Interview prep version 1 is ready/);
+    expect(describeStateChange({}, { interviewPrep: null }, [])).toBeNull();
+  });
 });

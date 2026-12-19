@@ -54,6 +54,8 @@ Done (see below).
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Review of the new interview tools.** Practice no longer crashes or stores a set when its job is deleted while
+  Claude writes it, and the job chat is told when the interview prep it saw is deleted. (Sprint 2026-12-19 PR)
 - [x] **Clear out old versions.** The Interview prep and Practice tabs can delete the version shown, after a second
   press to confirm; the version before it shows again and notes stay. Only the user's own version of that kind for
   that job can be deleted. (Sprint 2026-12-19 PR)
