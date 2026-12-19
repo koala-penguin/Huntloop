@@ -132,7 +132,7 @@ it shows again, and your notes stay.
 
 The job's **Practice** tab writes practice questions for a technical test on the skills the posting asks for (coding,
 design, concepts and scenarios, from warm-ups to stretch questions), with warm-ups for skills you haven't shown yet.
-Each has a worked answer and what a reviewer looks for, hidden until you open it so you can try first: write your own attempt under each question and mark it tried. **Download practice sheet** gives you the questions
+Each has a worked answer and what a reviewer looks for, hidden until you open it so you can try first: write your own attempt under each question and mark it tried. Attempts at a question a newer set dropped are listed under the questions. **Download practice sheet** gives you the questions
 with room to write, and the worked answers on a page at the end. Practice is
 written from the posting alone, so nothing in it becomes part of your profile or CV.
 

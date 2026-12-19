@@ -60,7 +60,8 @@ Finished items move here with the pull request that finished them.
 
 - [x] **Notes on dropped questions stay visible.** When a newer interview prep version no longer asks a question
   you wrote a note on, the note is listed under the questions in the words the question was asked, instead of
-  being kept out of sight. (Sprint 2026-12-19 PR)
+  being kept out of sight. Practice attempts on questions a newer set dropped are listed the same way.
+  (Sprint 2026-12-19 PR)
 - [x] **Tabs open from their own list.** `?tab=…` now opens any tab the page actually shows, worked out from the tabs
   themselves instead of a separate list that had to be kept in step. It also fixes a blank page when a link asked for
   the Interview Chance tab before the job was scored. (Sprint 2026-12-19 PR)

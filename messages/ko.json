@@ -2088,6 +2088,11 @@
     "download": "연습 문제 다운로드 (.docx)",
     "sheet": {
       "answersTitle": "풀이"
+    },
+    "earlierAttempts": {
+      "title": "이전 세트 문제에 남긴 내 풀이 {count}개",
+      "hint": "이번 세트에는 없는 문제입니다. 풀이는 그대로 남아 있고, 다음 세트에서 같은 문제가 나오면 다시 함께 보입니다.",
+      "tried": "풀어 봄"
     }
   },
   "versions": {

@@ -16,6 +16,7 @@ import type { TaskRef } from "@/shared/job-tasks";
 import type { InterviewPrepView, InterviewQuestionView } from "@/server/interview/view";
 import { InterviewNote } from "./interview-note";
 import { DeleteVersion } from "./delete-version";
+import { EarlierNotes } from "./earlier-notes";
 
 const KNOWN_START_ERRORS = ["not_found", "no_profile", "not_analyzed", "invalid"];
 
@@ -167,21 +168,12 @@ export function InterviewPrepPanel({ jobId, task, view }: { jobId: number; task:
                 </li>
               ))}
             </ol>
-            {view.earlierNotes.length > 0 && (
-              <details className="rounded-md border border-border p-3" data-earlier-notes>
-                <summary className="cursor-pointer text-sm font-medium">{t("earlierNotes.title", { count: view.earlierNotes.length })}</summary>
-                <p className="mt-2 text-xs text-muted">{t("earlierNotes.hint")}</p>
-                <ul className="mt-2 flex flex-col gap-3">
-                  {view.earlierNotes.map((n) => (
-                    <li key={n.question} className="flex flex-col gap-1" data-earlier-note>
-                      <p className="text-sm font-medium">{n.question}</p>
-                      <p className="whitespace-pre-wrap text-sm">{n.note}</p>
-                      {n.practised && <p className="text-xs text-muted">{t("earlierNotes.practised")}</p>}
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
+            <EarlierNotes
+              items={view.earlierNotes.map((n) => ({ question: n.question, note: n.note, done: n.practised }))}
+              title={t("earlierNotes.title", { count: view.earlierNotes.length })}
+              hint={t("earlierNotes.hint")}
+              doneLabel={t("earlierNotes.practised")}
+            />
           </div>
         </Card>
       )}

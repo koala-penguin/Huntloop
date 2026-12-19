@@ -2088,6 +2088,11 @@
     "download": "Download practice sheet (.docx)",
     "sheet": {
       "answersTitle": "Worked answers"
+    },
+    "earlierAttempts": {
+      "title": "{count, plural, one {Your attempt at a question from an earlier set} other {Your attempts at # questions from earlier sets}}",
+      "hint": "This set doesn't ask these questions. Your attempts are kept, and they show with the question again if a later set asks it.",
+      "tried": "Tried"
     }
   },
   "versions": {

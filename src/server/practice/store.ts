@@ -10,6 +10,7 @@ import { UserFacingError } from "../errors";
 import type { CvLanguage } from "@/shared/schemas/cv";
 import type { PracticeQuestion } from "@/shared/schemas/practice";
 import { practiceQuestionsForJob } from "./questions";
+import { practiceKey } from "../interview/notes";
 
 /**
  * A job's practice set for technical tests, kept as versions in cv_documents (kind "practice"). Built
@@ -54,6 +55,22 @@ function toStored(row: typeof cvDocuments.$inferSelect): StoredPractice {
 export function latestPractice(db: Db, userId: number, jobId: number): StoredPractice | null {
   const row = db.select().from(cvDocuments).where(owner(userId, jobId)).orderBy(desc(cvDocuments.version)).limit(1).get();
   return row ? toStored(row) : null;
+}
+
+/**
+ * Every question the job's practice sets have asked, by attempt key, in the newest set's wording.
+ * Attempts on questions that later sets dropped are shown with these words.
+ */
+export function practiceQuestionsAsked(db: Db, userId: number, jobId: number): Map<string, string> {
+  const rows = db.select({ content: cvDocuments.content }).from(cvDocuments).where(owner(userId, jobId)).orderBy(desc(cvDocuments.version)).all();
+  const asked = new Map<string, string>();
+  for (const row of rows) {
+    for (const q of (row.content as PracticeContent).questions) {
+      const key = practiceKey(q.question);
+      if (key && !asked.has(key)) asked.set(key, q.question);
+    }
+  }
+  return asked;
 }
 
 /** Deletes one practice set of the user's; the one before it, if any, shows again. Attempts stay. */

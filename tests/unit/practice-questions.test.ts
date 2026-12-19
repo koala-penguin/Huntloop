@@ -19,6 +19,8 @@ import { getCvDocument } from "@/server/repo/cv-documents";
 import { exportPractice } from "@/server/practice/sheet";
 import mammoth from "mammoth";
 import { notesForJob, practiceKey, questionKey, saveInterviewNote, savePracticeAttempt } from "@/server/interview/notes";
+import { eq } from "drizzle-orm";
+import { cvDocuments } from "@/server/db/schema";
 import { testDb } from "../helpers/db";
 import { CV_TEXT } from "../helpers/scoring";
 import { tailoringProfile } from "../helpers/tailoring";
@@ -147,6 +149,36 @@ describe("practice attempts", () => {
     // Clearing it removes only the attempt.
     savePracticeAttempt(db, userId, job.id, q.question, { note: "", practised: false });
     expect([...notesForJob(db, userId, job.id).keys()]).toEqual([questionKey(q.question)]);
+  });
+
+  it("shows attempts at questions a newer set dropped, in the words the question was asked", async () => {
+    const { db, userId, ctx, job } = await setup();
+    const first = await writePracticeForJob(ctx, job.id);
+    const [dropped, kept] = first.content.questions;
+    savePracticeAttempt(db, userId, job.id, dropped.question, { note: "My first try.", practised: true });
+    savePracticeAttempt(db, userId, job.id, kept.question, { note: "Still asked.", practised: false });
+    // Interview notes belong to the prep tab, not here.
+    saveInterviewNote(db, userId, job.id, "Why this team?", { note: "Interview note.", practised: false });
+    const second = await writePracticeForJob(ctx, job.id);
+    db.update(cvDocuments)
+      .set({ content: { ...second.content, questions: second.content.questions.filter((q) => practiceKey(q.question) !== practiceKey(dropped.question)) } })
+      .where(eq(cvDocuments.id, second.id))
+      .run();
+    // An attempt on a question no set kept shows under its key rather than disappearing.
+    savePracticeAttempt(db, userId, job.id, "Reverse a list!", { note: "Two pointers.", practised: false });
+
+    const row = getJob(db, userId, job.id)!;
+    const view = practicePanelData(db, userId, row, loadJobFit(db, userId, row));
+    expect(view.questions.find((q) => practiceKey(q.question) === practiceKey(kept.question))).toMatchObject({ attempt: "Still asked." });
+    expect(view.earlierAttempts).toEqual([
+      { question: dropped.question, attempt: "My first try.", tried: true },
+      { question: "reverse a list", attempt: "Two pointers.", tried: false },
+    ]);
+
+    // When the question comes back, its attempt shows with it again.
+    db.update(cvDocuments).set({ content: second.content }).where(eq(cvDocuments.id, second.id)).run();
+    const again = practicePanelData(db, userId, row, loadJobFit(db, userId, row));
+    expect(again.earlierAttempts.map((n) => n.attempt)).toEqual(["Two pointers."]);
   });
 });
 

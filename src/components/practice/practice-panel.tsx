@@ -16,6 +16,7 @@ import type { TaskRef } from "@/shared/job-tasks";
 import type { PracticeView } from "@/server/practice/view";
 import { InterviewNote } from "@/components/interview/interview-note";
 import { DeleteVersion } from "@/components/interview/delete-version";
+import { EarlierNotes } from "@/components/interview/earlier-notes";
 
 const KNOWN_START_ERRORS = ["not_found", "not_analyzed", "invalid"];
 
@@ -131,6 +132,12 @@ export function PracticePanel({ jobId, task, view }: { jobId: number; task: Task
                 </li>
               ))}
             </ol>
+            <EarlierNotes
+              items={view.earlierAttempts.map((n) => ({ question: n.question, note: n.attempt, done: n.tried }))}
+              title={t("earlierAttempts.title", { count: view.earlierAttempts.length })}
+              hint={t("earlierAttempts.hint")}
+              doneLabel={t("earlierAttempts.tried")}
+            />
           </div>
         </Card>
       )}
