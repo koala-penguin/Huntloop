@@ -141,4 +141,11 @@ describe("which part of the score went with interviews", () => {
     expect(report).toMatchObject({ interviewed: 1, notInterviewed: 0, enough: false });
     expect(report.rows.find((r) => r.component === "mustHaves")).toEqual({ component: "mustHaves", interviewed: 0.9, notInterviewed: null });
   });
+
+  it("offers interview prep only once there's a profile to prepare from", () => {
+    const { db, userId } = testDb();
+    const j = updateJob(db, job(db, userId, "good").id, { analysisId: 1 });
+    setJobStatus(db, userId, j.id, "interviewing");
+    expect(pipelineBoard(db, userId).columns.interviewing[0].prepare).toBe(false);
+  });
 });
