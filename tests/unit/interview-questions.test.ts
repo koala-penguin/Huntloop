@@ -14,6 +14,7 @@ import { buildProvenanceContext } from "@/server/cv/provenance";
 import { getCurrentProfile } from "@/server/repo/profile";
 import { blockingFlags } from "@/shared/schemas/cv";
 import { latestInterviewPrep, writeInterviewPrepForJob } from "@/server/interview/prep";
+import { writePracticeForJob } from "@/server/practice/store";
 import { interviewPrepPanelData } from "@/server/interview/view";
 import { startInterviewPrep } from "@/server/jobs/proceed";
 import { runInterviewPrep } from "@/server/tasks/handlers/interview-prep";
@@ -264,5 +265,22 @@ describe("practice notes", () => {
     // Notes go with the job.
     deleteJob(db, userId, job.id);
     expect(notesForJob(db, userId, job.id).size).toBe(0);
+  });
+});
+
+describe("a Korean posting", () => {
+  it("gets Korean questions, outlines and practice in demo mode", async () => {
+    const { db, userId, ctx } = await setup();
+    const koPosting = `시니어 프론트엔드 개발자\n한빛물류 · 서울\n\n자격 요건\n• React와 TypeScript 경험 5년 이상\n• GraphQL 경험 우대\n\n한빛물류는 물류 플랫폼을 만드는 회사입니다. 서울 본사에서 근무합니다.`;
+    const ko = await processJob(ctx, createJob(db, userId, { source: "paste", rawText: koPosting }));
+    const prep = await writeInterviewPrepForJob(ctx, ko.id);
+    expect(prep.content.language).toBe("ko");
+    expect(prep.content.questions.every((q) => /[가-힣]/.test(q.question) && /[가-힣]/.test(q.why))).toBe(true);
+    expect(prep.content.questions.some((q) => q.kind === "motivation" && q.question === "한빛물류에 지원하신 이유는 무엇인가요?")).toBe(true);
+    expect(prep.content.outlines.length).toBeGreaterThan(0);
+    const practice = await writePracticeForJob(ctx, ko.id);
+    expect(practice.content.language).toBe("ko");
+    expect(practice.content.questions.length).toBeGreaterThan(0);
+    expect(practice.content.questions.every((q) => /[가-힣]/.test(q.question) && /[가-힣]/.test(q.workedAnswer))).toBe(true);
   });
 });
