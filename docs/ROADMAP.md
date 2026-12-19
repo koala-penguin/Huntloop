@@ -46,10 +46,19 @@ Small follow-ups on the new interview tools. Both are done (see below).
 
 - [ ] **Tier weights from real outcomes.** Still waits until people have recorded enough applications (section 2).
 
+## 9. Fifth round (planned 2026-12-19)
+
+- [ ] **Clear out old versions.** Let the user delete an old interview prep or practice version from its tab, so the
+  history doesn't pile up. Notes stay, since they follow the question's text.
+
 ## Done
 
 Finished items move here with the pull request that finished them.
 
+- [x] **The coach knows what's prepared.** The coach's get_job now reports the newest tailored CV, cover letter,
+  interview prep and practice set for a job, with counts of items to check, practised questions and tried practice
+  (never the notes themselves), and the coach suggests preparing or rehearsing for jobs in Interviewing.
+  (Sprint 2026-12-19 PR)
 - [x] **Rehearse in the job chat.** The job chat gets the newest interview prep (questions and outlines, never the
   user's notes) in a new conversation's first message or as a context update when prep is written mid-conversation,
   and runs a mock interview on request: one question at a time, feedback against the outline. The Interview prep tab
