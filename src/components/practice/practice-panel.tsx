@@ -15,6 +15,7 @@ import { generatePracticeAction } from "@/app/cv/actions";
 import type { TaskRef } from "@/shared/job-tasks";
 import type { PracticeView } from "@/server/practice/view";
 import { InterviewNote } from "@/components/interview/interview-note";
+import { DeleteVersion } from "@/components/interview/delete-version";
 
 const KNOWN_START_ERRORS = ["not_found", "not_analyzed", "invalid"];
 
@@ -93,6 +94,9 @@ export function PracticePanel({ jobId, task, view }: { jobId: number; task: Task
               </Button>
             </div>
             <p className="text-xs text-muted">{t("listHint")}</p>
+            <div>
+              <DeleteVersion kind="practice" jobId={jobId} id={doc.id} version={doc.version} />
+            </div>
             <p className="text-xs text-muted" data-tried-count>
               {t("triedCount", { tried: view.tried, count: view.questions.length })}
             </p>

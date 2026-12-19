@@ -2075,6 +2075,13 @@
       "answersTitle": "풀이"
     }
   },
+  "versions": {
+    "delete": "버전 {version} 삭제",
+    "confirmLabel": "버전 {version}을 삭제할까요?",
+    "confirmText": "이 버전을 삭제할까요? 이전 버전이 있으면 다시 보입니다. 내 메모는 그대로 남습니다.",
+    "confirm": "삭제",
+    "cancel": "남겨 두기"
+  },
   "letterDocument": {
     "recipient": "{company} 귀중",
     "salutation": "채용 담당자님께",

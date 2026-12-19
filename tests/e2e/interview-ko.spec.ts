@@ -43,4 +43,10 @@ test("interview prep and practice for a Korean posting, in Korean", async ({ pag
   await expect(answer.getByText("평가자가 보는 점")).toBeHidden();
   await answer.getByText("풀이 보기").click();
   await expect(answer.getByText("평가자가 보는 점")).toBeVisible();
+
+  // Deleting the only practice set takes the tab back to the start.
+  await practice.getByRole("button", { name: "버전 1 삭제" }).click();
+  await practice.getByRole("button", { name: "삭제", exact: true }).click();
+  await expect(page.getByRole("button", { name: "연습 문제 만들기" })).toBeVisible();
+  await expect(page.locator("[data-practice-questions]")).toHaveCount(0);
 });

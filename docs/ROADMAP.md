@@ -48,13 +48,15 @@ Small follow-ups on the new interview tools. Both are done (see below).
 
 ## 9. Fifth round (planned 2026-12-19)
 
-- [ ] **Clear out old versions.** Let the user delete an old interview prep or practice version from its tab, so the
-  history doesn't pile up. Notes stay, since they follow the question's text.
+Done (see below).
 
 ## Done
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Clear out old versions.** The Interview prep and Practice tabs can delete the version shown, after a second
+  press to confirm; the version before it shows again and notes stay. Only the user's own version of that kind for
+  that job can be deleted. (Sprint 2026-12-19 PR)
 - [x] **The coach knows what's prepared.** The coach's get_job now reports the newest tailored CV, cover letter,
   interview prep and practice set for a job, with counts of items to check, practised questions and tried practice
   (never the notes themselves), and the coach suggests preparing or rehearsing for jobs in Interviewing.

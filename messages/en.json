@@ -2075,6 +2075,13 @@
       "answersTitle": "Worked answers"
     }
   },
+  "versions": {
+    "delete": "Delete version {version}",
+    "confirmLabel": "Delete version {version}?",
+    "confirmText": "Delete this version? The one before it, if any, shows again. Your notes stay.",
+    "confirm": "Delete",
+    "cancel": "Keep it"
+  },
   "letterDocument": {
     "recipient": "Hiring team, {company}",
     "salutation": "Dear Hiring Manager,",

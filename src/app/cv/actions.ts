@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { appContext } from "@/server/context";
 import { errorCodeOf } from "@/server/errors";
+import { deleteInterviewPrep } from "@/server/interview/prep";
+import { deletePractice } from "@/server/practice/store";
 import { MAX_NOTE_LENGTH, saveInterviewNote, savePracticeAttempt } from "@/server/interview/notes";
 import { proceedWithJob, startCoverLetter, startInterviewPrep, startPractice, startLinkedinDraft, startTailoring } from "@/server/jobs/proceed";
 import { getCvDocument } from "@/server/repo/cv-documents";
@@ -151,4 +153,26 @@ export async function savePracticeAttemptAction(input: z.input<typeof interviewN
   } catch (error) {
     return fail(error);
   }
+}
+
+const versionInput = z.object({ jobId: z.number().int().positive(), id: z.number().int().positive() });
+
+/** Deletes one interview prep version; the one before it shows again. */
+export async function deleteInterviewPrepAction(input: z.input<typeof versionInput>): Promise<ActionResult<null>> {
+  const parsed = versionInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const { db, user } = appContext();
+  if (!deleteInterviewPrep(db, user.id, parsed.data.jobId, parsed.data.id)) return { ok: false, error: "not_found" };
+  revalidatePath(`/jobs/${parsed.data.jobId}`);
+  return { ok: true, value: null };
+}
+
+/** Deletes one practice set; the one before it shows again. */
+export async function deletePracticeAction(input: z.input<typeof versionInput>): Promise<ActionResult<null>> {
+  const parsed = versionInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const { db, user } = appContext();
+  if (!deletePractice(db, user.id, parsed.data.jobId, parsed.data.id)) return { ok: false, error: "not_found" };
+  revalidatePath(`/jobs/${parsed.data.jobId}`);
+  return { ok: true, value: null };
 }

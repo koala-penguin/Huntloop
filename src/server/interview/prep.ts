@@ -62,6 +62,15 @@ export function latestInterviewPrep(db: Db, userId: number, jobId: number): Stor
   return row ? toStored(row) : null;
 }
 
+/**
+ * Deletes one interview prep version of the user's. The version before it, if any, shows again. Notes
+ * stay, since they follow the question's text rather than a version.
+ */
+export function deleteInterviewPrep(db: Db, userId: number, jobId: number, prepId: number): boolean {
+  const result = db.delete(cvDocuments).where(and(owner(userId, jobId), eq(cvDocuments.id, prepId))).run();
+  return result.changes > 0;
+}
+
 /** The jobs that have interview prep, for showing which interviews still need it. */
 export function jobIdsWithInterviewPrep(db: Db, userId: number): Set<number> {
   const rows = db

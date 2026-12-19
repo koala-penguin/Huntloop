@@ -55,6 +55,12 @@ export function latestPractice(db: Db, userId: number, jobId: number): StoredPra
   return row ? toStored(row) : null;
 }
 
+/** Deletes one practice set of the user's; the one before it, if any, shows again. Attempts stay. */
+export function deletePractice(db: Db, userId: number, jobId: number, practiceId: number): boolean {
+  const result = db.delete(cvDocuments).where(and(owner(userId, jobId), eq(cvDocuments.id, practiceId))).run();
+  return result.changes > 0;
+}
+
 /** True when the posting was analysed again after this practice set was written. */
 export function isPracticeStale(practice: StoredPractice, job: JobRow): boolean {
   return practice.analysisId !== job.analysisId;

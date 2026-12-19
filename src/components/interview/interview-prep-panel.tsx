@@ -15,6 +15,7 @@ import { generateInterviewPrepAction } from "@/app/cv/actions";
 import type { TaskRef } from "@/shared/job-tasks";
 import type { InterviewPrepView, InterviewQuestionView } from "@/server/interview/view";
 import { InterviewNote } from "./interview-note";
+import { DeleteVersion } from "./delete-version";
 
 const KNOWN_START_ERRORS = ["not_found", "no_profile", "not_analyzed", "invalid"];
 
@@ -132,6 +133,9 @@ export function InterviewPrepPanel({ jobId, task, view }: { jobId: number; task:
               </div>
             </div>
             <p className="text-xs text-muted">{t("rehearseHint")}</p>
+            <div>
+              <DeleteVersion kind="interview" jobId={jobId} id={doc.id} version={doc.version} />
+            </div>
             <p className="text-xs text-muted" data-practised-count>
               {t("practisedCount", { practised: view.practised, count: view.questions.length })}
             </p>

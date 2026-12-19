@@ -126,7 +126,8 @@ your own notes and mark it practised; notes stay with the question when you prep
 them, sends them to Claude or adds them to your profile. **Download prep sheet** gives you the questions, outlines and
 your notes as a Word file to print or read offline. **Rehearse in the chat** runs a mock interview in the job's Ask AI
 tab: Claude asks the likely questions one at a time and gives feedback against each outline. It sees the questions and
-outlines, never your notes.
+outlines, never your notes. You can delete the version shown on the Interview prep or Practice tab; the one before
+it shows again, and your notes stay.
 
 The job's **Practice** tab writes practice questions for a technical test on the skills the posting asks for (coding,
 design, concepts and scenarios, from warm-ups to stretch questions), with warm-ups for skills you haven't shown yet.

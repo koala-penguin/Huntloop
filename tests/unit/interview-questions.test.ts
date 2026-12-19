@@ -13,8 +13,8 @@ import { answerOutlinesForJob, assembleOutlines, validateOutlines } from "@/serv
 import { buildProvenanceContext } from "@/server/cv/provenance";
 import { getCurrentProfile } from "@/server/repo/profile";
 import { blockingFlags } from "@/shared/schemas/cv";
-import { latestInterviewPrep, writeInterviewPrepForJob } from "@/server/interview/prep";
-import { writePracticeForJob } from "@/server/practice/store";
+import { deleteInterviewPrep, latestInterviewPrep, writeInterviewPrepForJob } from "@/server/interview/prep";
+import { deletePractice, latestPractice, writePracticeForJob } from "@/server/practice/store";
 import { exportInterviewPrep, prepSheet } from "@/server/interview/sheet";
 import mammoth from "mammoth";
 import { interviewPrepPanelData } from "@/server/interview/view";
@@ -344,5 +344,29 @@ describe("prep sheet download", () => {
     expect(sheet.questions[0].outline).toContain("결과: 40% 개선 (CV에서 근거를 찾지 못함: 확인 필요)");
     expect(sheet.questions[0].missing).toContain("상황");
     expect(sheet.questions[0].notes).toBeNull();
+  });
+});
+
+describe("deleting versions", () => {
+  it("deletes only the user's own prep or practice version, keeping notes and the version before", async () => {
+    const { db, userId, ctx, job } = await setup();
+    const first = await writeInterviewPrepForJob(ctx, job.id);
+    const second = await writeInterviewPrepForJob(ctx, job.id);
+    saveInterviewNote(db, userId, job.id, first.content.questions[0].question, { note: "Keep me.", practised: true });
+    const practice = await writePracticeForJob(ctx, job.id);
+
+    // Wrong job, wrong kind or someone else's id: nothing happens.
+    expect(deleteInterviewPrep(db, userId, job.id + 1000, second.id)).toBe(false);
+    expect(deleteInterviewPrep(db, userId, job.id, practice.id)).toBe(false);
+    expect(deletePractice(db, userId, job.id, second.id)).toBe(false);
+    expect(deleteInterviewPrep(db, userId + 1, job.id, second.id)).toBe(false);
+
+    expect(deleteInterviewPrep(db, userId, job.id, second.id)).toBe(true);
+    expect(latestInterviewPrep(db, userId, job.id)!.id).toBe(first.id);
+    expect(notesForJob(db, userId, job.id).size).toBe(1);
+    expect(deletePractice(db, userId, job.id, practice.id)).toBe(true);
+    expect(latestPractice(db, userId, job.id)).toBeNull();
+    // The next version numbers on from what's left.
+    expect((await writeInterviewPrepForJob(ctx, job.id)).version).toBe(2);
   });
 });
