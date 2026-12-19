@@ -73,7 +73,8 @@
     "interviewNotPrepared": "Not prepared yet",
     "interviewPrepared": "Prepared: {practised} of {count} questions practised",
     "interviewPrepare": "Prepare",
-    "interviewOpen": "Open prep"
+    "interviewOpen": "Open prep",
+    "interviewOn": "Interview on {date}"
   },
   "settings": {
     "title": "Settings",

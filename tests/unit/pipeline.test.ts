@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createJob, getJob, setJobStatus, updateJob } from "@/server/repo/jobs";
-import { componentOutcomes, jobHistory, outcomeStats, pipelineBoard, tierOrderFlags, type TierOutcome } from "@/server/pipeline/outcomes";
+import { componentOutcomes, jobHistory, latestInterview, outcomeStats, pipelineBoard, tierOrderFlags, type TierOutcome } from "@/server/pipeline/outcomes";
 import type { ScoreResult } from "@/shared/schemas/job";
 import { MIN_APPLICATIONS_FOR_RATE } from "@/shared/schemas/pipeline";
 import { testDb } from "../helpers/db";
@@ -147,5 +147,18 @@ describe("which part of the score went with interviews", () => {
     const j = updateJob(db, job(db, userId, "good").id, { analysisId: 1 });
     setJobStatus(db, userId, j.id, "interviewing");
     expect(pipelineBoard(db, userId).columns.interviewing[0].prepare).toBe(false);
+  });
+
+  it("remembers the latest interview's date and round", () => {
+    const { db, userId } = testDb();
+    const j = job(db, userId, "good");
+    expect(latestInterview(db, j.id)).toBeNull();
+    setJobStatus(db, userId, j.id, "interviewing", undefined, { date: "2026-12-22", channel: null, round: "Phone screen", stage: null, note: null });
+    setJobStatus(db, userId, j.id, "applied");
+    setJobStatus(db, userId, j.id, "interviewing", undefined, { date: "2027-01-05", channel: null, round: "Panel", stage: null, note: null });
+    expect(latestInterview(db, j.id)).toEqual({ date: "2027-01-05", round: "Panel" });
+    const k = job(db, userId, "good", "B");
+    setJobStatus(db, userId, k.id, "interviewing");
+    expect(latestInterview(db, k.id)).toEqual({ date: null, round: null });
   });
 });

@@ -206,3 +206,12 @@ export function jobHistory(db: Db, jobId: number): HistoryEntry[] {
     .all()
     .map((e) => ({ id: e.id, type: e.type, from: e.fromValue, to: e.toValue, note: e.note, data: (e.data ?? null) as StatusEventData | null, at: e.createdAt }));
 }
+
+/** The interview recorded when the job last moved to Interviewing: its date and round, if the user gave them. */
+export function latestInterview(db: Db, jobId: number): { date: string | null; round: string | null } | null {
+  const last = jobHistory(db, jobId)
+    .filter((e) => e.type === "status" && e.to === "interviewing")
+    .at(-1);
+  if (!last) return null;
+  return { date: last.data?.outcome?.date ?? null, round: last.data?.outcome?.round ?? null };
+}

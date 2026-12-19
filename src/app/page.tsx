@@ -14,6 +14,8 @@ import { listJobs } from "@/server/repo/jobs";
 import { TierBadge } from "@/components/jobs/tier-badge";
 import type { Tier } from "@/shared/schemas/job";
 import { jobMaterials } from "@/server/jobs/materials";
+import { latestInterview } from "@/server/pipeline/outcomes";
+import { formatDate } from "@/components/jobs/posting-overview";
 
 function Step({ done, title, body }: { done: boolean; title: string; body: ReactNode }) {
   const Icon = done ? CheckCircle2 : Circle;
@@ -41,10 +43,12 @@ export default async function DashboardPage() {
   const open = jobs.filter((j) => ["new", "shortlisted"].includes(j.status));
   const bestBets = open.filter((j) => j.tier).slice(0, 5);
   // Interviews coming up, and how far the prep for each has got.
+  // Soonest interview first; ones without a date after them.
   const interviews = jobs
     .filter((j) => j.status === "interviewing")
-    .slice(0, 5)
-    .map((job) => ({ job, prep: jobMaterials(db, user.id, job.id).interviewPrep }));
+    .map((job) => ({ job, prep: jobMaterials(db, user.id, job.id).interviewPrep, interview: latestInterview(db, job.id) }))
+    .sort((a, b) => (a.interview?.date ?? "9999").localeCompare(b.interview?.date ?? "9999"))
+    .slice(0, 5);
 
   return (
     <>
@@ -120,14 +124,20 @@ export default async function DashboardPage() {
             <CardDescription>{t("interviewsDescription")}</CardDescription>
           </CardHeader>
           <ul className="flex flex-col divide-y divide-border">
-            {interviews.map(({ job, prep }) => (
+            {interviews.map(({ job, prep, interview }) => (
               <li key={job.id} className="flex flex-wrap items-center justify-between gap-3 py-2" data-interview-job={job.id}>
                 <span className="min-w-0">
                   <Link href={`/jobs/${job.id}`} className="block truncate text-sm font-medium hover:text-accent">
                     {job.title}
                   </Link>
                   <span className="block truncate text-xs text-muted">
-                    {prep ? t("interviewPrepared", { practised: prep.practised, count: prep.questions }) : t("interviewNotPrepared")}
+                    {[
+                      interview?.date ? t("interviewOn", { date: formatDate(new Date(`${interview.date}T00:00:00Z`), locale) ?? interview.date }) : null,
+                      interview?.round,
+                      prep ? t("interviewPrepared", { practised: prep.practised, count: prep.questions }) : t("interviewNotPrepared"),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </span>
                 </span>
                 <Button asChild size="sm" variant={prep ? "secondary" : "primary"}>

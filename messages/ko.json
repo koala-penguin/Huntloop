@@ -73,7 +73,8 @@
     "interviewNotPrepared": "아직 준비하지 않음",
     "interviewPrepared": "준비됨: 질문 {count}개 중 {practised}개 연습 완료",
     "interviewPrepare": "준비하기",
-    "interviewOpen": "준비 자료 보기"
+    "interviewOpen": "준비 자료 보기",
+    "interviewOn": "면접일 {date}"
   },
   "settings": {
     "title": "설정",
