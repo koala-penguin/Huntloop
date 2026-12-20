@@ -43,7 +43,7 @@ test("pipeline: move a job through stages with outcomes, see its history and how
   await when.getByLabel("Interview date").fill("2030-01-15");
   await expect(when.getByLabel("Round")).toHaveValue("Phone screen");
   await when.getByRole("button", { name: "Save" }).click();
-  await expect(page.locator("[data-interview-when]")).toContainText(/Interview on .*2030 · Phone screen/);
+  await expect(page.locator("[data-interview-when]")).toContainText(/Your interview: .*2030 · Phone screen/);
   // The dashboard lists it under interviews coming up, not prepared yet.
   await page.goto("/");
   await expect(page.locator("[data-interview-job]").filter({ hasText: "Phone screen" }).first()).toContainText(/Interview on .*2030/);
