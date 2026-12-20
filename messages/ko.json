@@ -973,6 +973,7 @@
       "web_fetch": "페이지 읽기: {detail}",
       "save_job_note": "메모 저장: {detail}",
       "set_job_status": "공고 상태 변경: {detail}",
+      "set_interview_date": "면접 일정을 기록함: {detail}",
       "start_company_research": "회사 조사 시작{detail}",
       "revise_cv_draft": "새 CV 버전을 요청했습니다: {detail}",
       "list_jobs": "내 공고를 살펴봄",

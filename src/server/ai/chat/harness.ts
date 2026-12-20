@@ -12,6 +12,7 @@ import { getCurrentProfile, getPreferences } from "../../repo/profile";
 import { getLocalUser, userLocale } from "../../repo/users";
 import { loadJobFit } from "../../jobs/fit";
 import { UserFacingError } from "../../errors";
+import { recordInterviewDate } from "./interview-date";
 import { jobChatContext, jobChatSystem, jobStateDigest } from "./context";
 import { interviewPrepForChat } from "../../interview/chat";
 import { JOB_CHAT_TOOLSET_VERSION, isClientTool, jobChatTools, toolInputSchemas } from "./tools";
@@ -184,6 +185,11 @@ async function runTool(ctx: AiContext, conversation: ConversationRow, job: JobRo
       setJobStatus(ctx.db, ctx.userId, job.id, input.status as JobStatus, String(input.reason));
       emit({ type: "tool", name: "set_job_status", detail: String(input.status) });
       return result(`Status set to ${input.status}.`);
+    }
+    case "set_interview_date": {
+      const recorded = recordInterviewDate(ctx.db, ctx.userId, job.id, input as { date: string; round: string });
+      if (recorded.ok) emit({ type: "tool", name: "set_interview_date", detail: [input.date, input.round].filter(Boolean).join(" · ") });
+      return result(recorded.text, !recorded.ok);
     }
     case "propose_profile_fact":
     case "propose_proceed": {

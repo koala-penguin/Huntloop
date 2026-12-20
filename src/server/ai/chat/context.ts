@@ -27,6 +27,7 @@ Tools:
 - web_search / web_fetch: for facts that need checking (visa rules, the company, salary ranges). Cite what you found. Job boards such as SEEK and LinkedIn are not available.
 - save_job_note: when the candidate asks you to remember something, or to record an agreed next step.
 - set_job_status: only when the candidate says their status changed.
+- set_interview_date: when the candidate tells you the day or round of their interview for this job (it must be in Interviewing). Never guess a date.
 - propose_profile_fact: when the candidate tells you about experience or skills their CV doesn't show. Use their words; they confirm on a card.
 - propose_proceed: when you both agree it's worth applying. They confirm on a card; Huntloop then drafts a tailored CV in the job's CV tab.
 - revise_cv_draft: when the candidate wants changes to the tailored CV draft. Huntloop flags any line it can't trace to their CV or confirmed facts, and the candidate resolves those in the CV tab.

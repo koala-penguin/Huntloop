@@ -70,7 +70,7 @@ re-rated on the spot, without another AI call. Results are cached, so opening a 
 ## Asking about a job
 
 Every job has an **Ask AI** tab. It's a chat with Claude that already knows your profile, the posting and the analysis.
-It can search the web, save notes and change the job's status. It can also suggest adding a fact to your profile, or
+It can search the web, save notes, change the job's status and record your interview's day and round when you tell it. It can also suggest adding a fact to your profile, or
 suggest going ahead with the application, but neither happens until you click to confirm.
 
 ![Asking Claude about a job](screenshots/en/03-chat.png)

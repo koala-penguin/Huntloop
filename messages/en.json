@@ -973,6 +973,7 @@
       "web_fetch": "Read a page: {detail}",
       "save_job_note": "Saved a note: {detail}",
       "set_job_status": "Changed the job status: {detail}",
+      "set_interview_date": "Recorded the interview: {detail}",
       "start_company_research": "Started researching the employer{detail}",
       "revise_cv_draft": "Asked for a new CV version: {detail}",
       "list_jobs": "Looked through your jobs",

@@ -124,6 +124,32 @@ describe("coach", () => {
     expect(toolResults(requests.at(-1)!)[0]).toMatchObject({ is_error: true, content: "There is no job #999." });
   });
 
+  it("records an interview's day and round when the candidate says them, only for a job in Interviewing", async () => {
+    const { db, userId, ctx, a, b } = await setup();
+    const { latestInterview } = await import("@/server/pipeline/outcomes");
+    setJobStatus(db, userId, a.id, "interviewing", undefined, { date: null, channel: null, round: null, stage: null, note: null });
+    const conversation = createCoachConversation(ctx);
+    expect(JSON.stringify(conversation.tools)).toContain("set_interview_date");
+    const call = (input: Record<string, unknown>) =>
+      (override = (req) =>
+        toolResults(req.body).length || req.body.messages.at(-1)!.role !== "user" || typeof req.body.messages.at(-1)!.content === "string"
+          ? demoCoach(req)
+          : { content: [{ type: "tool_use", id: `toolu_date_${requests.length}`, name: "set_interview_date", input }], stop_reason: "tool_use" });
+
+    call({ job_id: a.id, date: "2027-03-03", round: "Panel" });
+    await turn(ctx, conversation.id, "My panel interview is on 3 March.");
+    expect(toolResults(requests.at(-1)!)[0].is_error).toBeFalsy();
+    expect(latestInterview(db, a.id)).toMatchObject({ date: "2027-03-03", round: "Panel" });
+
+    // Not in Interviewing yet: nothing is recorded and the coach is told why.
+    call({ job_id: b.id, date: "2027-03-04", round: "" });
+    await turn(ctx, conversation.id, "And Wattle on the 4th.");
+    const refused = toolResults(requests.at(-1)!)[0];
+    expect(refused.is_error).toBe(true);
+    expect(refused.content).toContain("isn't in Interviewing");
+    expect(latestInterview(db, b.id)).toBeNull();
+  });
+
   it("tells the coach what's prepared for a job, counting notes without quoting them", async () => {
     const { db, userId, ctx, a } = await setup();
     const { writeInterviewPrepForJob } = await import("@/server/interview/prep");

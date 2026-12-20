@@ -54,6 +54,7 @@ const KNOWN_ACTIVITIES = [
   "web_fetch",
   "save_job_note",
   "set_job_status",
+  "set_interview_date",
   "start_company_research",
   "revise_cv_draft",
   "list_jobs",
