@@ -2053,7 +2053,16 @@
       "hint": "이번 버전에는 없는 질문입니다. 메모는 그대로 남아 있고, 다음 버전에서 같은 질문이 나오면 다시 함께 보입니다.",
       "practised": "연습 완료"
     },
-    "interviewWas": "면접일 {date} (지남)"
+    "interviewWas": "면접일 {date} (지남)",
+    "when": {
+      "add": "면접일 추가",
+      "change": "날짜나 차수 바꾸기",
+      "date": "면접일",
+      "round": "차수",
+      "roundPlaceholder": "예: 전화 면접",
+      "save": "저장",
+      "cancel": "취소"
+    }
   },
   "practice": {
     "title": "기술 테스트 연습",

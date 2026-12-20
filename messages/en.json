@@ -2053,7 +2053,16 @@
       "hint": "This version doesn't ask these questions. Your notes are kept, and they show with the question again if a later version asks it.",
       "practised": "Practised"
     },
-    "interviewWas": "Interview was on {date}"
+    "interviewWas": "Interview was on {date}",
+    "when": {
+      "add": "Add the interview date",
+      "change": "Change date or round",
+      "date": "Interview date",
+      "round": "Round",
+      "roundPlaceholder": "e.g. Phone screen",
+      "save": "Save",
+      "cancel": "Cancel"
+    }
   },
   "practice": {
     "title": "Practice for technical tests",

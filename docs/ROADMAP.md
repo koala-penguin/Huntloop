@@ -58,6 +58,9 @@ Done (see below).
 
 Finished items move here with the pull request that finished them.
 
+- [x] **Add the interview date later.** The invitation often comes before the day is fixed. The Interview prep tab
+  now lets you add or change the interview's date and round without moving the job, and the dashboard, pipeline
+  and coach use it. (Sprint 2026-12-19 PR)
 - [x] **Dates are right far from UTC.** Applied dates and when a search or watched board last ran were formatted in
   UTC, so in New Zealand they showed the day before. They now show the local day. Tests no longer depend on the
   time zone they run in (checked from UTC−12 to UTC+14). (Sprint 2026-12-19 PR)

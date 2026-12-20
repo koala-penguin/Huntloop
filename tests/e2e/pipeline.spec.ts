@@ -36,8 +36,17 @@ test("pipeline: move a job through stages with outcomes, see its history and how
   await expect(interviewing).toBeVisible();
   // An interview with no prep yet: the card offers to prepare.
   await expect(interviewing.getByRole("link", { name: "Prepare for the interview" })).toHaveAttribute("href", /tab=interview/);
+  // The interview day often comes later: add it on the prep tab without moving the job.
+  await page.goto(`${new URL(jobUrl).pathname}?tab=interview`);
+  await page.getByRole("button", { name: "Add the interview date" }).click();
+  const when = page.locator("[data-interview-when-form]");
+  await when.getByLabel("Interview date").fill("2030-01-15");
+  await expect(when.getByLabel("Round")).toHaveValue("Phone screen");
+  await when.getByRole("button", { name: "Save" }).click();
+  await expect(page.locator("[data-interview-when]")).toContainText(/Interview on .*2030 · Phone screen/);
   // The dashboard lists it under interviews coming up, not prepared yet.
   await page.goto("/");
+  await expect(page.locator("[data-interview-job]").filter({ hasText: "Phone screen" }).first()).toContainText(/Interview on .*2030/);
   const upcoming = page.locator("[data-interview-job]").filter({ has: page.locator(`a[href="${new URL(jobUrl).pathname}"]`) });
   await expect(upcoming.getByText("Not prepared yet")).toBeVisible();
   await expect(upcoming.getByRole("link", { name: "Prepare" })).toHaveAttribute("href", /tab=interview/);

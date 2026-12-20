@@ -22,7 +22,7 @@ import { startInterviewPrep } from "@/server/jobs/proceed";
 import { runInterviewPrep } from "@/server/tasks/handlers/interview-prep";
 import { getCvDocument } from "@/server/repo/cv-documents";
 import { getTask } from "@/server/tasks/runner";
-import { jobHistory, localDay, pipelineBoard } from "@/server/pipeline/outcomes";
+import { jobHistory, latestInterview, localDay, pipelineBoard, setInterviewDetails } from "@/server/pipeline/outcomes";
 import { notesForJob, questionKey, saveInterviewNote, savePracticeAttempt } from "@/server/interview/notes";
 import { MAX_INTERVIEW_QUESTIONS, type InterviewQuestion, type InterviewQuestionsOutput } from "@/shared/schemas/interview";
 import { defaultPreferences } from "@/shared/schemas/preferences";
@@ -422,6 +422,27 @@ describe("the interview on the prep tab", () => {
     expect(view()).toEqual({ date: soon, round: "Phone screen", passed: false });
     setJobStatus(db, userId, job.id, "offer");
     expect(view()).toBeNull();
+  });
+
+  it("adds the interview date later without moving the job, keeping what else was recorded", async () => {
+    const { db, userId, job } = await setup();
+    expect(() => setInterviewDetails(db, userId, job.id, { date: "2027-02-01", round: null })).toThrow("invalid");
+    setJobStatus(db, userId, job.id, "interviewing", undefined, { date: null, channel: null, round: null, stage: null, note: "Recruiter called" });
+    const row = () => getJob(db, userId, job.id)!;
+    const view = () => interviewPrepPanelData(db, userId, row(), loadJobFit(db, userId, row()));
+    expect(view()).toMatchObject({ interviewing: true, interview: null });
+
+    setInterviewDetails(db, userId, job.id, { date: "2027-02-01", round: "  Panel  " });
+    expect(view().interview).toEqual({ date: "2027-02-01", round: "Panel", passed: false });
+    expect(row().status).toBe("interviewing");
+    // The rest of the recorded outcome stays, and the history still has one move to Interviewing.
+    expect(jobHistory(db, job.id).filter((e) => e.to === "interviewing")).toHaveLength(1);
+    expect(jobHistory(db, job.id).find((e) => e.to === "interviewing")!.data!.outcome).toMatchObject({ note: "Recruiter called", date: "2027-02-01" });
+
+    setInterviewDetails(db, userId, job.id, { date: null, round: null });
+    expect(latestInterview(db, job.id)).toMatchObject({ date: null, round: null });
+    expect(() => setInterviewDetails(db, userId, job.id, { date: "2027-02-30", round: null })).toThrow("invalid");
+    expect(() => setInterviewDetails(db, userId + 1, job.id, { date: null, round: null })).toThrow("not_found");
   });
 
   it("stops offering prep once the recorded interview date has passed", async () => {

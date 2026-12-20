@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { Download, Loader2, MessagesSquare, Sparkles } from "lucide-react";
@@ -17,6 +17,7 @@ import type { InterviewPrepView, InterviewQuestionView } from "@/server/intervie
 import { InterviewNote } from "./interview-note";
 import { DeleteVersion } from "./delete-version";
 import { EarlierNotes } from "./earlier-notes";
+import { InterviewWhen } from "./interview-when";
 
 const KNOWN_START_ERRORS = ["not_found", "no_profile", "not_analyzed", "invalid"];
 
@@ -53,7 +54,6 @@ function Outline({ outline, language }: { outline: NonNullable<InterviewQuestion
 export function InterviewPrepPanel({ jobId, task, view }: { jobId: number; task: TaskRef; view: InterviewPrepView }) {
   const t = useTranslations("interviewPrep");
   const tErrors = useTranslations("errors");
-  const locale = useLocale();
   const router = useRouter();
   const [taskId, setTaskId] = useJobTask(jobId, "interviewPrep", task);
   const followed = useTask(taskId);
@@ -77,13 +77,7 @@ export function InterviewPrepPanel({ jobId, task, view }: { jobId: number; task:
           <CardDescription>{t("description")}</CardDescription>
         </CardHeader>
         <div className="flex flex-col gap-3">
-          {view.interview && (
-            <p className="text-sm" data-interview-when>
-              {[view.interview.date ? t(view.interview.passed ? "interviewWas" : "interviewOn", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${view.interview.date}T00:00:00Z`)) }) : null, view.interview.round]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          )}
+          {view.interviewing && <InterviewWhen jobId={jobId} interview={view.interview} />}
           {view.stale && doc && <Alert>{t("stale")}</Alert>}
           {view.canWrite ? (
             <div className="flex flex-wrap items-center gap-3">

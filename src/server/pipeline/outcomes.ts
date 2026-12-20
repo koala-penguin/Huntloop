@@ -1,7 +1,8 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import type { Db } from "../db/database";
 import { jobEvents, jobs, type JobRow } from "../db/schema";
-import { listJobs } from "../repo/jobs";
+import { getJob, listJobs } from "../repo/jobs";
+import { UserFacingError } from "../errors";
 import { jobIdsWithInterviewPrep } from "../interview/prep";
 import { getCurrentProfile } from "../repo/profile";
 import { jobMaterials } from "../jobs/materials";
@@ -259,4 +260,27 @@ export function orderInterviews<T extends { interview: { date: string | null } |
   const undated = items.filter((i) => dateOf(i) === null);
   const past = items.filter((i) => interviewHasPassed(i.interview, today)).sort((a, b) => dateOf(b)!.localeCompare(dateOf(a)!));
   return [...upcoming.map((i) => ({ ...i, past: false })), ...undated.map((i) => ({ ...i, past: false })), ...past.map((i) => ({ ...i, past: true }))];
+}
+
+/**
+ * Sets (or clears) the date and round of the interview recorded when the job last moved to Interviewing.
+ * The invitation often comes before the day is fixed, so the date can be added later without moving the job.
+ */
+export function setInterviewDetails(db: Db, userId: number, jobId: number, details: { date: string | null; round: string | null }): void {
+  const job = getJob(db, userId, jobId);
+  if (!job) throw new UserFacingError("not_found");
+  if (job.status !== "interviewing") throw new UserFacingError("invalid");
+  if (details.date !== null && !isCalendarDate(details.date)) throw new UserFacingError("invalid");
+  const round = details.round?.trim().slice(0, 80) || null;
+  const event = db
+    .select()
+    .from(jobEvents)
+    .where(and(eq(jobEvents.jobId, jobId), eq(jobEvents.type, "status"), eq(jobEvents.toValue, "interviewing")))
+    .orderBy(desc(jobEvents.id))
+    .limit(1)
+    .get();
+  if (!event) throw new UserFacingError("not_found");
+  const data = (event.data ?? {}) as StatusEventData;
+  const outcome = { channel: null, stage: null, note: null, ...data.outcome, date: details.date, round };
+  db.update(jobEvents).set({ data: { ...data, outcome } }).where(eq(jobEvents.id, event.id)).run();
 }
