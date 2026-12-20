@@ -3,6 +3,7 @@ import type { Db } from "../db/database";
 import { jobEvents, jobs, type JobRow } from "../db/schema";
 import { getJob, listJobs } from "../repo/jobs";
 import { UserFacingError } from "../errors";
+import { localDay } from "@/shared/local-day";
 import { jobIdsWithInterviewPrep } from "../interview/prep";
 import { getCurrentProfile } from "../repo/profile";
 import { jobMaterials } from "../jobs/materials";
@@ -236,9 +237,7 @@ export function latestInterview(db: Db, jobId: number): { date: string | null; r
 }
 
 /** The local calendar day as YYYY-MM-DD, the form interview dates are recorded in. */
-export function localDay(d: Date = new Date()): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
+export { localDay };
 
 /**
  * True when the interview has a recorded date and that day is over. The status form used to fill the

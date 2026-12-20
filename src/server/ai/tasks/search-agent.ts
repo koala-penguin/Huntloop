@@ -11,6 +11,7 @@ import { domainPolicy, restrictedDomains } from "../../ingest/domain-policy";
 import type { JobLead } from "../../sources/types";
 import { checkPostingOpen, type LivenessOptions } from "../../search/liveness";
 import { mapLimit } from "../../search/limit";
+import { localDay } from "@/shared/local-day";
 
 export const SEARCH_AGENT_PROMPT_VERSION = 1;
 
@@ -73,7 +74,7 @@ export async function searchWithAgent(
             `<filters>\n${stableStringify(input.filters, 1)}\n</filters>`,
             input.candidate ? `<candidate>\nRecent titles: ${input.candidate.recentTitles.join(", ")}\nSkills: ${input.candidate.topSkills.join(", ")}\n</candidate>` : null,
             ...new Set(input.filters.locations.map((l) => `Market notes (${l.country}): ${marketPack(l.country).promptNotes}`)),
-            `Today's date: ${now.toISOString().slice(0, 10)}`,
+            `Today's date: ${localDay(now)}`,
             "Find matching job postings, then call report_job_leads.",
           ]
             .filter(Boolean)

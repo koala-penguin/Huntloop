@@ -19,6 +19,7 @@ import { companyResearchHooks } from "./research-hooks";
 import { latestCvDocument } from "../../repo/cv-documents";
 import { startTailoring } from "../../jobs/proceed";
 import { blockingCount } from "@/shared/schemas/cv";
+import { localDay } from "@/shared/local-day";
 
 type MessageParam = Anthropic.Beta.Messages.BetaMessageParam;
 type ContentBlock = Anthropic.Beta.Messages.BetaContentBlock;
@@ -94,7 +95,7 @@ export function createJobConversation(ctx: AiContext, job: JobRow, now = new Dat
       effort,
       provider: connection,
       toolsetVersion: JOB_CHAT_TOOLSET_VERSION,
-      system: jobChatSystem(job, language, now.toISOString().slice(0, 10)),
+      system: jobChatSystem(job, language, localDay(now)),
       tools: jobChatTools(model, job.country),
       stateDigest: stableStringify(digest),
       updatedAt: now,
@@ -174,7 +175,7 @@ async function runTool(ctx: AiContext, conversation: ConversationRow, job: JobRo
   switch (block.name) {
     case "save_job_note": {
       const current = getJob(ctx.db, ctx.userId, job.id);
-      const stamp = new Date().toISOString().slice(0, 10);
+      const stamp = localDay();
       updateJob(ctx.db, job.id, { notes: [current?.notes, `${stamp}: ${input.note}`].filter(Boolean).join("\n") });
       emit({ type: "tool", name: "save_job_note", detail: String(input.note) });
       return result("Note saved on the job.");

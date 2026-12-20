@@ -27,7 +27,7 @@ CI runs the same checks on every pull request.
 
 CI runs in UTC, but people use Huntloop everywhere. If you touched dates, run the unit tests in a zone far from UTC
 too, for example `TZ=Pacific/Auckland npm test` and `TZ=America/Los_Angeles npm test`. Show a moment (when you
-applied, when a search ran) with `formatLocalDate`; keep `formatDate` for calendar dates stored as UTC midnight.
+applied, when a search ran) with `formatLocalDate`; keep `formatDate` for calendar dates stored as UTC midnight. For today's date in a prompt or a note, use `localDay()`, never `toISOString().slice(0, 10)`.
 
 ## How the code is organised
 

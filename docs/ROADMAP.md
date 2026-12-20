@@ -63,7 +63,9 @@ Finished items move here with the pull request that finished them.
   and coach use it. (Sprint 2026-12-19 PR)
 - [x] **Dates are right far from UTC.** Applied dates and when a search or watched board last ran were formatted in
   UTC, so in New Zealand they showed the day before. They now show the local day. Tests no longer depend on the
-  time zone they run in (checked from UTC−12 to UTC+14). (Sprint 2026-12-19 PR)
+  time zone they run in (checked from UTC−12 to UTC+14). "Today" given to Claude (posting analysis, assessment,
+  search, research, the coach and job chats, the CV-building interview) and the dates on saved notes are the local
+  day too, so in a New Zealand morning Claude no longer thinks it's yesterday. (Sprint 2026-12-19 PR)
 - [x] **Passed interviews on the dashboard.** "Interviews coming up" no longer puts an interview whose date has passed
   first: upcoming ones come first, then undated ones, then passed ones with "Interview was on…" and a link to
   record how it went. Once the date has passed, the job page and pipeline card stop offering prep, the prep tab says

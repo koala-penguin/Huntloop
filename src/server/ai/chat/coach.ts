@@ -25,6 +25,7 @@ import { errorCodeOf } from "../../errors";
 import { fitSummary } from "./context";
 import { listChatActions, registerChatScope, type ChatEvent, type ChatScope } from "./harness";
 import type { SearchRunSummary } from "@/shared/schemas/search";
+import { localDay } from "@/shared/local-day";
 
 /** The recorded interview with whether its date is behind the candidate, for get_job. */
 function withPassed(interview: { date: string | null; round: string | null; recordedOn: string } | null) {
@@ -133,7 +134,7 @@ function jobLine(job: JobRow) {
     tier: job.tier,
     score: job.score,
     eligibility: job.eligibility,
-    appliedAt: job.appliedAt?.toISOString().slice(0, 10) ?? null,
+    appliedAt: job.appliedAt ? localDay(job.appliedAt) : null,
   };
 }
 
@@ -190,7 +191,7 @@ export function createCoachConversation(ctx: AiContext, now = new Date()): Conve
       effort,
       provider: connection,
       toolsetVersion: COACH_TOOLSET_VERSION,
-      system: coachSystem(language, now.toISOString().slice(0, 10)),
+      system: coachSystem(language, localDay(now)),
       tools: coachTools(model, primary),
       stateDigest: stableStringify(coachDigest(ctx, null)),
       updatedAt: now,

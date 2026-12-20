@@ -8,6 +8,7 @@ import { stableStringify } from "@/shared/stable-json";
 import { callStructured, settingsFor, simulatedFor, type AiContext } from "../client";
 import { assessments } from "../../db/schema";
 import { hashJson } from "../../hash";
+import { localDay } from "@/shared/local-day";
 
 export const ASSESS_PROMPT_VERSION = 1;
 
@@ -177,7 +178,7 @@ export async function assessJob(ctx: AiContext, analysisId: number, input: Asses
     if (parsed.success) return { assessmentId: cached.id, assessment: parsed.data, language: cached.language, cached: true };
   }
 
-  const { system, messages } = buildAssessmentMessages(input, now.toISOString().slice(0, 10));
+  const { system, messages } = buildAssessmentMessages(input, localDay(now));
   const { data, simulated: answeredBySimulator } = await callStructured(ctx, task, { schema: assessmentSchema, system, messages }, { model, effort, enforceBudget: true });
   const row = ctx.db
     .insert(assessments)
