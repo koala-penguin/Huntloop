@@ -2,6 +2,7 @@ import { and, eq, gte, sql } from "drizzle-orm";
 import type { Db } from "../db/database";
 import { usageLog } from "../db/schema";
 import type { UsageCost } from "../ai/cost";
+import { localDay } from "@/shared/local-day";
 
 export interface UsageEntry extends UsageCost {
   userId: number;
@@ -92,7 +93,6 @@ export interface UsageReport {
 
 const billed = (r: { simulated: boolean; via: string }) => !r.simulated && r.via === "api";
 
-const localDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** Spend and token use over the last `days` days (local time): per day, per AI task and per model. */
 export function usageReport(db: Db, userId: number, days = 30, now = new Date()): UsageReport {
@@ -104,7 +104,7 @@ export function usageReport(db: Db, userId: number, days = 30, now = new Date())
     .all();
   const perDay = new Map<string, { costUsd: number; calls: number; subscriptionUsd: number; subscriptionCalls: number }>();
   for (let i = 0; i < days; i++) {
-    perDay.set(localDate(new Date(since.getFullYear(), since.getMonth(), since.getDate() + i)), { costUsd: 0, calls: 0, subscriptionUsd: 0, subscriptionCalls: 0 });
+    perDay.set(localDay(new Date(since.getFullYear(), since.getMonth(), since.getDate() + i)), { costUsd: 0, calls: 0, subscriptionUsd: 0, subscriptionCalls: 0 });
   }
   const group = (keyOf: (r: (typeof rows)[number]) => string) => {
     const map = new Map<string, UsageRow>();
@@ -128,7 +128,7 @@ export function usageReport(db: Db, userId: number, days = 30, now = new Date())
     return [...map.values()].sort((a, b) => b.costUsd - a.costUsd || b.calls - a.calls);
   };
   for (const r of rows) {
-    const day = perDay.get(localDate(r.createdAt));
+    const day = perDay.get(localDay(r.createdAt));
     if (!day) continue;
     if (!r.simulated && r.via === "claude_code") {
       day.subscriptionCalls++;

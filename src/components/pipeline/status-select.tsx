@@ -8,11 +8,10 @@ import { Input, Label, Select, Textarea } from "@/components/ui/form";
 import { JOB_STATUSES } from "@/shared/schemas/job";
 import { APPLY_CHANNELS, END_STAGES, isOutcomeStatus, type Outcome, type OutcomeStatus } from "@/shared/schemas/pipeline";
 import { setJobStatusAction } from "@/app/jobs/[id]/actions";
+import { localDay } from "@/shared/local-day";
 
-const today = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
+// The browser's own day: applying, an offer or a rejection is usually recorded the day it happens.
+const today = () => localDay();
 
 /**
  * Optional details recorded with a move to applied / interviewing / offer / rejected. Applying, an offer
