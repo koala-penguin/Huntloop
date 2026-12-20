@@ -68,6 +68,13 @@ test("proceed → tailored CV with a flagged line → resolve → download DOCX 
   const letterPdf = page.waitForEvent("download");
   await letter.getByRole("link", { name: "Download PDF" }).click();
   expect((await letterPdf).suggestedFilename()).toMatch(/Cover-Letter.*\.pdf$/);
+  // Deleting the letter shown asks once more, then leaves the tab ready to write one again.
+  await letter.getByRole("button", { name: "Delete version 1" }).click();
+  const confirmDelete = letter.getByRole("group", { name: "Delete version 1?" });
+  await expect(confirmDelete.getByText("Downloaded copies aren't touched.")).toBeVisible();
+  await confirmDelete.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.locator("[data-cover-letter-body]")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Write a cover letter" })).toBeVisible();
 
   // Interview prep for the same job: likely questions, and STAR outlines from the profile for all but motivation.
   await page.goto(page.url().replace(/\?.*$/, "?tab=interview"));

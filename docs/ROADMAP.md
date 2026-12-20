@@ -67,7 +67,7 @@ Finished items move here with the pull request that finished them.
   "Interview was on…", and the coach asks how it went instead of suggesting prep. (Sprint 2026-12-19 PR)
 - [x] **Delete a cover letter version.** Like interview prep and practice, the Cover letter tab can delete the letter
   shown, and the one before it shows again. Each tab's confirm text now says what stays (notes, attempts or
-  downloaded copies). (Sprint 2026-12-19 PR)
+  downloaded copies). The browser tests delete a letter end to end. (Sprint 2026-12-19 PR)
 - [x] **Delete warnings name everything that goes.** Deleting a job (one or many) now says that its cover letters,
   interview prep, practice sets and your notes and attempts go with it, not only its CVs and chats; a test checks
   each of those is really removed. (Sprint 2026-12-19 PR)
