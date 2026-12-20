@@ -18,14 +18,14 @@ describe("pipeline", () => {
     const j = job(db, userId, "good");
     setJobStatus(db, userId, j.id, "applied", undefined, { date: "2026-09-01", channel: "referral", round: null, stage: null, note: "Via Sam" });
     const after = getJob(db, userId, j.id)!;
-    expect(after.appliedAt!.toISOString().slice(0, 10)).toBe("2026-09-01");
+    expect(localDay(after.appliedAt!)).toBe("2026-09-01");
     expect(after.statusChangedAt).toBeInstanceOf(Date);
     const status = jobHistory(db, j.id).find((e) => e.type === "status")!;
     expect(status).toMatchObject({ from: "new", to: "applied", data: { snapshot: { tier: "good", score: 70 }, outcome: { channel: "referral", note: "Via Sam" } } });
 
     // The applied date is kept when the job moves on.
     setJobStatus(db, userId, j.id, "interviewing", undefined, { date: "2026-09-20", channel: null, round: "Phone screen", stage: null, note: null });
-    expect(getJob(db, userId, j.id)!.appliedAt!.toISOString().slice(0, 10)).toBe("2026-09-01");
+    expect(localDay(getJob(db, userId, j.id)!.appliedAt!)).toBe("2026-09-01");
   });
 
   it("groups jobs by stage and suggests a follow-up after two quiet weeks", () => {

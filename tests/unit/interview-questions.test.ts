@@ -346,7 +346,7 @@ describe("prep sheet download", () => {
     const prep = await writeInterviewPrepForJob(ctx, job.id);
     const q = prep.content.questions[0];
     saveInterviewNote(db, userId, job.id, q.question, { note: "Lead with the checkout rebuild.", practised: true });
-    const file = await exportInterviewPrep(db, userId, job.id, new Date("2026-12-19T00:00:00Z"));
+    const file = await exportInterviewPrep(db, userId, job.id, new Date(2026, 11, 19, 12));
     expect(file.fileName).toMatch(/Interview-Prep.*\.docx$/);
     const { value } = await mammoth.extractRawText({ buffer: file.bytes });
     expect(value).toContain("Interview prep");
@@ -375,7 +375,7 @@ describe("prep sheet download", () => {
         ],
       },
       { title: "프론트엔드 개발자", companyName: "한빛물류", country: "KR" },
-      new Date("2026-12-19T00:00:00Z"),
+      new Date(2026, 11, 19, 12),
     );
     expect(sheet.title).toBe("면접 준비");
     expect(sheet.subtitle).toContain("2026년 12월 19일");

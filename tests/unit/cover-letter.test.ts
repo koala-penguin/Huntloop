@@ -209,7 +209,7 @@ describe("cover letter layout", () => {
   const sender = { ...tailoringProfile().basics };
   const body = (language: "en" | "ko") =>
     assembleCoverLetter({ paragraphs: [{ sentences: [{ text: "First.", about: "employer", sourceRefs: [], requirementIds: [] }] }, { sentences: [{ text: "Second.", about: "closing", sourceRefs: [], requirementIds: [] }] }] }, language);
-  const now = new Date("2026-12-19T00:00:00Z");
+  const now = new Date(2026, 11, 19, 12);
 
   it("follows the market's paper size, date format and sign-off", () => {
     const au = letterLayout(body("en"), sender, { companyName: "Acme", country: "AU" }, now);

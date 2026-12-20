@@ -8,7 +8,7 @@ import { TIERS } from "@/shared/schemas/job";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TierBadge } from "@/components/jobs/tier-badge";
-import { formatDate } from "@/components/jobs/posting-overview";
+import { formatLocalDate } from "@/lib/format";
 import { StatusSelect } from "@/components/pipeline/status-select";
 
 type Tier = (typeof TIERS)[number];
@@ -40,7 +40,7 @@ export default async function PipelinePage() {
       </div>
       <p className="text-xs text-muted">
         {job.appliedAt && job.status !== "shortlisted" && job.status !== "applying"
-          ? t("appliedOn", { date: formatDate(job.appliedAt, locale) ?? "" })
+          ? t("appliedOn", { date: formatLocalDate(job.appliedAt, locale) ?? "" })
           : t("daysInStage", { days: job.daysInStage })}
       </p>
       {job.followUp && (

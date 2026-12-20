@@ -25,6 +25,10 @@ The browser tests run in Chromium and, for an iPhone profile, in WebKit. Install
 
 CI runs the same checks on every pull request.
 
+CI runs in UTC, but people use Huntloop everywhere. If you touched dates, run the unit tests in a zone far from UTC
+too, for example `TZ=Pacific/Auckland npm test` and `TZ=America/Los_Angeles npm test`. Show a moment (when you
+applied, when a search ran) with `formatLocalDate`; keep `formatDate` for calendar dates stored as UTC midnight.
+
 ## How the code is organised
 
 The conventions people trip over most:

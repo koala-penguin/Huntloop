@@ -8,7 +8,7 @@ import { adzunaCredentials } from "@/server/sources/adzuna";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, Badge } from "@/components/ui/badge";
 import { SearchForm } from "@/components/search/search-form";
-import { formatDate } from "@/components/jobs/posting-overview";
+import { formatLocalDate } from "@/lib/format";
 
 export default async function SearchPage() {
   const t = await getTranslations("search");
@@ -55,7 +55,7 @@ export default async function SearchPage() {
                     <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted">
                       {fresh > 0 && <Badge tone="accent">{t("saved.newCount", { count: fresh })}</Badge>}
                       {s.schedule === "daily" && <Badge tone="outline">{t("saved.dailyBadge")}</Badge>}
-                      {s.lastRunAt ? t("lastRun", { date: formatDate(s.lastRunAt, locale)! }) : t("notRunYet")}
+                      {s.lastRunAt ? t("lastRun", { date: formatLocalDate(s.lastRunAt, locale)! }) : t("notRunYet")}
                     </span>
                   </Link>
                 </li>
@@ -100,7 +100,7 @@ export default async function SearchPage() {
               <li key={s.id}>
                 <Link href={`/search/${s.id}`} className="flex items-center justify-between gap-3 py-2 hover:text-accent">
                   <span className="min-w-0 truncate text-sm font-medium">{s.query || t("fromPreferences")}</span>
-                  <span className="shrink-0 text-xs text-muted">{s.lastRunAt ? t("lastRun", { date: formatDate(s.lastRunAt, locale)! }) : t("notRunYet")}</span>
+                  <span className="shrink-0 text-xs text-muted">{s.lastRunAt ? t("lastRun", { date: formatLocalDate(s.lastRunAt, locale)! }) : t("notRunYet")}</span>
                 </Link>
               </li>
             ))}
