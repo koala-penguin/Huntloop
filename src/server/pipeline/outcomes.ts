@@ -6,7 +6,7 @@ import { jobIdsWithInterviewPrep } from "../interview/prep";
 import { getCurrentProfile } from "../repo/profile";
 import { jobMaterials } from "../jobs/materials";
 import type { ScoreResult } from "@/shared/schemas/job";
-import { FOLLOW_UP_AFTER_DAYS, MIN_APPLICATIONS_FOR_RATE, PIPELINE_COLUMNS, type StatusEventData } from "@/shared/schemas/pipeline";
+import { FOLLOW_UP_AFTER_DAYS, MIN_APPLICATIONS_FOR_RATE, PIPELINE_COLUMNS, isCalendarDate, type StatusEventData } from "@/shared/schemas/pipeline";
 
 const DAY = 86_400_000;
 /** Interview Chance tiers, highest first. */
@@ -226,7 +226,9 @@ export function latestInterview(db: Db, jobId: number): { date: string | null; r
     .filter((e) => e.type === "status" && e.to === "interviewing")
     .at(-1);
   if (!last) return null;
-  return { date: last.data?.outcome?.date ?? null, round: last.data?.outcome?.round ?? null };
+  // A date that isn't a real day (stored before dates were checked) would break every page that formats it.
+  const date = last.data?.outcome?.date ?? null;
+  return { date: date && isCalendarDate(date) ? date : null, round: last.data?.outcome?.round ?? null };
 }
 
 /** The local calendar day as YYYY-MM-DD, the form interview dates are recorded in. */

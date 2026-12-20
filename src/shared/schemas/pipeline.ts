@@ -12,9 +12,16 @@ export const APPLY_CHANNELS = ["employer_site", "job_board", "referral", "recrui
 /** Where a rejection (or withdrawal) happened. */
 export const END_STAGES = ["no_response", "after_application", "after_interview", "after_offer"] as const;
 
+/** True for a real calendar day written YYYY-MM-DD ("2026-13-01" and "2026-02-30" are not). */
+export function isCalendarDate(s: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+
 export const outcomeSchema = z.object({
-  /** Applied / interview / decision date (YYYY-MM-DD). */
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null),
+  /** Applied / interview / decision date (YYYY-MM-DD), a real calendar day: pages format it as a date. */
+  date: z.string().refine(isCalendarDate).nullable().default(null),
   channel: z.enum(APPLY_CHANNELS).nullable().default(null),
   /** Interview round, e.g. "Phone screen". */
   round: z.string().trim().max(80).nullable().default(null),

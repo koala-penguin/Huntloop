@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createJob, getJob, setJobStatus, updateJob } from "@/server/repo/jobs";
 import { componentOutcomes, jobHistory, latestInterview, localDay, orderInterviews, outcomeStats, pipelineBoard, tierOrderFlags, type TierOutcome } from "@/server/pipeline/outcomes";
 import type { ScoreResult } from "@/shared/schemas/job";
-import { MIN_APPLICATIONS_FOR_RATE } from "@/shared/schemas/pipeline";
+import { MIN_APPLICATIONS_FOR_RATE, outcomeSchema } from "@/shared/schemas/pipeline";
 import { testDb } from "../helpers/db";
 
 const DAY = 86_400_000;
@@ -160,6 +160,16 @@ describe("which part of the score went with interviews", () => {
     const k = job(db, userId, "good", "B");
     setJobStatus(db, userId, k.id, "interviewing");
     expect(latestInterview(db, k.id)).toEqual({ date: null, round: null });
+  });
+
+  it("accepts only real calendar days as outcome dates, and ignores a stored one that isn't", () => {
+    expect(outcomeSchema.safeParse({ date: "2027-02-28" }).success).toBe(true);
+    for (const date of ["2026-13-01", "2026-02-30", "0000-00-00", "2026-1-5"]) expect(outcomeSchema.safeParse({ date }).success).toBe(false);
+    const { db, userId } = testDb();
+    const j = job(db, userId, "good");
+    // Written straight to the store, as an older version (or a hand-made request) could have.
+    setJobStatus(db, userId, j.id, "interviewing", undefined, { date: "2026-13-01", channel: null, round: "Panel", stage: null, note: null });
+    expect(latestInterview(db, j.id)).toEqual({ date: null, round: "Panel" });
   });
 });
 
