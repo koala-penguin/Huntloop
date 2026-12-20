@@ -4,7 +4,8 @@ import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { chatActions } from "@/server/db/schema";
 import { saveProfileVersion, savePreferences, getCurrentProfile } from "@/server/repo/profile";
-import { createJob, getJob } from "@/server/repo/jobs";
+import { createJob, getJob, setJobStatus } from "@/server/repo/jobs";
+import { latestInterview } from "@/server/pipeline/outcomes";
 import { processJob } from "@/server/jobs/pipeline";
 import { createJobConversation, describeStateChange, listChatActions, listChatMessages, runJobChatTurn, toApiMessages, type ChatEvent } from "@/server/ai/chat/harness";
 import { resolveChatAction } from "@/server/ai/chat/actions";
@@ -156,6 +157,36 @@ describe("job chat", () => {
     expect(getTask(db, taskId)!.payload).toEqual({ jobId: job.id, revise: { fromDocId: draft.id, instructions: "Make it shorter" } });
     const update = (requests.at(-2)!.messages.at(-1) as { content: Array<{ text?: string }> }).content.find((b) => b.text?.startsWith("<context_update>"));
     expect(update?.text).toContain("Tailored CV draft version 1 is ready");
+  });
+
+  it("records the interview day the candidate gives, once the job is in Interviewing, and never a made-up date", async () => {
+    const { db, userId, ctx, job, conversation } = await setup();
+    const results: Array<{ content: string; is_error?: boolean }> = [];
+    let input: Record<string, unknown> = {};
+    let step = 0;
+    override = (req) => {
+      const last = req.body.messages.at(-1) as { content: unknown };
+      if (Array.isArray(last.content)) for (const b of last.content as Array<{ type: string; content: string; is_error?: boolean }>) if (b.type === "tool_result") results.push(b);
+      step++;
+      return step % 2 === 1 ? { content: [{ type: "tool_use", id: `toolu_date_${step}`, name: "set_interview_date", input }], stop_reason: "tool_use" } : { content: [{ type: "text", text: "Noted." }] };
+    };
+
+    // Still New: nothing is recorded.
+    input = { date: "2027-03-03", round: "Panel" };
+    await turn(ctx, conversation.id, "My interview is on 3 March.");
+    expect(results[0]).toMatchObject({ is_error: true, content: expect.stringContaining("isn't in Interviewing") });
+
+    setJobStatus(db, userId, job.id, "interviewing", undefined, { date: null, channel: null, round: null, stage: null, note: null });
+    const events = await turn(ctx, conversation.id, "It's a panel on 3 March.");
+    expect(results[1].is_error).toBeUndefined();
+    expect(latestInterview(db, job.id)).toMatchObject({ date: "2027-03-03", round: "Panel" });
+    expect(events).toContainEqual(expect.objectContaining({ type: "tool", name: "set_interview_date", detail: "2027-03-03 · Panel" }));
+
+    // A day that doesn't exist is refused before anything is saved.
+    input = { date: "2027-02-30", round: "" };
+    await turn(ctx, conversation.id, "Actually it moved.");
+    expect(results[2].is_error).toBe(true);
+    expect(latestInterview(db, job.id)).toMatchObject({ date: "2027-03-03" });
   });
 
   it("keeps nothing from a refused turn", async () => {
