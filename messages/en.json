@@ -2052,7 +2052,8 @@
       "title": "{count, plural, one {Your note on a question from an earlier version} other {Your notes on # questions from earlier versions}}",
       "hint": "This version doesn't ask these questions. Your notes are kept, and they show with the question again if a later version asks it.",
       "practised": "Practised"
-    }
+    },
+    "interviewWas": "Interview was on {date}"
   },
   "practice": {
     "title": "Practice for technical tests",

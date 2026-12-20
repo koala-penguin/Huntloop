@@ -23,7 +23,7 @@ export interface PipelineCard {
   appliedAt: Date | null;
   /** Applied a while ago and nothing has changed since: suggest following up. */
   followUp: boolean;
-  /** An interview is coming and there's no interview prep yet: offer to prepare. */
+  /** An interview is coming (its date, if recorded, hasn't passed) and there's no interview prep yet: offer to prepare. */
   prepare: boolean;
   /** For a job in Interviewing that has prep: how many of its questions are practised. */
   practised: { practised: number; questions: number } | null;
@@ -62,6 +62,8 @@ export function pipelineBoard(db: Db, userId: number, now = new Date()): Pipelin
   for (const job of all) {
     if (job.status in columns) {
       const c = card(job, now, prepared);
+      // Too late to prepare once the recorded interview date has passed.
+      if (c.prepare && interviewHasPassed(latestInterview(db, job.id), localDay(now))) c.prepare = false;
       if (job.status === "interviewing" && prepared?.has(job.id)) {
         const prep = jobMaterials(db, userId, job.id).interviewPrep;
         c.practised = prep ? { practised: prep.practised, questions: prep.questions } : null;
@@ -232,6 +234,11 @@ export function localDay(d: Date = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+/** True when the interview has a recorded date and that day is over. */
+export function interviewHasPassed(interview: { date: string | null } | null, today: string = localDay()): boolean {
+  return !!interview?.date && interview.date < today;
+}
+
 /**
  * Orders interviews for the dashboard: upcoming ones soonest first (today counts as upcoming), then
  * ones without a date, then ones whose date has passed, most recent first. A passed one is marked, so
@@ -241,6 +248,6 @@ export function orderInterviews<T extends { interview: { date: string | null } |
   const dateOf = (item: T) => item.interview?.date ?? null;
   const upcoming = items.filter((i) => (dateOf(i) ?? "") >= today && dateOf(i) !== null).sort((a, b) => dateOf(a)!.localeCompare(dateOf(b)!));
   const undated = items.filter((i) => dateOf(i) === null);
-  const past = items.filter((i) => dateOf(i) !== null && dateOf(i)! < today).sort((a, b) => dateOf(b)!.localeCompare(dateOf(a)!));
+  const past = items.filter((i) => interviewHasPassed(i.interview, today)).sort((a, b) => dateOf(b)!.localeCompare(dateOf(a)!));
   return [...upcoming.map((i) => ({ ...i, past: false })), ...undated.map((i) => ({ ...i, past: false })), ...past.map((i) => ({ ...i, past: true }))];
 }

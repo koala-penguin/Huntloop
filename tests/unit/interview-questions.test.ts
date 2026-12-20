@@ -22,7 +22,7 @@ import { startInterviewPrep } from "@/server/jobs/proceed";
 import { runInterviewPrep } from "@/server/tasks/handlers/interview-prep";
 import { getCvDocument } from "@/server/repo/cv-documents";
 import { getTask } from "@/server/tasks/runner";
-import { jobHistory, pipelineBoard } from "@/server/pipeline/outcomes";
+import { jobHistory, localDay, pipelineBoard } from "@/server/pipeline/outcomes";
 import { notesForJob, questionKey, saveInterviewNote, savePracticeAttempt } from "@/server/interview/notes";
 import { MAX_INTERVIEW_QUESTIONS, type InterviewQuestion, type InterviewQuestionsOutput } from "@/shared/schemas/interview";
 import { defaultPreferences } from "@/shared/schemas/preferences";
@@ -417,9 +417,25 @@ describe("the interview on the prep tab", () => {
       return interviewPrepPanelData(db, userId, row, loadJobFit(db, userId, row)).interview;
     };
     expect(view()).toBeNull();
-    setJobStatus(db, userId, job.id, "interviewing", undefined, { date: "2026-12-22", channel: null, round: "Phone screen", stage: null, note: null });
-    expect(view()).toEqual({ date: "2026-12-22", round: "Phone screen" });
+    const soon = localDay(new Date(Date.now() + 30 * 86_400_000));
+    setJobStatus(db, userId, job.id, "interviewing", undefined, { date: soon, channel: null, round: "Phone screen", stage: null, note: null });
+    expect(view()).toEqual({ date: soon, round: "Phone screen", passed: false });
     setJobStatus(db, userId, job.id, "offer");
     expect(view()).toBeNull();
+  });
+
+  it("stops offering prep once the recorded interview date has passed", async () => {
+    const { db, userId, job } = await setup();
+    const card = () => pipelineBoard(db, userId).columns.interviewing.find((c) => c.id === job.id)!;
+    const before = localDay(new Date(Date.now() - 3 * 86_400_000));
+    setJobStatus(db, userId, job.id, "interviewing", undefined, { date: localDay(), channel: null, round: null, stage: null, note: null });
+    // The day of the interview still counts as coming up.
+    expect(card().prepare).toBe(true);
+    // The next round, recorded with a date that has gone by.
+    setJobStatus(db, userId, job.id, "applied");
+    setJobStatus(db, userId, job.id, "interviewing", undefined, { date: before, channel: null, round: null, stage: null, note: null });
+    expect(card().prepare).toBe(false);
+    const row = getJob(db, userId, job.id)!;
+    expect(interviewPrepPanelData(db, userId, row, loadJobFit(db, userId, row)).interview).toEqual({ date: before, round: null, passed: true });
   });
 });

@@ -60,7 +60,8 @@ Finished items move here with the pull request that finished them.
 
 - [x] **Passed interviews on the dashboard.** "Interviews coming up" no longer puts an interview whose date has passed
   first: upcoming ones come first, then undated ones, then passed ones with "Interview was on…" and a link to
-  record how it went. (Sprint 2026-12-19 PR)
+  record how it went. Once the date has passed, the job page and pipeline card stop offering prep, the prep tab says
+  "Interview was on…", and the coach asks how it went instead of suggesting prep. (Sprint 2026-12-19 PR)
 - [x] **Delete a cover letter version.** Like interview prep and practice, the Cover letter tab can delete the letter
   shown, and the one before it shows again. Each tab's confirm text now says what stays (notes, attempts or
   downloaded copies). (Sprint 2026-12-19 PR)

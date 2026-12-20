@@ -12,6 +12,7 @@ import { DEMO_SCREENSHOT_POSTING } from "@/server/ai/fake/generators/jobs";
 import "@/server/ai/fake/generators/coach";
 import { searches, tasks } from "@/server/db/schema";
 import { defaultPreferences } from "@/shared/schemas/preferences";
+import { localDay } from "@/server/pipeline/outcomes";
 import { testDb } from "../helpers/db";
 import { CV_TEXT, profile, right } from "../helpers/scoring";
 
@@ -129,7 +130,8 @@ describe("coach", () => {
     const { saveInterviewNote } = await import("@/server/interview/notes");
     const { jobMaterials } = await import("@/server/jobs/materials");
     expect(jobMaterials(db, userId, a.id)).toEqual({ tailoredCv: null, coverLetter: null, interviewPrep: null, practice: null });
-    setJobStatus(db, userId, a.id, "interviewing", undefined, { date: "2026-12-22", channel: null, round: "Panel", stage: null, note: null });
+    const soon = localDay(new Date(Date.now() + 30 * 86_400_000));
+    setJobStatus(db, userId, a.id, "interviewing", undefined, { date: soon, channel: null, round: "Panel", stage: null, note: null });
     const prep = await writeInterviewPrepForJob(ctx, a.id);
     saveInterviewNote(db, userId, a.id, prep.content.questions[0].question, { note: "PRIVATE NOTE", practised: true });
     expect(jobMaterials(db, userId, a.id).interviewPrep).toEqual({ version: 1, questions: prep.content.questions.length, practised: 1 });
@@ -144,7 +146,7 @@ describe("coach", () => {
     const content = String(toolResults(requests.at(-1)!)[0].content);
     expect(JSON.parse(content).prepared.interviewPrep).toEqual({ version: 1, questions: prep.content.questions.length, practised: 1 });
     expect(content).not.toContain("PRIVATE NOTE");
-    expect(JSON.parse(content).interview).toEqual({ date: "2026-12-22", round: "Panel" });
+    expect(JSON.parse(content).interview).toEqual({ date: soon, round: "Panel", passed: false });
     // Must-have skills not shown yet are listed for practice.
     const { practiceSkills } = await import("@/server/ai/tasks/practice-questions");
     const { loadJobFit } = await import("@/server/jobs/fit");

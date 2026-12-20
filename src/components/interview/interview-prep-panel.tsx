@@ -79,7 +79,7 @@ export function InterviewPrepPanel({ jobId, task, view }: { jobId: number; task:
         <div className="flex flex-col gap-3">
           {view.interview && (
             <p className="text-sm" data-interview-when>
-              {[view.interview.date ? t("interviewOn", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${view.interview.date}T00:00:00Z`)) }) : null, view.interview.round]
+              {[view.interview.date ? t(view.interview.passed ? "interviewWas" : "interviewOn", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(`${view.interview.date}T00:00:00Z`)) }) : null, view.interview.round]
                 .filter(Boolean)
                 .join(" · ")}
             </p>

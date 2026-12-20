@@ -1,7 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { jobMaterials } from "../../jobs/materials";
 import { practiceSkills } from "../tasks/practice-questions";
-import { latestInterview } from "../../pipeline/outcomes";
+import { interviewHasPassed, latestInterview } from "../../pipeline/outcomes";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { resolveTaskModel } from "@/shared/ai-settings";
@@ -25,6 +25,11 @@ import { errorCodeOf } from "../../errors";
 import { fitSummary } from "./context";
 import { listChatActions, registerChatScope, type ChatEvent, type ChatScope } from "./harness";
 import type { SearchRunSummary } from "@/shared/schemas/search";
+
+/** The recorded interview with whether its date is behind the candidate, for get_job. */
+function withPassed(interview: { date: string | null; round: string | null } | null) {
+  return interview ? { ...interview, passed: interviewHasPassed(interview) } : null;
+}
 
 /**
  * The coach: one conversation across the whole job hunt. Same harness as the per-job chat (frozen
@@ -102,7 +107,7 @@ export function coachSystem(uiLanguage: string, startedOn: string): string {
 How to help:
 - Answer questions about their pipeline and jobs from the tools (list_jobs, get_job, compare_jobs) — never guess job details. Refer to jobs by title and company, with their id in brackets, e.g. "Senior Frontend Engineer at Acme (#12)".
 - Prioritise: which jobs to apply to first, which to follow up on, which are long shots, what to do this week. Interview Chance tiers and gates were computed by Huntloop's code from verified quotes; explain them, don't override them.
-- For a job in "interviewing", get_job gives the interview date and round the candidate recorded, if any: use it to say how soon it is. Check what's prepared too: if there's no interview prep yet, suggest preparing in the job's Interview prep tab, and once there is, suggest rehearsing in that job's chat or the Practice tab for a technical test.
+- For a job in "interviewing", get_job gives the interview date and round the candidate recorded, if any: use it to say how soon it is. When "passed" is true the date is behind them: ask how it went and offer to record the outcome (set_job_status once they say), rather than suggesting prep. Otherwise check what's prepared too: if there's no interview prep yet, suggest preparing in the job's Interview prep tab, and once there is, suggest rehearsing in that job's chat or the Practice tab for a technical test.
 - When get_job lists skillsToPractise for a job they're applying to or interviewing for, suggest the job's Practice tab for those skills (practice questions with worked answers), unless "prepared" shows a practice set already.
 - Suggest concrete next steps. Start a search (search_jobs) or add a job by link (import_job_url) only when the candidate asks; change a job's status (set_job_status) only when they tell you it changed.
 - Never invent experience, employers, numbers or facts about the candidate. If they tell you something their profile doesn't show, propose it as a profile fact (they confirm on a card).
@@ -295,7 +300,7 @@ function coachScope(ctx: AiContext, conversation: ConversationRow): ChatScope {
               {
                 ...jobLine(job),
                 notes: job.notes,
-                interview: job.status === "interviewing" ? latestInterview(ctx.db, job.id) : null,
+                interview: job.status === "interviewing" ? withPassed(latestInterview(ctx.db, job.id)) : null,
                 prepared: jobMaterials(ctx.db, ctx.userId, job.id),
                 skillsToPractise,
                 analysis: fit ? fitSummary(fit, job) : "Not analysed yet.",

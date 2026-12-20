@@ -121,7 +121,7 @@ requirement, ones that probe the gaps in your fit, and a couple about motivation
 except motivation it outlines an answer in STAR form (situation, task, action, result) from your own CV and confirmed
 facts, checked like a CV line, and says which parts your record doesn't cover so you can fill them in from memory.
 Outlines are notes to practise from, not scripts, and preparing again keeps the earlier versions. When you move a job
-to Interviewing and haven't prepared yet, its page and its pipeline card offer to. Under each question you can keep
+to Interviewing and haven't prepared yet, its page and its pipeline card offer to (until the interview date you recorded has passed). Under each question you can keep
 your own notes and mark it practised; notes stay with the question when you prepare again (notes on a question a newer version dropped are listed under
 the questions), and Huntloop never checks
 them, sends them to Claude or adds them to your profile. **Download prep sheet** gives you the questions, outlines and

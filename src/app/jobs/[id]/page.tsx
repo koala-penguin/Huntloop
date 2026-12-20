@@ -321,7 +321,7 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
             </Alert>
           )}
           {translating && <TranslateReport jobId={job.id} />}
-          {job.status === "interviewing" && !interviewPrep.doc && interviewPrep.canWrite && tabParam !== "interview" && (
+          {job.status === "interviewing" && !interviewPrep.doc && interviewPrep.canWrite && !interviewPrep.interview?.passed && tabParam !== "interview" && (
             <Alert tone="neutral" data-prepare-interview>
               {interviewWhen ? t("prepareInterviewOn", { date: interviewWhen }) : t("prepareInterview")}{" "}
               <Link href={`/jobs/${job.id}?tab=interview`} className="underline">

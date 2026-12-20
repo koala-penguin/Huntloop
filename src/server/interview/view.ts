@@ -6,7 +6,7 @@ import { blockingCount, type FlagKind } from "@/shared/schemas/cv";
 import type { InterviewQuestionKind, StarPart } from "@/shared/schemas/interview";
 import { isPrepStale, latestInterviewPrep, questionsAskedForJob } from "./prep";
 import { notesForJob, questionKey, type InterviewNote } from "./notes";
-import { latestInterview } from "../pipeline/outcomes";
+import { interviewHasPassed, latestInterview } from "../pipeline/outcomes";
 
 export interface InterviewPointView {
   id: string;
@@ -41,7 +41,7 @@ export interface InterviewPrepView {
   stale: boolean;
   canWrite: boolean;
   /** The interview recorded when the job moved to Interviewing (while it's still there). */
-  interview: { date: string | null; round: string | null } | null;
+  interview: { date: string | null; round: string | null; passed: boolean } | null;
   /** The user's notes on questions an earlier version asked and this one doesn't. They're kept, not lost. */
   earlierNotes: Array<{ question: string; note: string; practised: boolean }>;
 }
@@ -52,7 +52,7 @@ export function interviewPrepPanelData(db: Db, userId: number, job: JobRow, fit:
   const canWrite = !!profile && !!fit;
   const prep = latestInterviewPrep(db, userId, job.id);
   const recorded = job.status === "interviewing" ? latestInterview(db, job.id) : null;
-  const interview = recorded && (recorded.date || recorded.round) ? recorded : null;
+  const interview = recorded && (recorded.date || recorded.round) ? { ...recorded, passed: interviewHasPassed(recorded) } : null;
   if (!prep) return { doc: null, questions: [], uncovered: [], blocking: 0, practised: 0, stale: false, canWrite, interview, earlierNotes: [] };
   const terms = new Map((fit?.analysis.requirements ?? []).map((r) => [r.id, r.normalized]));
   const termsOf = (ids: string[]) => ids.map((id) => terms.get(id)).filter((t): t is string => !!t);
