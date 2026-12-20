@@ -5,7 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { chatActions } from "@/server/db/schema";
 import { saveProfileVersion, savePreferences, getCurrentProfile } from "@/server/repo/profile";
 import { createJob, getJob, setJobStatus } from "@/server/repo/jobs";
-import { latestInterview } from "@/server/pipeline/outcomes";
+import { latestInterview, setInterviewDetails } from "@/server/pipeline/outcomes";
 import { processJob } from "@/server/jobs/pipeline";
 import { createJobConversation, describeStateChange, listChatActions, listChatMessages, runJobChatTurn, toApiMessages, type ChatEvent } from "@/server/ai/chat/harness";
 import { resolveChatAction } from "@/server/ai/chat/actions";
@@ -157,6 +157,20 @@ describe("job chat", () => {
     expect(getTask(db, taskId)!.payload).toEqual({ jobId: job.id, revise: { fromDocId: draft.id, instructions: "Make it shorter" } });
     const update = (requests.at(-2)!.messages.at(-1) as { content: Array<{ text?: string }> }).content.find((b) => b.text?.startsWith("<context_update>"));
     expect(update?.text).toContain("Tailored CV draft version 1 is ready");
+  });
+
+  it("knows the recorded interview day, and hears when it's added or changed elsewhere", async () => {
+    const { db, userId, ctx, job } = await setup();
+    setJobStatus(db, userId, job.id, "interviewing", undefined, { date: "2027-03-03", channel: null, round: "Panel", stage: null, note: null });
+    const conversation = createJobConversation(ctx, getJob(db, userId, job.id)!);
+    await turn(ctx, conversation.id, "When is my interview?");
+    expect(JSON.stringify(requests.at(-1)!.messages[0])).toContain('\\"date\\": \\"2027-03-03\\"');
+
+    // The candidate moves it on the prep tab: the next turn says so.
+    setInterviewDetails(db, userId, job.id, { date: "2027-03-10", round: "Final panel" });
+    await turn(ctx, conversation.id, "Anything to prepare?");
+    const lastUser = requests.at(-1)!.messages.at(-1) as { content: Array<{ type: string; text?: string }> };
+    expect(lastUser.content.find((b) => b.text?.startsWith("<context_update>"))?.text).toContain("The interview is now recorded for 2027-03-10 (Final panel).");
   });
 
   it("records the interview day the candidate gives, once the job is in Interviewing, and never a made-up date", async () => {

@@ -94,6 +94,7 @@ export function jobChatContext(
   preferences: Preferences,
   research: string | null = null,
   interviewPrep: string | null = null,
+  interview: { date: string | null; round: string | null } | null = null,
 ): Anthropic.Beta.Messages.BetaContentBlockParam[] {
   const candidate = profile
     ? {
@@ -113,6 +114,7 @@ export function jobChatContext(
     },
     ...(research ? [{ type: "text" as const, text: `<employer_research>\n${research}\n</employer_research>` }] : []),
     ...(interviewPrep ? [{ type: "text" as const, text: interviewPrep }] : []),
+    ...(interview ? [{ type: "text" as const, text: `<interview>\n${stableStringify(interview, 1)}\n</interview>` }] : []),
     {
       type: "text",
       text: `<fit_analysis>\n${fit ? stableStringify(fitSummary(fit, job), 1) : "Not analysed yet."}\n</fit_analysis>`,
