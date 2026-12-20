@@ -201,3 +201,20 @@ describe("has the interview passed?", () => {
     expect(interviewHasPassed(null, "2026-12-20")).toBe(false);
   });
 });
+
+describe("the Interviewing column", () => {
+  it("puts the soonest interview first, then undated ones, then passed ones", () => {
+    const { db, userId } = testDb();
+    const day = (offset: number) => localDay(new Date(Date.now() + offset * 86_400_000));
+    const make = (tier: string, date: string | null) => {
+      const j = job(db, userId, tier);
+      setJobStatus(db, userId, j.id, "interviewing", undefined, { date, channel: null, round: null, stage: null, note: null });
+      return j.id;
+    };
+    const later = make("strong", day(20));
+    const undated = make("good", null);
+    const soon = make("long_shot", day(2));
+    const passed = make("strong", day(-5));
+    expect(pipelineBoard(db, userId).columns.interviewing.map((c) => c.id)).toEqual([soon, later, undated, passed]);
+  });
+});

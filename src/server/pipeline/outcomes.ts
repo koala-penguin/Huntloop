@@ -58,7 +58,26 @@ function card(job: JobRow, now: Date, prepared: Set<number> | null): PipelineCar
   };
 }
 
-/** Every job by pipeline stage, best Interview Chance first within a stage. */
+/** Interviewing cards by the interview's day; cards on the same footing keep their Interview Chance order. */
+function byInterviewDay(cards: PipelineCard[]): PipelineCard[] {
+  const group = (c: PipelineCard) => (!c.interview?.date ? 1 : c.interview.passed ? 2 : 0);
+  return cards
+    .map((c, i) => ({ c, i }))
+    .sort((a, b) => {
+      const g = group(a.c) - group(b.c);
+      if (g) return g;
+      const da = a.c.interview?.date ?? "";
+      const db = b.c.interview?.date ?? "";
+      const byDay = group(a.c) === 2 ? db.localeCompare(da) : da.localeCompare(db);
+      return byDay || a.i - b.i;
+    })
+    .map(({ c }) => c);
+}
+
+/**
+ * Every job by pipeline stage, best Interview Chance first within a stage. Interviewing is the exception:
+ * the soonest interview comes first, then ones without a day, then ones that have passed (newest first).
+ */
 export function pipelineBoard(db: Db, userId: number, now = new Date()): PipelineBoard {
   const all = listJobs(db, userId, { showIneligible: true });
   const columns = Object.fromEntries(PIPELINE_COLUMNS.map((c) => [c, [] as PipelineCard[]])) as PipelineBoard["columns"];
@@ -82,6 +101,7 @@ export function pipelineBoard(db: Db, userId: number, now = new Date()): Pipelin
     }
     else if (job.status in counts) counts[job.status as keyof typeof counts]++;
   }
+  columns.interviewing = byInterviewDay(columns.interviewing);
   return { columns, counts };
 }
 
