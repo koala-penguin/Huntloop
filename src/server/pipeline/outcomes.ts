@@ -220,15 +220,18 @@ export function jobHistory(db: Db, jobId: number): HistoryEntry[] {
     .map((e) => ({ id: e.id, type: e.type, from: e.fromValue, to: e.toValue, note: e.note, data: (e.data ?? null) as StatusEventData | null, at: e.createdAt }));
 }
 
-/** The interview recorded when the job last moved to Interviewing: its date and round, if the user gave them. */
-export function latestInterview(db: Db, jobId: number): { date: string | null; round: string | null } | null {
+/**
+ * The interview recorded when the job last moved to Interviewing: its date and round, if the user gave them,
+ * and the day it was recorded (see interviewHasPassed).
+ */
+export function latestInterview(db: Db, jobId: number): { date: string | null; round: string | null; recordedOn: string } | null {
   const last = jobHistory(db, jobId)
     .filter((e) => e.type === "status" && e.to === "interviewing")
     .at(-1);
   if (!last) return null;
   // A date that isn't a real day (stored before dates were checked) would break every page that formats it.
   const date = last.data?.outcome?.date ?? null;
-  return { date: date && isCalendarDate(date) ? date : null, round: last.data?.outcome?.round ?? null };
+  return { date: date && isCalendarDate(date) ? date : null, round: last.data?.outcome?.round ?? null, recordedOn: localDay(last.at) };
 }
 
 /** The local calendar day as YYYY-MM-DD, the form interview dates are recorded in. */
@@ -236,9 +239,13 @@ export function localDay(d: Date = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/** True when the interview has a recorded date and that day is over. */
-export function interviewHasPassed(interview: { date: string | null } | null, today: string = localDay()): boolean {
-  return !!interview?.date && interview.date < today;
+/**
+ * True when the interview has a recorded date and that day is over. The status form used to fill the
+ * interview date with the day it was saved, so a date equal to that day may be the form's default rather
+ * than the interview's: it isn't treated as passed, which would stop the prep offers too early.
+ */
+export function interviewHasPassed(interview: { date: string | null; recordedOn?: string } | null, today: string = localDay()): boolean {
+  return !!interview?.date && interview.date < today && interview.date !== interview.recordedOn;
 }
 
 /**

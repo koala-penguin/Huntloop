@@ -14,10 +14,13 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-/** Optional details recorded with a move to applied / interviewing / offer / rejected. */
+/**
+ * Optional details recorded with a move to applied / interviewing / offer / rejected. Applying, an offer
+ * or a rejection usually happens the day it's recorded; an interview is usually later, so its date starts empty.
+ */
 function OutcomeForm({ status, pending, onSave, onCancel }: { status: OutcomeStatus; pending: boolean; onSave: (o: Outcome) => void; onCancel: () => void }) {
   const t = useTranslations("pipeline.outcome");
-  const [outcome, setOutcome] = useState<Outcome>({ date: today(), channel: null, round: null, stage: status === "rejected" ? "after_application" : null, note: null });
+  const [outcome, setOutcome] = useState<Outcome>({ date: status === "interviewing" ? null : today(), channel: null, round: null, stage: status === "rejected" ? "after_application" : null, note: null });
   const set = (patch: Partial<Outcome>) => setOutcome((o) => ({ ...o, ...patch }));
   return (
     <div className="flex flex-col gap-3 rounded-md border border-border bg-surface p-3 text-sm" data-outcome-form={status}>

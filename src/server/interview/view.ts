@@ -52,7 +52,7 @@ export function interviewPrepPanelData(db: Db, userId: number, job: JobRow, fit:
   const canWrite = !!profile && !!fit;
   const prep = latestInterviewPrep(db, userId, job.id);
   const recorded = job.status === "interviewing" ? latestInterview(db, job.id) : null;
-  const interview = recorded && (recorded.date || recorded.round) ? { ...recorded, passed: interviewHasPassed(recorded) } : null;
+  const interview = recorded && (recorded.date || recorded.round) ? { date: recorded.date, round: recorded.round, passed: interviewHasPassed(recorded) } : null;
   if (!prep) return { doc: null, questions: [], uncovered: [], blocking: 0, practised: 0, stale: false, canWrite, interview, earlierNotes: [] };
   const terms = new Map((fit?.analysis.requirements ?? []).map((r) => [r.id, r.normalized]));
   const termsOf = (ids: string[]) => ids.map((id) => terms.get(id)).filter((t): t is string => !!t);

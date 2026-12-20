@@ -27,8 +27,8 @@ import { listChatActions, registerChatScope, type ChatEvent, type ChatScope } fr
 import type { SearchRunSummary } from "@/shared/schemas/search";
 
 /** The recorded interview with whether its date is behind the candidate, for get_job. */
-function withPassed(interview: { date: string | null; round: string | null } | null) {
-  return interview ? { ...interview, passed: interviewHasPassed(interview) } : null;
+function withPassed(interview: { date: string | null; round: string | null; recordedOn: string } | null) {
+  return interview ? { date: interview.date, round: interview.round, passed: interviewHasPassed(interview) } : null;
 }
 
 /**

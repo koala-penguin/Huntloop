@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createJob, getJob, setJobStatus, updateJob } from "@/server/repo/jobs";
-import { componentOutcomes, jobHistory, latestInterview, localDay, orderInterviews, outcomeStats, pipelineBoard, tierOrderFlags, type TierOutcome } from "@/server/pipeline/outcomes";
+import { componentOutcomes, interviewHasPassed, jobHistory, latestInterview, localDay, orderInterviews, outcomeStats, pipelineBoard, tierOrderFlags, type TierOutcome } from "@/server/pipeline/outcomes";
 import type { ScoreResult } from "@/shared/schemas/job";
 import { MIN_APPLICATIONS_FOR_RATE, outcomeSchema } from "@/shared/schemas/pipeline";
 import { testDb } from "../helpers/db";
@@ -156,10 +156,10 @@ describe("which part of the score went with interviews", () => {
     setJobStatus(db, userId, j.id, "interviewing", undefined, { date: "2026-12-22", channel: null, round: "Phone screen", stage: null, note: null });
     setJobStatus(db, userId, j.id, "applied");
     setJobStatus(db, userId, j.id, "interviewing", undefined, { date: "2027-01-05", channel: null, round: "Panel", stage: null, note: null });
-    expect(latestInterview(db, j.id)).toEqual({ date: "2027-01-05", round: "Panel" });
+    expect(latestInterview(db, j.id)).toMatchObject({ date: "2027-01-05", round: "Panel" });
     const k = job(db, userId, "good", "B");
     setJobStatus(db, userId, k.id, "interviewing");
-    expect(latestInterview(db, k.id)).toEqual({ date: null, round: null });
+    expect(latestInterview(db, k.id)).toMatchObject({ date: null, round: null });
   });
 
   it("accepts only real calendar days as outcome dates, and ignores a stored one that isn't", () => {
@@ -169,7 +169,7 @@ describe("which part of the score went with interviews", () => {
     const j = job(db, userId, "good");
     // Written straight to the store, as an older version (or a hand-made request) could have.
     setJobStatus(db, userId, j.id, "interviewing", undefined, { date: "2026-13-01", channel: null, round: "Panel", stage: null, note: null });
-    expect(latestInterview(db, j.id)).toEqual({ date: null, round: "Panel" });
+    expect(latestInterview(db, j.id)).toMatchObject({ date: null, round: "Panel" });
   });
 });
 
@@ -187,5 +187,17 @@ describe("interviews on the dashboard", () => {
 
   it("writes today's date the way interview dates are recorded", () => {
     expect(localDay(new Date(2026, 0, 5, 23, 30))).toBe("2026-01-05");
+  });
+});
+
+describe("has the interview passed?", () => {
+  it("counts a recorded day that's over, but not one that may be the form's old default", () => {
+    expect(interviewHasPassed({ date: "2026-12-18", recordedOn: "2026-12-10" }, "2026-12-20")).toBe(true);
+    expect(interviewHasPassed({ date: "2026-12-20", recordedOn: "2026-12-10" }, "2026-12-20")).toBe(false);
+    expect(interviewHasPassed({ date: "2026-12-22", recordedOn: "2026-12-10" }, "2026-12-20")).toBe(false);
+    // Saved with the date the form used to fill in: the real interview day is unknown.
+    expect(interviewHasPassed({ date: "2026-12-10", recordedOn: "2026-12-10" }, "2026-12-20")).toBe(false);
+    expect(interviewHasPassed({ date: null, recordedOn: "2026-12-10" }, "2026-12-20")).toBe(false);
+    expect(interviewHasPassed(null, "2026-12-20")).toBe(false);
   });
 });
