@@ -450,12 +450,14 @@ describe("the interview on the prep tab", () => {
     const card = () => pipelineBoard(db, userId).columns.interviewing.find((c) => c.id === job.id)!;
     const before = localDay(new Date(Date.now() - 3 * 86_400_000));
     setJobStatus(db, userId, job.id, "interviewing", undefined, { date: localDay(), channel: null, round: null, stage: null, note: null });
-    // The day of the interview still counts as coming up.
+    // The day of the interview still counts as coming up; the card shows the day.
     expect(card().prepare).toBe(true);
+    expect(card().interview).toEqual({ date: localDay(), round: null, passed: false });
     // The next round, recorded with a date that has gone by.
     setJobStatus(db, userId, job.id, "applied");
     setJobStatus(db, userId, job.id, "interviewing", undefined, { date: before, channel: null, round: null, stage: null, note: null });
     expect(card().prepare).toBe(false);
+    expect(card().interview).toEqual({ date: before, round: null, passed: true });
     const row = getJob(db, userId, job.id)!;
     expect(interviewPrepPanelData(db, userId, row, loadJobFit(db, userId, row)).interview).toEqual({ date: before, round: null, passed: true });
   });

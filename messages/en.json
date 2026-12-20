@@ -1607,7 +1607,9 @@
       "notesTitle": "Notes",
       "notesDescription": "Saved by you or the AI in this job's chat."
     },
-    "emptyColumn": "Nothing here"
+    "emptyColumn": "Nothing here",
+    "interviewOn": "Interview on {date}",
+    "interviewWas": "Interview was on {date}"
   },
   "usage": {
     "title": "AI usage",

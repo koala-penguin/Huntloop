@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { BellRing, MessagesSquare } from "lucide-react";
+import { BellRing, CalendarDays, MessagesSquare } from "lucide-react";
 import { appContext } from "@/server/context";
 import { componentOutcomes, outcomeStats, pipelineBoard, tierOrderFlags, type PipelineCard } from "@/server/pipeline/outcomes";
 import { MIN_APPLICATIONS_FOR_RATE, PIPELINE_COLUMNS } from "@/shared/schemas/pipeline";
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TierBadge } from "@/components/jobs/tier-badge";
 import { formatLocalDate } from "@/lib/format";
+import { formatDate } from "@/components/jobs/posting-overview";
 import { StatusSelect } from "@/components/pipeline/status-select";
 
 type Tier = (typeof TIERS)[number];
@@ -43,6 +44,17 @@ export default async function PipelinePage() {
           ? t("appliedOn", { date: formatLocalDate(job.appliedAt, locale) ?? "" })
           : t("daysInStage", { days: job.daysInStage })}
       </p>
+      {job.interview && (
+        <p className="flex items-center gap-1 text-xs" data-interview-when>
+          <CalendarDays className="size-3.5" aria-hidden />
+          {[
+            job.interview.date ? t(job.interview.passed ? "interviewWas" : "interviewOn", { date: formatDate(new Date(`${job.interview.date}T00:00:00Z`), locale) ?? job.interview.date }) : null,
+            job.interview.round,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      )}
       {job.followUp && (
         <p className="flex items-center gap-1 text-xs text-warning">
           <BellRing className="size-3.5" aria-hidden />

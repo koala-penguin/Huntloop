@@ -29,6 +29,8 @@ export interface PipelineCard {
   prepare: boolean;
   /** For a job in Interviewing that has prep: how many of its questions are practised. */
   practised: { practised: number; questions: number } | null;
+  /** For a job in Interviewing: the interview's day and round, if recorded, and whether the day is over. */
+  interview: { date: string | null; round: string | null; passed: boolean } | null;
 }
 
 export interface PipelineBoard {
@@ -52,6 +54,7 @@ function card(job: JobRow, now: Date, prepared: Set<number> | null): PipelineCar
     // Prep needs a profile to outline answers from; without one there is nothing to offer yet.
     prepare: !!prepared && job.status === "interviewing" && !!job.analysisId && !prepared.has(job.id),
     practised: null,
+    interview: null,
   };
 }
 
@@ -64,8 +67,13 @@ export function pipelineBoard(db: Db, userId: number, now = new Date()): Pipelin
   for (const job of all) {
     if (job.status in columns) {
       const c = card(job, now, prepared);
-      // Too late to prepare once the recorded interview date has passed.
-      if (c.prepare && interviewHasPassed(latestInterview(db, job.id), localDay(now))) c.prepare = false;
+      if (job.status === "interviewing") {
+        const recorded = latestInterview(db, job.id);
+        const passed = interviewHasPassed(recorded, localDay(now));
+        if (recorded && (recorded.date || recorded.round)) c.interview = { date: recorded.date, round: recorded.round, passed };
+        // Too late to prepare once the recorded interview date has passed.
+        if (passed) c.prepare = false;
+      }
       if (job.status === "interviewing" && prepared?.has(job.id)) {
         const prep = jobMaterials(db, userId, job.id).interviewPrep;
         c.practised = prep ? { practised: prep.practised, questions: prep.questions } : null;

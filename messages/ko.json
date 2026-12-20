@@ -1607,7 +1607,9 @@
       "notesTitle": "메모",
       "notesDescription": "이 공고의 채팅에서 내가 또는 AI가 저장한 메모입니다."
     },
-    "emptyColumn": "없음"
+    "emptyColumn": "없음",
+    "interviewOn": "면접일 {date}",
+    "interviewWas": "면접일 {date} (지남)"
   },
   "usage": {
     "title": "AI 사용량",

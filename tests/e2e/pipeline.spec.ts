@@ -51,6 +51,8 @@ test("pipeline: move a job through stages with outcomes, see its history and how
   await expect(upcoming.getByText("Not prepared yet")).toBeVisible();
   await expect(upcoming.getByRole("link", { name: "Prepare" })).toHaveAttribute("href", /tab=interview/);
   await page.getByRole("link", { name: "Pipeline" }).first().click();
+  // The pipeline card shows the interview day too.
+  await expect(page.locator('[data-pipeline-column="interviewing"]').locator("[data-pipeline-job]").filter({ hasText: "Pipeline Test Co" }).locator("[data-interview-when]")).toContainText(/Interview on .*2030 · Phone screen/);
 
   // Outcomes by tier at application time.
   await expect(page.getByRole("heading", { name: "What your outcomes say" })).toBeVisible();
