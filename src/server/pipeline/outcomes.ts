@@ -59,8 +59,9 @@ function card(job: JobRow, now: Date, prepared: Set<number> | null): PipelineCar
 }
 
 /** Interviewing cards by the interview's day; cards on the same footing keep their Interview Chance order. */
-function byInterviewDay(cards: PipelineCard[]): PipelineCard[] {
-  const group = (c: PipelineCard) => (!c.interview?.date ? 1 : c.interview.passed ? 2 : 0);
+function byInterviewDay(cards: PipelineCard[], today: string): PipelineCard[] {
+  // A day behind that isn't counted as passed (it may be the form's old default) is no known day.
+  const group = (c: PipelineCard) => (c.interview?.passed ? 2 : c.interview?.date && c.interview.date >= today ? 0 : 1);
   return cards
     .map((c, i) => ({ c, i }))
     .sort((a, b) => {
@@ -101,7 +102,7 @@ export function pipelineBoard(db: Db, userId: number, now = new Date()): Pipelin
     }
     else if (job.status in counts) counts[job.status as keyof typeof counts]++;
   }
-  columns.interviewing = byInterviewDay(columns.interviewing);
+  columns.interviewing = byInterviewDay(columns.interviewing, localDay(now));
   return { columns, counts };
 }
 
@@ -278,14 +279,16 @@ export function interviewHasPassed(interview: { date: string | null; recordedOn?
 
 /**
  * Orders interviews for the dashboard: upcoming ones soonest first (today counts as upcoming), then
- * ones without a date, then ones whose date has passed, most recent first. A passed one is marked, so
+ * ones without a known date (none, or a day behind that may be the form's old default), then ones whose
+ * date has passed, most recent first. A passed one is marked, so
  * the dashboard can ask how it went instead of calling it "coming up".
  */
-export function orderInterviews<T extends { interview: { date: string | null } | null }>(items: T[], today: string): Array<T & { past: boolean }> {
+export function orderInterviews<T extends { interview: { date: string | null; recordedOn?: string } | null }>(items: T[], today: string): Array<T & { past: boolean }> {
   const dateOf = (item: T) => item.interview?.date ?? null;
-  const upcoming = items.filter((i) => (dateOf(i) ?? "") >= today && dateOf(i) !== null).sort((a, b) => dateOf(a)!.localeCompare(dateOf(b)!));
-  const undated = items.filter((i) => dateOf(i) === null);
   const past = items.filter((i) => interviewHasPassed(i.interview, today)).sort((a, b) => dateOf(b)!.localeCompare(dateOf(a)!));
+  const upcoming = items.filter((i) => (dateOf(i) ?? "") >= today && dateOf(i) !== null).sort((a, b) => dateOf(a)!.localeCompare(dateOf(b)!));
+  // No date, or a day behind that may be the form's old default (not counted as passed): the day is unknown.
+  const undated = items.filter((i) => !past.includes(i) && !upcoming.includes(i));
   return [...upcoming.map((i) => ({ ...i, past: false })), ...undated.map((i) => ({ ...i, past: false })), ...past.map((i) => ({ ...i, past: true }))];
 }
 

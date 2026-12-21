@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { jobEvents } from "@/server/db/schema";
 import { createJob, getJob, setJobStatus, updateJob } from "@/server/repo/jobs";
 import { componentOutcomes, interviewHasPassed, jobHistory, latestInterview, localDay, orderInterviews, outcomeStats, pipelineBoard, tierOrderFlags, type TierOutcome } from "@/server/pipeline/outcomes";
 import type { ScoreResult } from "@/shared/schemas/job";
@@ -185,6 +187,14 @@ describe("interviews on the dashboard", () => {
     expect(ordered.filter((i) => i.past).map((i) => i.id)).toEqual(["past-new", "past-old"]);
   });
 
+  it("keeps an interview whose day may be the form's old default, among the undated ones", () => {
+    const ordered = orderInterviews(
+      [{ id: "default", interview: { date: "2026-12-10", recordedOn: "2026-12-10" } }, { id: "soon", interview: { date: "2026-12-22", recordedOn: "2026-12-10" } }, { id: "past", interview: { date: "2026-12-18", recordedOn: "2026-12-10" } }],
+      "2026-12-20",
+    );
+    expect(ordered.map((i) => [i.id, i.past])).toEqual([["soon", false], ["default", false], ["past", true]]);
+  });
+
   it("writes today's date the way interview dates are recorded", () => {
     expect(localDay(new Date(2026, 0, 5, 23, 30))).toBe("2026-01-05");
   });
@@ -216,5 +226,19 @@ describe("the Interviewing column", () => {
     const soon = make("long_shot", day(2));
     const passed = make("strong", day(-5));
     expect(pipelineBoard(db, userId).columns.interviewing.map((c) => c.id)).toEqual([soon, later, undated, passed]);
+  });
+
+  it("doesn't put a day behind that may be the form's old default ahead of the soonest interview", () => {
+    const { db, userId } = testDb();
+    const ago = new Date(Date.now() - 5 * 86_400_000);
+    const soon = job(db, userId, "long_shot");
+    setJobStatus(db, userId, soon.id, "interviewing", undefined, { date: localDay(new Date(Date.now() + 2 * 86_400_000)), channel: null, round: null, stage: null, note: null });
+    const old = job(db, userId, "strong");
+    setJobStatus(db, userId, old.id, "interviewing", undefined, { date: localDay(ago), channel: null, round: null, stage: null, note: null });
+    // Saved five days ago with that day's date, as the status form used to fill in.
+    db.update(jobEvents).set({ createdAt: ago }).where(eq(jobEvents.jobId, old.id)).run();
+    const column = pipelineBoard(db, userId).columns.interviewing;
+    expect(column.map((c) => c.id)).toEqual([soon.id, old.id]);
+    expect(column[1].interview?.passed).toBe(false);
   });
 });
