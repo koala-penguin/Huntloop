@@ -30,7 +30,7 @@ import { INTERVIEW_DATE_PROPERTIES, INTERVIEW_DATE_TOOL, interviewDateInput } fr
 import { recordInterviewDate } from "./interview-date";
 
 /** The recorded interview with whether its date is behind the candidate, for get_job. */
-function withPassed(interview: { date: string | null; round: string | null; recordedOn: string } | null) {
+function withPassed(interview: { date: string | null; round: string | null; recordedOn?: string } | null) {
   return interview ? { date: interview.date, round: interview.round, passed: interviewHasPassed(interview) } : null;
 }
 
@@ -178,6 +178,8 @@ function coachDigest(ctx: AiContext, conversationId: number | null): Record<stri
     searches: Object.fromEntries(searches.map((s) => [s.id, s.lastRunAt?.getTime() ?? null])),
     profileVersion: getCurrentProfile(ctx.db, ctx.userId)?.version ?? null,
     actions: Object.fromEntries(actions.map((a) => [a.toolUseId, a.status])),
+    // One coach conversation can run for weeks: the model needs today's date to count days to an interview.
+    today: localDay(),
   };
 }
 
@@ -245,6 +247,7 @@ export function describeCoachChange(ctx: AiContext, before: Record<string, unkno
       .map((r) => `${r.job.title ?? "Untitled"}${r.job.companyName ? ` at ${r.job.companyName}` : ""} (#${r.job.id}, ${r.job.tier})`);
     lines.push(`Search #${id} ("${search.query}") finished: ${summary?.unique ?? 0} unique jobs, ${summary?.screened ?? 0} assessed.${top.length ? ` Best: ${top.join("; ")}.` : ""}`);
   }
+  if (after.today && before.today !== after.today) lines.push(`Today is ${after.today}.`);
   if (before.profileVersion !== after.profileVersion) lines.push("The candidate's profile changed (CV, skills, facts or work rights); job assessments may be out of date until reassessed.");
 
   const ab = (before.actions ?? {}) as Record<string, string>;

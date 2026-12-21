@@ -94,7 +94,7 @@ export function jobChatContext(
   preferences: Preferences,
   research: string | null = null,
   interviewPrep: string | null = null,
-  interview: { date: string | null; round: string | null } | null = null,
+  interview: { date: string | null; round: string | null; passed?: boolean } | null = null,
 ): Anthropic.Beta.Messages.BetaContentBlockParam[] {
   const candidate = profile
     ? {

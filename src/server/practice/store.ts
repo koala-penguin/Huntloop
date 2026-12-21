@@ -86,6 +86,8 @@ export function isPracticeStale(practice: StoredPractice, job: JobRow): boolean 
 
 /** Writes, checks and stores a new practice set for one job. */
 export async function writePracticeForJob(ctx: AiContext, jobId: number): Promise<StoredPractice> {
+  // The analysis the set is written from, taken before the model runs, so a re-analysis meanwhile shows as stale.
+  const analysisId = getJob(ctx.db, ctx.userId, jobId)?.analysisId ?? null;
   const draft = await practiceQuestionsForJob(ctx, jobId);
   const { db, userId } = ctx;
   // The job can be deleted while the model writes; don't store a set for a job that's gone.
@@ -104,7 +106,7 @@ export async function writePracticeForJob(ctx: AiContext, jobId: number): Promis
       version: (current?.v ?? 0) + 1,
       profileVersion: profile?.version ?? 0,
       profileHash: "",
-      analysisId: job.analysisId,
+      analysisId,
       language: content.language,
       market: job.country,
       model: draft.model,

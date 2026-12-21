@@ -19,7 +19,7 @@ import mammoth from "mammoth";
 import { loadJobFit } from "@/server/jobs/fit";
 import { jobTaskRefs } from "@/server/jobs/job-tasks";
 import { getJob } from "@/server/repo/jobs";
-import { assembleCoverLetter, coverLetterText, deleteCoverLetter, validateCoverLetter, writeCoverLetterForJob } from "@/server/cv/cover-letter";
+import { assembleCoverLetter, coverLetterText, deleteCoverLetter, soundsLikeExperienceClaim, validateCoverLetter, writeCoverLetterForJob } from "@/server/cv/cover-letter";
 import { writeInterviewPrepForJob } from "@/server/interview/prep";
 import { buildProvenanceContext } from "@/server/cv/provenance";
 import { blockingFlags, type CoverLetterOutput } from "@/shared/schemas/cv";
@@ -197,6 +197,15 @@ describe("cover letter checks", () => {
     expect(check(sentence("I bring deep Kubernetes experience.", "employer")).map((f) => [f.kind, f.severity])).toEqual([["do_not_claim", "block"]]);
   });
 
+  it("still asks for a look at a claim about the candidate that was labelled as framing", () => {
+    // The model labels each sentence; a mislabelled claim of past work keeps its unsourced flag, as a warning.
+    expect(check(sentence("As the engineer who led Stripe's checkout rewrite, I am drawn to this role.", "employer")).map((f) => [f.kind, f.severity])).toEqual([["unsourced", "warn"]]);
+    expect(check(sentence("제가 결제 시스템 개편을 이끌었던 경험으로 이 역할에 지원합니다.", "closing")).map((f) => [f.kind, f.severity])).toEqual([["unsourced", "warn"]]);
+    // Wanting to do something isn't a claim of having done it.
+    expect(check(sentence("I'd love to lead your platform team.", "employer"), sentence("I would welcome the chance to talk.", "closing"))).toEqual([]);
+    expect(soundsLikeExperienceClaim("Your team has built a great product.")).toBe(false);
+  });
+
   it("warns when the letter is too short or too long", () => {
     const doc = assembleCoverLetter({ paragraphs: [{ sentences: [sentence("Thank you for your time.", "closing")] }] }, "en");
     expect(validateCoverLetter(doc, pctx, posting)).toEqual([
@@ -235,5 +244,24 @@ describe("cover letter layout", () => {
       "Kind regards,",
       "Jamie Park",
     ]);
+  });
+});
+
+describe("a job deleted while its cover letter is written", () => {
+  it("stores nothing and says the job is gone", async () => {
+    const { db, userId, ctx, job } = await setup();
+    const { deleteJob } = await import("@/server/repo/jobs");
+    const { getFakeGenerator, registerFakeGenerator } = await import("@/server/ai/fake/transport");
+    const demo = getFakeGenerator("coverLetter")!;
+    registerFakeGenerator("coverLetter", (req) => {
+      deleteJob(db, userId, job.id);
+      return demo(req);
+    });
+    try {
+      await expect(writeCoverLetterForJob(ctx, job.id)).rejects.toThrow("not_found");
+      expect(latestCvDocument(db, userId, "cover_letter", job.id)).toBeNull();
+    } finally {
+      registerFakeGenerator("coverLetter", demo);
+    }
   });
 });

@@ -196,6 +196,12 @@ describe("job chat", () => {
     expect(latestInterview(db, job.id)).toMatchObject({ date: "2027-03-03", round: "Panel" });
     expect(events).toContainEqual(expect.objectContaining({ type: "tool", name: "set_interview_date", detail: "2027-03-03 · Panel" }));
 
+    // Telling only the round keeps the recorded day.
+    input = { date: "", round: "Technical" };
+    await turn(ctx, conversation.id, "It's the technical round.");
+    expect(latestInterview(db, job.id)).toMatchObject({ date: "2027-03-03", round: "Technical" });
+    results.splice(2, 1);
+
     // A day that doesn't exist is refused before anything is saved.
     input = { date: "2027-02-30", round: "" };
     await turn(ctx, conversation.id, "Actually it moved.");
@@ -314,5 +320,22 @@ describe("rehearsing the interview in the job chat", () => {
     expect(describeStateChange({ interviewPrep: 1 }, { interviewPrep: null }, [])).toMatch(/deleted the interview prep/);
     expect(describeStateChange({ interviewPrep: 2 }, { interviewPrep: 1 }, [])).toMatch(/Interview prep version 1 is ready/);
     expect(describeStateChange({}, { interviewPrep: null }, [])).toBeNull();
+  });
+});
+
+describe("what a long-running job chat is told", () => {
+  it("says what today's date is when the day changes", () => {
+    expect(describeStateChange({ today: "2026-12-20" }, { today: "2026-12-21" }, [])).toBe("Today is 2026-12-21.");
+    expect(describeStateChange({ today: "2026-12-21" }, { today: "2026-12-21" }, [])).toBeNull();
+  });
+
+  it("notices new interview prep even when it reuses a deleted version's number", () => {
+    const update = describeStateChange({ interviewPrep: 2, interviewPrepId: 7 }, { interviewPrep: 2, interviewPrepId: 9 }, []);
+    expect(update).toContain("Interview prep version 2 is ready");
+  });
+
+  it("asks how a passed interview went instead of rehearsing", () => {
+    const update = describeStateChange({ interview: { date: "2027-03-03", round: null, passed: false } }, { interview: { date: "2027-03-03", round: null, passed: true } }, []);
+    expect(update).toContain("has passed");
   });
 });

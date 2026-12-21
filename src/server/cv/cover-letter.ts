@@ -56,6 +56,19 @@ export function coverLetterWords(doc: CoverLetterDocument): number {
   return coverLetterText(doc).split(/\s+/).filter(Boolean).length;
 }
 
+/**
+ * A sentence that tells of the candidate's own past work ("As the engineer who led…, I…", "제가 … 이끌었"). The
+ * model labels each sentence, and a claim about the candidate mislabelled "employer" or "closing" would skip
+ * the source check; one that reads like this keeps an "unsourced" flag as a warning, so it's looked at.
+ */
+const EXPERIENCE_CLAIM_EN =
+  /\b(I|I've|I'd|I'm|my|me)\b[^.!?]*\b(led|built|managed|ran|delivered|designed|grew|launched|created|wrote|shipped|worked|founded|scaled|owned|years?)\b|\b(led|built|managed|ran|delivered|designed|grew|launched|created|shipped|founded|scaled|owned)\b[^.!?]*\b(I|my)\b/i;
+const EXPERIENCE_CLAIM_KO = /(저는|제가|저의|제)[^.!?]*(이끌|구축|개발|운영|관리|설계|출시|만들|성장|담당|경험|년간)/;
+
+export function soundsLikeExperienceClaim(text: string): boolean {
+  return EXPERIENCE_CLAIM_EN.test(text) || EXPERIENCE_CLAIM_KO.test(text);
+}
+
 export function validateCoverLetter(doc: CoverLetterDocument, pctx: ProvenanceContext, postingText: string): CvFlag[] {
   const postingNumbers = extractNumbers(postingText);
   const flags = doc.paragraphs.flatMap((p) =>
@@ -64,8 +77,10 @@ export function validateCoverLetter(doc: CoverLetterDocument, pctx: ProvenanceCo
       if (sentence.about === "candidate") return lineFlags;
       // Framing sentences: no source needed, numbers from the posting are fine, and naming the job's own
       // keywords is only worth a look — claiming something on the do-not-claim list still blocks.
+      const claim = soundsLikeExperienceClaim(sentence.text);
       return lineFlags
-        .filter((f) => f.kind !== "unsourced")
+        .filter((f) => f.kind !== "unsourced" || claim)
+        .map((f) => (f.kind === "unsourced" ? { ...f, severity: "warn" as const } : f))
         .filter((f) => !(f.kind === "number" && extractNumbers(String(f.params.number)).every((n) => postingNumbers.some((pn) => pn.kind === n.kind && pn.value === n.value))))
         .map((f) => (f.kind === "term" ? { ...f, severity: "warn" as const } : f));
     }),
@@ -132,6 +147,8 @@ export async function writeCoverLetterForJob(ctx: AiContext, jobId: number): Pro
     doNotClaim: pctx.doNotClaim,
   };
   const { output, model, simulated } = await writeCoverLetterBody(ctx, input);
+  // The job can be deleted while the model writes; don't store a letter for a job that's gone.
+  if (!getJob(ctx.db, ctx.userId, jobId)) throw new UserFacingError("not_found");
   const doc = assembleCoverLetter(output, language);
   return insertCvDocument(ctx.db, ctx.userId, {
     kind: "cover_letter",

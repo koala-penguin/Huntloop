@@ -37,6 +37,11 @@ export function isOutcomeStatus(status: string): status is OutcomeStatus {
 /** What a status event stores in job_events.data. */
 export interface StatusEventData {
   outcome?: Outcome;
+  /**
+   * The interview date was typed in by the user (the status form no longer pre-fills it, and the prep tab and
+   * the chats set it on purpose). Older records without it may hold the form's old default: today's date.
+   */
+  dateEntered?: boolean;
   /** Interview Chance when the status changed — used to see how tiers turn into interviews. */
   snapshot?: { tier: string | null; score: number | null; eligibility: string | null };
 }

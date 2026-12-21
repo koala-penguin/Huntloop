@@ -235,10 +235,34 @@ describe("the Interviewing column", () => {
     setJobStatus(db, userId, soon.id, "interviewing", undefined, { date: localDay(new Date(Date.now() + 2 * 86_400_000)), channel: null, round: null, stage: null, note: null });
     const old = job(db, userId, "strong");
     setJobStatus(db, userId, old.id, "interviewing", undefined, { date: localDay(ago), channel: null, round: null, stage: null, note: null });
-    // Saved five days ago with that day's date, as the status form used to fill in.
-    db.update(jobEvents).set({ createdAt: ago }).where(eq(jobEvents.jobId, old.id)).run();
+    // Saved five days ago with that day's date, as the status form used to fill in (before dates were marked as entered).
+    oldDefault(db, old.id, ago);
     const column = pipelineBoard(db, userId).columns.interviewing;
     expect(column.map((c) => c.id)).toEqual([soon.id, old.id]);
     expect(column[1].interview?.passed).toBe(false);
+  });
+});
+
+/** Turns a job's move to Interviewing into a record from before entered dates were marked, saved at `at`. */
+function oldDefault(db: ReturnType<typeof testDb>["db"], jobId: number, at: Date) {
+  for (const e of db.select().from(jobEvents).where(eq(jobEvents.jobId, jobId)).all()) {
+    const data = { ...((e.data ?? {}) as Record<string, unknown>) };
+    delete data.dateEntered;
+    db.update(jobEvents).set({ createdAt: at, data }).where(eq(jobEvents.id, e.id)).run();
+  }
+}
+
+describe("interview dates the user entered", () => {
+  it("count as passed once the day is over, even when entered on the day the job moved", () => {
+    const { db, userId } = testDb();
+    const ago = new Date(Date.now() - 5 * 86_400_000);
+    const entered = job(db, userId, "good");
+    setJobStatus(db, userId, entered.id, "interviewing", undefined, { date: localDay(ago), channel: null, round: null, stage: null, note: null });
+    db.update(jobEvents).set({ createdAt: ago }).where(eq(jobEvents.jobId, entered.id)).run();
+    expect(latestInterview(db, entered.id)).toEqual({ date: localDay(ago), round: null });
+    expect(pipelineBoard(db, userId).columns.interviewing[0].interview?.passed).toBe(true);
+    // The same record from before dates were marked may hold the old default, so it isn't taken as passed.
+    oldDefault(db, entered.id, ago);
+    expect(pipelineBoard(db, userId).columns.interviewing[0].interview?.passed).toBe(false);
   });
 });

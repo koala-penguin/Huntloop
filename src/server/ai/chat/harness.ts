@@ -13,7 +13,7 @@ import { getLocalUser, userLocale } from "../../repo/users";
 import { loadJobFit } from "../../jobs/fit";
 import { UserFacingError } from "../../errors";
 import { recordInterviewDate } from "./interview-date";
-import { latestInterview } from "../../pipeline/outcomes";
+import { interviewHasPassed, latestInterview } from "../../pipeline/outcomes";
 import { jobChatContext, jobChatSystem, jobStateDigest } from "./context";
 import { interviewPrepForChat } from "../../interview/chat";
 import { JOB_CHAT_TOOLSET_VERSION, isClientTool, jobChatTools, toolInputSchemas } from "./tools";
@@ -70,20 +70,25 @@ function cvDraftState(ctx: Pick<AiContext, "db" | "userId">, job: JobRow): { ver
   return doc ? { version: doc.version, blocking: blockingCount(doc.flags) } : null;
 }
 
-/** The interview's recorded day and round while the job is in Interviewing, for the model. */
-function interviewForChat(ctx: AiContext, job: JobRow): { date: string | null; round: string | null } | null {
+/** The interview's recorded day and round while the job is in Interviewing, and whether the day is over. */
+function interviewForChat(ctx: AiContext, job: JobRow): { date: string | null; round: string | null; passed: boolean } | null {
   const recorded = job.status === "interviewing" ? latestInterview(ctx.db, job.id) : null;
-  return recorded && (recorded.date || recorded.round) ? { date: recorded.date, round: recorded.round } : null;
+  return recorded && (recorded.date || recorded.round) ? { date: recorded.date, round: recorded.round, passed: interviewHasPassed(recorded) } : null;
 }
 
 function currentDigest(ctx: AiContext, job: JobRow, conversationId: number | null) {
   const fit = loadJobFit(ctx.db, ctx.userId, job);
   const actions = conversationId ? listChatActions(ctx, conversationId) : [];
+  const prep = interviewPrepForChat(ctx.db, ctx.userId, job.id);
   return {
     fit,
     digest: <Record<string, unknown>>{
-      ...jobStateDigest(job, fit, researchReady(ctx, job), cvDraftState(ctx, job), interviewPrepForChat(ctx.db, ctx.userId, job.id)?.version ?? null),
+      ...jobStateDigest(job, fit, researchReady(ctx, job), cvDraftState(ctx, job), prep?.version ?? null),
+      // Versions are numbered on from the newest left, so a deleted-then-rewritten prep can reuse one: the id can't.
+      interviewPrepId: prep?.id ?? null,
       interview: interviewForChat(ctx, job),
+      // The conversation can run for weeks: the model needs today's date to count days to an interview.
+      today: localDay(),
       actions: Object.fromEntries(actions.map((a) => [a.toolUseId, a.status])),
     },
   };
@@ -170,12 +175,17 @@ export function describeStateChange(before: Record<string, unknown> | null, afte
       lines.push(`The candidate ${action.status === "accepted" ? "accepted" : "dismissed"} ${what}.`);
     }
   }
+  if (changed("today") && after.today) lines.push(`Today is ${after.today}.`);
   if (changed("interview") && after.interview) {
-    const interview = after.interview as { date: string | null; round: string | null };
-    lines.push(`The interview is now recorded${interview.date ? ` for ${interview.date}` : ""}${interview.round ? ` (${interview.round})` : ""}.`);
+    const interview = after.interview as { date: string | null; round: string | null; passed?: boolean };
+    lines.push(
+      interview.passed
+        ? `The interview day (${interview.date}) has passed: ask how it went rather than rehearsing.`
+        : `The interview is now recorded${interview.date ? ` for ${interview.date}` : ""}${interview.round ? ` (${interview.round})` : ""}.`,
+    );
   }
   if (changed("researchReady") && after.researchReady) lines.push("Employer research has finished; its report is included below.");
-  if (changed("interviewPrep") && after.interviewPrep) lines.push(`Interview prep version ${after.interviewPrep} is ready (likely questions with answer outlines); it is included below.`);
+  if ((changed("interviewPrep") || changed("interviewPrepId")) && after.interviewPrep) lines.push(`Interview prep version ${after.interviewPrep} is ready (likely questions with answer outlines); it is included below.`);
   if (changed("interviewPrep") && !after.interviewPrep && before.interviewPrep) lines.push("The candidate deleted the interview prep: don't rehearse from the questions you saw earlier unless they prepare again.");
   if (changed("cvDraft") && after.cvDraft) {
     const draft = after.cvDraft as { version: number; blocking: number };
@@ -270,7 +280,8 @@ function jobScope(ctx: AiContext, conversation: ConversationRow): ChatScope {
       const update = describeStateChange(previous, digest, listChatActions(ctx, conversation.id));
       if (!update) return null;
       const research = digest.researchReady && previous && !previous.researchReady ? companyResearchHooks.summaryFor(ctx, job!) : null;
-      const prep = digest.interviewPrep && previous && previous.interviewPrep !== digest.interviewPrep ? interviewPrepForChat(ctx.db, ctx.userId, job!.id) : null;
+      const newPrep = previous && (previous.interviewPrep !== digest.interviewPrep || previous.interviewPrepId !== digest.interviewPrepId);
+      const prep = digest.interviewPrep && newPrep ? interviewPrepForChat(ctx.db, ctx.userId, job!.id) : null;
       return `${update}${research ? `\n<employer_research>\n${research}\n</employer_research>` : ""}${prep ? `\n${prep.block}` : ""}`;
     },
     runTool: (block, emit, messageId) => runTool(ctx, conversation, job!, block, emit, messageId),

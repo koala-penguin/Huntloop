@@ -28,8 +28,11 @@ export function InterviewNote({ jobId, question, note, practised, kind = "interv
     start(async () => {
       setError(null);
       const result = await (kind === "practice" ? savePracticeAttemptAction : saveInterviewNoteAction)({ jobId, question, ...next });
-      if (!result.ok) setError(result.error === "not_found" ? tErrors("not_found") : tErrors("generic", { message: result.error }));
-      else {
+      if (!result.ok) {
+        setError(result.error === "not_found" ? tErrors("not_found") : tErrors("generic", { message: result.error }));
+        // Nothing was saved: show the mark as it's stored, not as it was clicked.
+        setDone(saved.practised);
+      } else {
         setSaved(result.value);
         setText(result.value.note);
         setDone(result.value.practised);

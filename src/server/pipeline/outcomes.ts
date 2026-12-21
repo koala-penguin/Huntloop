@@ -255,14 +255,19 @@ export function jobHistory(db: Db, jobId: number): HistoryEntry[] {
  * The interview recorded when the job last moved to Interviewing: its date and round, if the user gave them,
  * and the day it was recorded (see interviewHasPassed).
  */
-export function latestInterview(db: Db, jobId: number): { date: string | null; round: string | null; recordedOn: string } | null {
+export function latestInterview(db: Db, jobId: number): { date: string | null; round: string | null; recordedOn?: string } | null {
   const last = jobHistory(db, jobId)
     .filter((e) => e.type === "status" && e.to === "interviewing")
     .at(-1);
   if (!last) return null;
   // A date that isn't a real day (stored before dates were checked) would break every page that formats it.
   const date = last.data?.outcome?.date ?? null;
-  return { date: date && isCalendarDate(date) ? date : null, round: last.data?.outcome?.round ?? null, recordedOn: localDay(last.at) };
+  return {
+    date: date && isCalendarDate(date) ? date : null,
+    round: last.data?.outcome?.round ?? null,
+    // Only a record from before dates were entered on purpose may hold the old default (see interviewHasPassed).
+    ...(last.data?.dateEntered ? {} : { recordedOn: localDay(last.at) }),
+  };
 }
 
 /** The local calendar day as YYYY-MM-DD, the form interview dates are recorded in. */
@@ -270,8 +275,9 @@ export { localDay };
 
 /**
  * True when the interview has a recorded date and that day is over. The status form used to fill the
- * interview date with the day it was saved, so a date equal to that day may be the form's default rather
- * than the interview's: it isn't treated as passed, which would stop the prep offers too early.
+ * interview date with the day it was saved, so in an older record a date equal to that day may be the form's
+ * default rather than the interview's: it isn't treated as passed, which would stop the prep offers too early.
+ * Records with a date the user entered on purpose carry no recordedOn, so the exception doesn't apply to them.
  */
 export function interviewHasPassed(interview: { date: string | null; recordedOn?: string } | null, today: string = localDay()): boolean {
   return !!interview?.date && interview.date < today && interview.date !== interview.recordedOn;
@@ -312,5 +318,5 @@ export function setInterviewDetails(db: Db, userId: number, jobId: number, detai
   if (!event) throw new UserFacingError("not_found");
   const data = (event.data ?? {}) as StatusEventData;
   const outcome = { channel: null, stage: null, note: null, ...data.outcome, date: details.date, round };
-  db.update(jobEvents).set({ data: { ...data, outcome } }).where(eq(jobEvents.id, event.id)).run();
+  db.update(jobEvents).set({ data: { ...data, outcome, dateEntered: true } }).where(eq(jobEvents.id, event.id)).run();
 }

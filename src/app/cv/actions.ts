@@ -125,7 +125,8 @@ export async function generatePracticeAction(jobId: number): Promise<ActionResul
 
 const interviewNoteInput = z.object({
   jobId: z.number().int().positive(),
-  question: z.string().min(1).max(2000),
+  // Practice questions can carry a code snippet, so a question may run long; it's only used to find the note.
+  question: z.string().min(1).max(20000),
   note: z.string().max(MAX_NOTE_LENGTH),
   practised: z.boolean(),
 });

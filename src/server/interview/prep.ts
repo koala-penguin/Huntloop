@@ -107,6 +107,9 @@ export type PrepStage = "questions" | "outlines";
 
 /** Lists likely questions, outlines answers, checks every point and stores a new version. */
 export async function writeInterviewPrepForJob(ctx: AiContext, jobId: number, onStage?: (stage: PrepStage) => void): Promise<StoredInterviewPrep> {
+  // Stamp the prep with the profile and analysis it's written from, before the model runs: if either changes
+  // meanwhile, the stored prep then shows as out of date instead of matching the newer state.
+  const from = prepContext(ctx.db, ctx.userId, jobId);
   onStage?.("questions");
   const questions = await interviewQuestionsForJob(ctx, jobId);
   onStage?.("outlines");
@@ -128,9 +131,9 @@ export async function writeInterviewPrepForJob(ctx: AiContext, jobId: number, on
       jobId,
       kind: INTERVIEW_PREP_KIND,
       version: (current?.v ?? 0) + 1,
-      profileVersion: c.profile.version,
-      profileHash: cvProfileHash(c.profile.cvText, c.profile.data),
-      analysisId: c.job.analysisId,
+      profileVersion: from.profile.version,
+      profileHash: cvProfileHash(from.profile.cvText, from.profile.data),
+      analysisId: from.job.analysisId,
       language: content.language,
       market: c.job.country,
       model: [...new Set([questions.model, outlines.model])].join(", "),

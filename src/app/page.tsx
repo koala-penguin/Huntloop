@@ -33,6 +33,7 @@ function Step({ done, title, body }: { done: boolean; title: string; body: React
 export default async function DashboardPage() {
   const t = await getTranslations("dashboard");
   const tFit = await getTranslations("fit");
+  const tJob = await getTranslations("job");
   const locale = await getLocale();
   const { ai, settings, db, user } = appContext();
   const profile = getCurrentProfile(db, user.id);
@@ -44,8 +45,9 @@ export default async function DashboardPage() {
   const bestBets = open.filter((j) => j.tier).slice(0, 5);
   // Interviews coming up, and how far the prep for each has got.
   // Soonest interview first, then ones without a date, then ones whose date has passed.
+  // Ineligible jobs count too: an interview means the gate was misread or didn't matter.
   const interviews = orderInterviews(
-    jobs.filter((j) => j.status === "interviewing").map((job) => ({ job, prep: jobMaterials(db, user.id, job.id).interviewPrep, interview: latestInterview(db, job.id) })),
+    listJobs(db, user.id, { status: "interviewing", showIneligible: true }).map((job) => ({ job, prep: jobMaterials(db, user.id, job.id).interviewPrep, interview: latestInterview(db, job.id) })),
     localDay(),
   ).slice(0, 5);
 
@@ -127,10 +129,11 @@ export default async function DashboardPage() {
               <li key={job.id} className="flex flex-wrap items-center justify-between gap-3 py-2" data-interview-job={job.id} data-past={past || undefined}>
                 <span className="min-w-0">
                   <Link href={`/jobs/${job.id}`} className="block truncate text-sm font-medium hover:text-accent">
-                    {job.title}
+                    {job.title ?? tJob("untitled")}
                   </Link>
                   <span className="block truncate text-xs text-muted">
                     {[
+                      job.companyName,
                       interview?.date ? t(past ? "interviewWas" : "interviewOn", { date: formatDate(new Date(`${interview.date}T00:00:00Z`), locale) ?? interview.date }) : null,
                       interview?.round,
                       prep ? t("interviewPrepared", { practised: prep.practised, count: prep.questions }) : t("interviewNotPrepared"),

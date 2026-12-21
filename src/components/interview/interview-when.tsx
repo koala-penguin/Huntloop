@@ -39,7 +39,18 @@ export function InterviewWhen({ jobId, interview }: { jobId: number; interview: 
     return (
       <div className="flex flex-wrap items-center gap-2 text-sm" data-interview-when>
         {line && <span>{line}</span>}
-        <Button type="button" size="sm" variant="ghost" onClick={() => setEditing(true)}>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            // Start from what's recorded, not from an edit that was cancelled earlier.
+            setDate(interview?.date ?? "");
+            setRound(interview?.round ?? "");
+            setError(null);
+            setEditing(true);
+          }}
+        >
           {interview?.date ? t("when.change") : t("when.add")}
         </Button>
       </div>

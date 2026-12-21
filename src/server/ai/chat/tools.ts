@@ -25,10 +25,10 @@ const strict = (name: string, description: string, properties: Record<string, un
 
 /** Shared with the coach: record the interview's day and round once the candidate says them. */
 export const INTERVIEW_DATE_TOOL =
-  "Record the date and round of the job's interview when the candidate tells you them. The job must already be in Interviewing. Use an empty string for what they didn't say; never guess a date.";
+  "Record the date and round of the job's interview when the candidate tells you them. The job must already be in Interviewing. Use an empty string for what they didn't mention: what's already recorded for it stays. Never guess a date; work it out from today's date only when they give a relative day such as \"next Tuesday\".";
 export const INTERVIEW_DATE_PROPERTIES = {
-  date: { type: "string", description: "The interview day as YYYY-MM-DD, or an empty string if it isn't fixed yet." },
-  round: { type: "string", description: "The round in the candidate's words, e.g. \"Phone screen\", or an empty string." },
+  date: { type: "string", description: "The interview day as YYYY-MM-DD, or an empty string to keep what's recorded." },
+  round: { type: "string", description: "The round in the candidate's words, e.g. \"Phone screen\", or an empty string to keep what's recorded." },
 };
 export const interviewDateInput = {
   date: z.string().refine((s) => s === "" || isCalendarDate(s), "YYYY-MM-DD"),

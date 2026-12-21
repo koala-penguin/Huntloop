@@ -24,6 +24,7 @@ import { getCvDocument } from "@/server/repo/cv-documents";
 import { getTask } from "@/server/tasks/runner";
 import { jobHistory, latestInterview, localDay, pipelineBoard, setInterviewDetails } from "@/server/pipeline/outcomes";
 import { notesForJob, questionKey, saveInterviewNote, savePracticeAttempt } from "@/server/interview/notes";
+import { interviewPrepForChat } from "@/server/interview/chat";
 import { MAX_INTERVIEW_QUESTIONS, type InterviewQuestion, type InterviewQuestionsOutput } from "@/shared/schemas/interview";
 import { defaultPreferences } from "@/shared/schemas/preferences";
 import { eq } from "drizzle-orm";
@@ -460,5 +461,45 @@ describe("the interview on the prep tab", () => {
     expect(card().interview).toEqual({ date: before, round: null, passed: true });
     const row = getJob(db, userId, job.id)!;
     expect(interviewPrepPanelData(db, userId, row, loadJobFit(db, userId, row)).interview).toEqual({ date: before, round: null, passed: true });
+  });
+});
+
+describe("interview prep in the job chat", () => {
+  it("leaves out answer points that couldn't be traced, so a rehearsal never asks for them", async () => {
+    const { db, userId, ctx, job } = await setup();
+    const prep = await writeInterviewPrepForJob(ctx, job.id);
+    const point = prep.content.outlines[0].points[0];
+    const firstOutline = (block: string) => {
+      const json = JSON.parse(block.slice(block.indexOf("\n") + 1, block.lastIndexOf("\n"))) as { questions: Array<{ question: string; outline: Array<{ text: string }> | null }> };
+      const q = prep.content.questions.find((x) => x.id === prep.content.outlines[0].questionId)!;
+      return json.questions.find((x) => x.question === q.question)!.outline!.map((p) => p.text);
+    };
+    expect(firstOutline(interviewPrepForChat(db, userId, job.id)!.block)).toContain(point.text);
+    db.update(cvDocuments)
+      .set({ flags: [{ id: `unsourced:${point.id}:0`, lineId: point.id, kind: "unsourced", severity: "block", params: {} }] })
+      .where(eq(cvDocuments.id, prep.id))
+      .run();
+    const chat = interviewPrepForChat(db, userId, job.id)!;
+    expect(firstOutline(chat.block)).not.toContain(point.text);
+    expect(chat.id).toBe(prep.id);
+  });
+
+  it("stamps prep with the profile it was written from, so a change during the run shows it as out of date", async () => {
+    const { db, userId, ctx, job } = await setup();
+    const { getFakeGenerator, registerFakeGenerator } = await import("@/server/ai/fake/transport");
+    const { getCurrentProfile } = await import("@/server/repo/profile");
+    const demo = getFakeGenerator("answerOutlines")!;
+    registerFakeGenerator("answerOutlines", (req) => {
+      const p = getCurrentProfile(db, userId)!;
+      saveProfileVersion(db, userId, { cvText: `${p.cvText}\nVolunteer mentor.`, data: p.data });
+      return demo(req);
+    });
+    try {
+      await writeInterviewPrepForJob(ctx, job.id);
+    } finally {
+      registerFakeGenerator("answerOutlines", demo);
+    }
+    const row = getJob(db, userId, job.id)!;
+    expect(interviewPrepPanelData(db, userId, row, loadJobFit(db, userId, row)).stale).toBe(true);
   });
 });
