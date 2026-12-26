@@ -70,7 +70,7 @@ re-rated on the spot, without another AI call. Results are cached, so opening a 
 ## Asking about a job
 
 Every job has an **Ask AI** tab. It's a chat with Claude that already knows your profile, the posting and the analysis.
-It can search the web, save notes and change the job's status. It can also suggest adding a fact to your profile, or
+It can search the web, save notes, change the job's status and record your interview's day and round when you tell it. It can also suggest adding a fact to your profile, or
 suggest going ahead with the application, but neither happens until you click to confirm.
 
 ![Asking Claude about a job](screenshots/en/03-chat.png)
@@ -110,16 +110,49 @@ Your Interview Chance is never worked out from the tailored CV, only from your v
 same checks plus LinkedIn's length limits (220 characters for the headline, 2,600 for About, 2,000 per role). You copy
 them over yourself. Huntloop never logs in to LinkedIn.
 
+The job's **Cover letter** tab writes the body of a cover letter for that job. Every sentence about you is checked like
+a CV line; sentences about the employer need no source but may only use numbers from the posting. Flagged sentences
+are highlighted. Once they're dealt with you can copy the body, or download the letter as Word or PDF with your
+contact details, the date, a greeting and a sign-off added in the market's style (paper size, date format, "Kind regards" or
+"Sincerely"). You can delete the letter shown; the one before it, if any, shows again.
+
+The job's **Interview prep** tab lists the questions that employer is likely to ask you: one for each must-have
+requirement, ones that probe the gaps in your fit, and a couple about motivation and how you work. For each question
+except motivation it outlines an answer in STAR form (situation, task, action, result) from your own CV and confirmed
+facts, checked like a CV line, and says which parts your record doesn't cover so you can fill them in from memory.
+Outlines are notes to practise from, not scripts, and preparing again keeps the earlier versions. When you move a job
+to Interviewing and haven't prepared yet, its page and its pipeline card offer to (until the interview date you recorded has passed). If the day wasn't fixed when you moved the job, add or change the date and round on the Interview prep tab. The pipeline card shows the day once it's recorded, and the Interviewing column lists the soonest interview first. Under each question you can keep
+your own notes and mark it practised; notes stay with the question when you prepare again (notes on a question a newer version dropped are listed under
+the questions), and Huntloop never checks
+them, sends them to Claude or adds them to your profile. **Download prep sheet** gives you the questions, outlines and
+your notes as a Word file to print or read offline. **Rehearse in the chat** runs a mock interview in the job's Ask AI
+tab: Claude asks the likely questions one at a time and gives feedback against each outline. It sees the questions and
+outlines, never your notes. You can delete the version shown on the Interview prep or Practice tab; the one before
+it shows again, and your notes stay.
+
+The job's **Practice** tab writes practice questions for a technical test on the skills the posting asks for (coding,
+design, concepts and scenarios, from warm-ups to stretch questions), with warm-ups for skills you haven't shown yet.
+Each has a worked answer and what a reviewer looks for, hidden until you open it so you can try first: write your own attempt under each question and mark it tried. Attempts at a question a newer set dropped are listed under the questions. **Download practice sheet** gives you the questions
+with room to write, and the worked answers on a page at the end. Practice is
+written from the posting alone, so nothing in it becomes part of your profile or CV.
+
 ## Pipeline and dashboard
 
 The **Pipeline** board shows every job you're pursuing by stage and how long it has sat there, and reminds you to follow
 up after two quiet weeks. When you move a job to Applied, Interviewing, Offer or Rejected, you can jot down a few details
 (the date, how you applied, which interview round). Over time it shows how often each tier actually led to an
-interview, which is a first step towards checking Huntloop's ratings against what really happens.
+interview, which is a first step towards checking Huntloop's ratings against what really happens. A tier's interview
+rate appears once it has five applications; before that you see the count and "too few to tell". If a lower tier
+led to interviews more often than a higher one, the page says so: the tiers may not fit your field. Once five
+applications have reached an interview and five were turned down without one, a second table compares the parts of the
+score (must-haves, level and years, recent roles, nice-to-haves, keywords) between the two groups, using each job's
+current score. It is a report only; Huntloop never changes its weights from it.
 
 ![Pipeline board](screenshots/en/05-pipeline.png)
 
-The dashboard lists your best bets: jobs you haven't applied to yet, strongest first.
+The dashboard lists your best bets: jobs you haven't applied to yet, strongest first. Once you have interviews, it also
+lists them, soonest first, with the interview date and round you recorded, how far your prep has got and a link
+to prepare. An interview whose date has passed moves to the end with a link to record how it went.
 
 ![Dashboard](screenshots/en/07-dashboard.png)
 
@@ -304,5 +337,4 @@ tests/            unit/ (Vitest), e2e/ (Playwright), live/ (opt-in)
 
 ## What's next
 
-Checking the tiers against real outcomes and adjusting the weights, cover letters, interview prep, and practice for
-technical tests.
+Adjusting the tier weights from real outcomes. The [roadmap](ROADMAP.md) breaks these into steps and shows where each one stands.

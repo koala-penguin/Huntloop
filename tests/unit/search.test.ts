@@ -275,6 +275,32 @@ describe("a search run (demo mode)", () => {
     expect(deep).toMatchObject({ source: "web_agent", descriptionIsFull: true, companyName: "Canva" });
     expect(deep!.description).toContain("full working rights in Australia");
   });
+
+  it("judges a posting's age against the run's clock, not today's", async () => {
+    const run = async (now: Date) => {
+      const { db, userId, ctx } = setup();
+      const { searchId } = createSearch(db, userId, "frontend engineer in Sydney");
+      const summary = await runSearch(ctx, searchId, {
+        now,
+        enrich: true,
+        adzunaFetcher: async () => ({ results: [] }),
+        fetchJson: async () => fixture("api", "greenhouse-job.json"),
+        fetchImpl: (async () => new Response("<title>Just a moment...</title>")) as unknown as typeof fetch,
+      });
+      const posted = db.select().from(jobs).all().find((j) => j.sourceUrl?.includes("greenhouse"));
+      return { summary, posted };
+    };
+    // Two weeks after its posting date the job is recent all the way through screening and the deep pass,
+    // whatever today's date is.
+    const fresh = await run(NOW);
+    expect(fresh.posted?.eligibility).not.toBe("ineligible");
+    expect(fresh.summary.deep).toBe(1);
+    // Half a year later the same posting is too old and is left out before any AI call.
+    const stale = await run(new Date("2027-04-12T00:00:00Z"));
+    expect(stale.posted).toBeUndefined();
+    expect(stale.summary.rejected).toEqual(expect.arrayContaining([expect.objectContaining({ reason: "too_old" })]));
+    expect(stale.summary.deep).toBe(0);
+  });
 });
 
 describe("upgrading a search result to the full posting", () => {

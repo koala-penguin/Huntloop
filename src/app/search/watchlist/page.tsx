@@ -6,6 +6,7 @@ import { listWatches, type WatchView } from "@/server/watchlist/watchlist";
 import { Alert, Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDate } from "@/components/jobs/posting-overview";
+import { formatLocalDate } from "@/lib/format";
 import { AddWatchForm, ImportOpeningButton, WatchActions } from "@/components/search/watchlist-controls";
 
 const ATS_LABEL: Record<string, string> = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby" };
@@ -73,7 +74,7 @@ export default async function WatchlistPage() {
                 {[
                   ATS_LABEL[w.atsType] ?? w.atsType,
                   t("counts", { open: w.openCount, matched: w.matchedCount }),
-                  w.lastCheckedAt ? t("lastChecked", { date: formatDate(w.lastCheckedAt, locale) ?? "" }) : t("notChecked"),
+                  w.lastCheckedAt ? t("lastChecked", { date: formatLocalDate(w.lastCheckedAt, locale) ?? "" }) : t("notChecked"),
                 ].join(" · ")}
               </CardDescription>
             </CardHeader>

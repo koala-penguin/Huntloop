@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatUsd, salaryLine } from "@/lib/format";
+import { formatLocalDate, formatUsd, salaryLine } from "@/lib/format";
 
 const label = (basis: string) => ({ base: "base", base_plus_super: "plus super", package: "package incl. super" })[basis] ?? basis;
 
@@ -25,5 +25,23 @@ describe("formatUsd", () => {
   it("formats dollars and fractions of a cent", () => {
     expect(formatUsd(1.5, "en-US")).toBe("$1.50");
     expect(formatUsd(0.0042, "en-US")).toBe("$0.0042");
+  });
+});
+
+describe("local dates", () => {
+  it("shows a moment as the day it was where Huntloop runs, whatever the time zone", () => {
+    // Just after midnight and just before midnight, local time: UTC formatting would move one of them a day in most zones.
+    expect(formatLocalDate(new Date(2026, 8, 1, 0, 30), "en-AU")).toBe("1 Sept 2026");
+    expect(formatLocalDate(new Date(2026, 8, 1, 23, 30), "en-AU")).toBe("1 Sept 2026");
+    expect(formatLocalDate(null, "en-AU")).toBeNull();
+  });
+});
+
+describe("today's date for prompts and notes", () => {
+  it("is the local calendar day, not the UTC one", async () => {
+    const { localDay } = await import("@/shared/local-day");
+    // Early morning and late evening, local time: the UTC day differs from one of them almost everywhere.
+    expect(localDay(new Date(2026, 11, 20, 0, 30))).toBe("2026-12-20");
+    expect(localDay(new Date(2026, 11, 20, 23, 30))).toBe("2026-12-20");
   });
 });

@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { JOB_STATUSES } from "@/shared/schemas/job";
-import { isOutcomeStatus, outcomeSchema } from "@/shared/schemas/pipeline";
+import { isCalendarDate, isOutcomeStatus, outcomeSchema } from "@/shared/schemas/pipeline";
+import { setInterviewDetails } from "@/server/pipeline/outcomes";
 import { WORK_RIGHT_STATUSES } from "@/shared/schemas/profile";
 import { marketPack } from "@/shared/markets";
 import { isCountryCode } from "@/shared/countries";
@@ -32,6 +33,25 @@ export async function setJobStatusAction(jobId: number, status: string, outcome?
   if (!parsed.success || (parsedOutcome && !parsedOutcome.success)) return { ok: false, error: "invalid" };
   const { db, user } = appContext();
   setJobStatus(db, user.id, jobId, parsed.data, undefined, parsedOutcome?.success && isOutcomeStatus(parsed.data) ? parsedOutcome.data : undefined);
+  revalidatePath("/", "layout");
+  return { ok: true, value: null };
+}
+
+const interviewDetailsInput = z.object({
+  date: z.string().refine(isCalendarDate).nullable(),
+  round: z.string().max(80).nullable(),
+});
+
+/** Adds or changes the date and round of the job's interview without moving the job. */
+export async function setInterviewDetailsAction(jobId: number, details: z.input<typeof interviewDetailsInput>): Promise<ActionResult<null>> {
+  const parsed = interviewDetailsInput.safeParse(details);
+  if (!parsed.success || !Number.isInteger(jobId)) return { ok: false, error: "invalid" };
+  const { db, user } = appContext();
+  try {
+    setInterviewDetails(db, user.id, jobId, parsed.data);
+  } catch (error) {
+    return fail(error);
+  }
   revalidatePath("/", "layout");
   return { ok: true, value: null };
 }

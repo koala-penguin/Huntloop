@@ -33,6 +33,8 @@ export interface ProcessJobOptions {
   /** From the task runner: pause for the user when the browser hits a CAPTCHA or sign-in. */
   waitForUser?: TaskContext["waitForUser"];
   onStage?: (stage: JobStage) => void;
+  /** The clock for this run (a search run passes its own), so a posting's age is judged against one moment. */
+  now?: Date;
   /** Test seams. */
   fetchImpl?: typeof fetch;
   fetchJson?: JsonFetcher;
@@ -132,6 +134,7 @@ function parseDate(value: string | null | undefined): Date | null {
  */
 export async function processJob(ctx: AiContext, job: JobRow, options: ProcessJobOptions = {}): Promise<JobRow> {
   const stage = (s: JobStage) => options.onStage?.(s);
+  const now = options.now ?? new Date();
   const intake: JobIntake = { ...(job.intake ?? {}) };
 
   if (!options.assessOnly) {
@@ -187,7 +190,7 @@ export async function processJob(ctx: AiContext, job: JobRow, options: ProcessJo
     const analyzed = await analyzePosting(
       ctx,
       { text: content.text, hints, noisy: content.noisy, sourceUrl: job.sourceUrl, excerpt: !!content.partial },
-      new Date(),
+      now,
       { screen: options.screen },
     );
     if (!analyzed.analysis.isJobPosting) throw new UserFacingError("not_a_job_posting");
@@ -229,14 +232,14 @@ export async function processJob(ctx: AiContext, job: JobRow, options: ProcessJo
     const stored = getStoredAnalysis(ctx, job.analysisId);
     if (stored) {
       const language = userLocale(getLocalUser(ctx.db));
-      const assessed = await assessJob(ctx, job.analysisId, { analysis: stored.analysis, profile, language }, new Date(), { screen: options.screen });
+      const assessed = await assessJob(ctx, job.analysisId, { analysis: stored.analysis, profile, language }, now, { screen: options.screen });
       job = updateJob(ctx.db, job.id, { assessmentId: assessed.assessmentId });
     }
   }
 
   stage("scoring");
   job = updateJob(ctx.db, job.id, { intakeStatus: "ready", intakeError: null });
-  rescoreJob(ctx.db, ctx.userId, job);
+  rescoreJob(ctx.db, ctx.userId, job, now);
   stage("done");
   return job;
 }

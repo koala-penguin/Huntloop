@@ -5,6 +5,7 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { salaryLine } from "@/lib/format";
 
+/** A calendar date stored as UTC midnight (a posting's dates, an interview day). Moments use formatLocalDate. */
 export function formatDate(date: Date | null, locale: string): string | null {
   return date ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(date) : null;
 }

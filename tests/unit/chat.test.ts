@@ -4,7 +4,8 @@ import path from "node:path";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { chatActions } from "@/server/db/schema";
 import { saveProfileVersion, savePreferences, getCurrentProfile } from "@/server/repo/profile";
-import { createJob, getJob } from "@/server/repo/jobs";
+import { createJob, getJob, setJobStatus } from "@/server/repo/jobs";
+import { latestInterview, setInterviewDetails } from "@/server/pipeline/outcomes";
 import { processJob } from "@/server/jobs/pipeline";
 import { createJobConversation, describeStateChange, listChatActions, listChatMessages, runJobChatTurn, toApiMessages, type ChatEvent } from "@/server/ai/chat/harness";
 import { resolveChatAction } from "@/server/ai/chat/actions";
@@ -158,6 +159,56 @@ describe("job chat", () => {
     expect(update?.text).toContain("Tailored CV draft version 1 is ready");
   });
 
+  it("knows the recorded interview day, and hears when it's added or changed elsewhere", async () => {
+    const { db, userId, ctx, job } = await setup();
+    setJobStatus(db, userId, job.id, "interviewing", undefined, { date: "2027-03-03", channel: null, round: "Panel", stage: null, note: null });
+    const conversation = createJobConversation(ctx, getJob(db, userId, job.id)!);
+    await turn(ctx, conversation.id, "When is my interview?");
+    expect(JSON.stringify(requests.at(-1)!.messages[0])).toContain('\\"date\\": \\"2027-03-03\\"');
+
+    // The candidate moves it on the prep tab: the next turn says so.
+    setInterviewDetails(db, userId, job.id, { date: "2027-03-10", round: "Final panel" });
+    await turn(ctx, conversation.id, "Anything to prepare?");
+    const lastUser = requests.at(-1)!.messages.at(-1) as { content: Array<{ type: string; text?: string }> };
+    expect(lastUser.content.find((b) => b.text?.startsWith("<context_update>"))?.text).toContain("The interview is now recorded for 2027-03-10 (Final panel).");
+  });
+
+  it("records the interview day the candidate gives, once the job is in Interviewing, and never a made-up date", async () => {
+    const { db, userId, ctx, job, conversation } = await setup();
+    const results: Array<{ content: string; is_error?: boolean }> = [];
+    let input: Record<string, unknown> = {};
+    let step = 0;
+    override = (req) => {
+      const last = req.body.messages.at(-1) as { content: unknown };
+      if (Array.isArray(last.content)) for (const b of last.content as Array<{ type: string; content: string; is_error?: boolean }>) if (b.type === "tool_result") results.push(b);
+      step++;
+      return step % 2 === 1 ? { content: [{ type: "tool_use", id: `toolu_date_${step}`, name: "set_interview_date", input }], stop_reason: "tool_use" } : { content: [{ type: "text", text: "Noted." }] };
+    };
+
+    // Still New: nothing is recorded.
+    input = { date: "2027-03-03", round: "Panel" };
+    await turn(ctx, conversation.id, "My interview is on 3 March.");
+    expect(results[0]).toMatchObject({ is_error: true, content: expect.stringContaining("isn't in Interviewing") });
+
+    setJobStatus(db, userId, job.id, "interviewing", undefined, { date: null, channel: null, round: null, stage: null, note: null });
+    const events = await turn(ctx, conversation.id, "It's a panel on 3 March.");
+    expect(results[1].is_error).toBeUndefined();
+    expect(latestInterview(db, job.id)).toMatchObject({ date: "2027-03-03", round: "Panel" });
+    expect(events).toContainEqual(expect.objectContaining({ type: "tool", name: "set_interview_date", detail: "2027-03-03 · Panel" }));
+
+    // Telling only the round keeps the recorded day.
+    input = { date: "", round: "Technical" };
+    await turn(ctx, conversation.id, "It's the technical round.");
+    expect(latestInterview(db, job.id)).toMatchObject({ date: "2027-03-03", round: "Technical" });
+    results.splice(2, 1);
+
+    // A day that doesn't exist is refused before anything is saved.
+    input = { date: "2027-02-30", round: "" };
+    await turn(ctx, conversation.id, "Actually it moved.");
+    expect(results[2].is_error).toBe(true);
+    expect(latestInterview(db, job.id)).toMatchObject({ date: "2027-03-03" });
+  });
+
   it("keeps nothing from a refused turn", async () => {
     const { ctx, conversation } = await setup();
     override = () => ({ content: [], stop_reason: "refusal" });
@@ -226,5 +277,65 @@ describe("toApiMessages", () => {
     expect(messages.map((m) => m.role)).toEqual(["user", "assistant", "user"]);
     expect(messages.every((m) => (m.content as unknown[]).length > 0)).toBe(true);
     expect((messages[2].content as Array<{ type: string }>).map((b) => b.type)).toEqual(["tool_result", "text"]);
+  });
+});
+
+describe("rehearsing the interview in the job chat", () => {
+  const textOf = (events: ChatEvent[]) => events.filter((e) => e.type === "text").map((e) => (e as { delta: string }).delta).join("");
+
+  it("sees new interview prep (never the user's notes) and runs a mock interview one question at a time", async () => {
+    const { db, userId, ctx, job, conversation } = await setup();
+    const { writeInterviewPrepForJob } = await import("@/server/interview/prep");
+    const { saveInterviewNote } = await import("@/server/interview/notes");
+    expect(conversation.system).toContain("Rehearsing:");
+
+    // A conversation that started before the prep learns about it in the next turn.
+    await turn(ctx, conversation.id, "Am I a good fit?");
+    const prep = await writeInterviewPrepForJob(ctx, job.id);
+    saveInterviewNote(db, userId, job.id, prep.content.questions[0].question, { note: "SECRET NOTE never for the model", practised: true });
+    const first = textOf(await turn(ctx, conversation.id, "Rehearse my interview with me"));
+    const sent = JSON.stringify(requests.at(-1));
+    expect(sent).toContain("<interview_prep version=\\\"1\\\">");
+    expect(sent).toContain("Interview prep version 1 is ready");
+    expect(sent).not.toContain("SECRET NOTE");
+    expect(first).toContain(`**Q1.** ${prep.content.questions[0].question}`);
+
+    // An answer gets feedback and the next question; an answer that looks like experience isn't proposed as a fact.
+    const second = textOf(await turn(ctx, conversation.id, "I led the checkout rebuild at my last job."));
+    expect(second).toContain(`**Q2.** ${prep.content.questions[1].question}`);
+    expect(listChatActions(ctx, conversation.id)).toEqual([]);
+  });
+
+  it("puts the interview prep in a new conversation's first message", async () => {
+    const { ctx, job } = await setup();
+    const { writeInterviewPrepForJob } = await import("@/server/interview/prep");
+    await writeInterviewPrepForJob(ctx, job.id);
+    const conversation = createJobConversation(ctx, getJob(ctx.db, ctx.userId, job.id)!);
+    await turn(ctx, conversation.id, "Rehearse my interview with me");
+    const firstMessage = JSON.stringify(requests.at(-1)!.messages[0]);
+    expect(firstMessage).toContain("<interview_prep version=");
+  });
+
+  it("tells the chat when the interview prep is deleted", () => {
+    expect(describeStateChange({ interviewPrep: 1 }, { interviewPrep: null }, [])).toMatch(/deleted the interview prep/);
+    expect(describeStateChange({ interviewPrep: 2 }, { interviewPrep: 1 }, [])).toMatch(/Interview prep version 1 is ready/);
+    expect(describeStateChange({}, { interviewPrep: null }, [])).toBeNull();
+  });
+});
+
+describe("what a long-running job chat is told", () => {
+  it("says what today's date is when the day changes", () => {
+    expect(describeStateChange({ today: "2026-12-20" }, { today: "2026-12-21" }, [])).toBe("Today is 2026-12-21.");
+    expect(describeStateChange({ today: "2026-12-21" }, { today: "2026-12-21" }, [])).toBeNull();
+  });
+
+  it("notices new interview prep even when it reuses a deleted version's number", () => {
+    const update = describeStateChange({ interviewPrep: 2, interviewPrepId: 7 }, { interviewPrep: 2, interviewPrepId: 9 }, []);
+    expect(update).toContain("Interview prep version 2 is ready");
+  });
+
+  it("asks how a passed interview went instead of rehearsing", () => {
+    const update = describeStateChange({ interview: { date: "2027-03-03", round: null, passed: false } }, { interview: { date: "2027-03-03", round: null, passed: true } }, []);
+    expect(update).toContain("has passed");
   });
 });

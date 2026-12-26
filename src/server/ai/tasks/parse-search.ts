@@ -3,6 +3,7 @@ import type { Preferences } from "@/shared/schemas/preferences";
 import { stableStringify } from "@/shared/stable-json";
 import { isCountryCode } from "@/shared/countries";
 import { callStructured, type AiContext } from "../client";
+import { localDay } from "@/shared/local-day";
 
 export const PARSE_SEARCH_PROMPT_VERSION = 1;
 
@@ -28,7 +29,7 @@ export async function parseSearch(ctx: AiContext, query: string, defaults: Searc
         content: [
           `<saved_preferences>\n${stableStringify({ filters: defaults, willingToRelocate: preferences.willingToRelocate, notes: preferences.notes }, 1)}\n</saved_preferences>`,
           `<request>\n${query}\n</request>`,
-          `Today's date: ${now.toISOString().slice(0, 10)}`,
+          `Today's date: ${localDay(now)}`,
         ].join("\n"),
       },
     ],

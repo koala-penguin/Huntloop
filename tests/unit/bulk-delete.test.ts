@@ -5,6 +5,7 @@ import {
   chatMessages,
   conversations,
   cvDocuments,
+  interviewNotes,
   jobAttachments,
   jobEvents,
   jobSightings,
@@ -54,7 +55,12 @@ describe("deleteJobs", () => {
     const conv = db.insert(conversations).values({ userId, jobId: j.id, model: "m", effort: "low", toolsetVersion: 1, system: "s", tools: [] }).returning().get();
     db.insert(chatMessages).values({ conversationId: conv.id, seq: 0, role: "user", kind: "context", content: [] }).run();
     db.insert(jobSightings).values({ jobId: j.id, source: "adzuna" }).run();
-    db.insert(cvDocuments).values({ userId, jobId: j.id, kind: "cv", version: 1, profileVersion: 1, profileHash: "p", language: "en", model: "m", promptVersion: 1, content: {}, flags: [] }).run();
+    // Tailored CV, cover letter, interview prep and practice all live in cv_documents; the confirm text names each.
+    for (const kind of ["cv", "cover_letter", "interview_prep", "practice"]) {
+      db.insert(cvDocuments).values({ userId, jobId: j.id, kind, version: 1, profileVersion: 1, profileHash: "p", language: "en", model: "m", promptVersion: 1, content: {}, flags: [] }).run();
+    }
+    db.insert(interviewNotes).values({ userId, jobId: j.id, questionKey: "why us", note: "Mine." }).run();
+    db.insert(interviewNotes).values({ userId, jobId: j.id, questionKey: "practice:reverse a list", note: "Two pointers." }).run();
     const watch = db.insert(watchedBoards).values({ userId, name: "Acme", atsType: "greenhouse", board: "acme" }).returning().get();
     const now = new Date();
     const opening = db
@@ -66,6 +72,8 @@ describe("deleteJobs", () => {
     // Every child exists before the delete, so the zero counts below mean something.
     expect(db.select().from(jobEvents).where(eq(jobEvents.jobId, j.id)).all()).toHaveLength(1);
     expect(db.select().from(jobAttachments).where(eq(jobAttachments.jobId, j.id)).all()).toHaveLength(1);
+    expect(db.select().from(cvDocuments).where(eq(cvDocuments.jobId, j.id)).all()).toHaveLength(4);
+    expect(db.select().from(interviewNotes).where(eq(interviewNotes.jobId, j.id)).all()).toHaveLength(2);
 
     expect(bulkDeleteJobs(db, userId, { ids: [j.id] })).toEqual({ status: 200, body: { deleted: [j.id], skipped: [] } });
 
@@ -76,6 +84,7 @@ describe("deleteJobs", () => {
     expect(db.select().from(chatMessages).where(eq(chatMessages.conversationId, conv.id)).all()).toHaveLength(0);
     expect(db.select().from(jobSightings).where(eq(jobSightings.jobId, j.id)).all()).toHaveLength(0);
     expect(db.select().from(cvDocuments).where(eq(cvDocuments.jobId, j.id)).all()).toHaveLength(0);
+    expect(db.select().from(interviewNotes).where(eq(interviewNotes.jobId, j.id)).all()).toHaveLength(0);
     expect(db.select().from(postingAnalyses).where(eq(postingAnalyses.id, analysis.id)).all()).toHaveLength(1);
     expect(db.select().from(boardOpenings).where(eq(boardOpenings.id, opening.id)).get()?.jobId).toBeNull();
   });

@@ -77,7 +77,7 @@ export interface TailorInput {
 
 type Messages = { system: Anthropic.Beta.Messages.BetaTextBlockParam[]; messages: Anthropic.Beta.Messages.BetaMessageParam[] };
 
-function jobView(input: TailorInput) {
+export function jobView(input: TailorInput) {
   const items = new Map((input.score?.items ?? []).map((i) => [i.requirementId, i]));
   const assessed = new Map((input.assessment?.items ?? []).map((i) => [i.requirementId, i]));
   return {

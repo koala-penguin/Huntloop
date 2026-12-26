@@ -67,7 +67,16 @@
     "bestBetsInPipeline": "No new jobs to rank. {count, plural, one {The job you're working on is} other {The # jobs you're working on are}} in your pipeline.",
     "openPipeline": "Open the pipeline",
     "spendDetails": "See where it went",
-    "stepProfileCvBuilder": "No CV? Build one with the CV-building interview."
+    "stepProfileCvBuilder": "No CV? Build one with the CV-building interview.",
+    "interviewsTitle": "Interviews coming up",
+    "interviewsDescription": "Jobs you've moved to Interviewing, and how far your prep has got. Once the date has passed, record how it went on the job's page.",
+    "interviewNotPrepared": "Not prepared yet",
+    "interviewPrepared": "Prepared: {practised} of {count} questions practised",
+    "interviewPrepare": "Prepare",
+    "interviewOpen": "Open prep",
+    "interviewOn": "Interview on {date}",
+    "interviewWas": "Interview was on {date}",
+    "interviewRecord": "Record how it went"
   },
   "settings": {
     "title": "Settings",
@@ -288,6 +297,22 @@
     "linkedinProfile": {
       "name": "LinkedIn profile text",
       "description": "Writes your LinkedIn headline, About section and role descriptions."
+    },
+    "coverLetter": {
+      "name": "Cover letter",
+      "description": "Writes a cover letter for a job, from what your profile shows."
+    },
+    "interviewQuestions": {
+      "name": "Interview questions",
+      "description": "Lists the questions an employer is likely to ask you for a job."
+    },
+    "answerOutlines": {
+      "name": "Answer outlines",
+      "description": "Outlines answers to likely interview questions from your own career record."
+    },
+    "practiceQuestions": {
+      "name": "Practice questions",
+      "description": "Writes practice questions with worked answers for the skills a job asks for."
     },
     "coach": {
       "name": "Coach",
@@ -591,7 +616,7 @@
       "selected": "{count, plural, one {# selected} other {# selected}}",
       "deleteSelected": "Delete selected",
       "confirmTitle": "Delete {count, plural, one {# job} other {# jobs}}?",
-      "confirmBody": "Each job is removed with its history, search sightings, chats, tailored CVs and attachments. This can't be undone. Posting analyses and employer research are shared and stay. Uploaded files stay in Huntloop's data folder.",
+      "confirmBody": "Each job is removed with its history, search sightings, chats, tailored CVs, cover letters, interview prep, practice sets, your notes and attempts, and attachments. This can't be undone. Posting analyses and employer research are shared and stay. Uploaded files stay in Huntloop's data folder.",
       "includeInProgress": "Also delete {count, plural, one {# job} other {# jobs}} in progress (Applying, Applied, Interviewing, Offer)",
       "inProgressKept": "Left unticked, those jobs are kept.",
       "nothingToDelete": "Every selected job is in progress. Tick the box below to delete them too.",
@@ -610,7 +635,7 @@
     "openOriginal": "Original posting",
     "openApply": "Apply page",
     "delete": "Delete",
-    "deleteConfirm": "Delete this job with its history, chats and tailored CVs? This can't be undone. Its posting analysis and employer research stay.",
+    "deleteConfirm": "Delete this job with its history, chats, tailored CVs, cover letters, interview prep, practice and your notes? This can't be undone. Its posting analysis and employer research stay.",
     "cancel": "Cancel",
     "alreadyAdded": "You've already added this job, so here it is.",
     "possibleDuplicate": "This looks like a job you've already added:",
@@ -640,6 +665,9 @@
     "rerunFailed": "The last update didn't finish: {error}",
     "needsProfile": "Add your CV to see your Interview Chance for this job.",
     "needsProfileLink": "Go to your profile",
+    "prepareInterview": "You have an interview for this job. Huntloop can list the likely questions and outline answers from your record.",
+    "prepareInterviewOn": "You have an interview for this job on {date}. Huntloop can list the likely questions and outline answers from your record.",
+    "prepareInterviewLink": "Prepare now",
     "notAssessed": "This job hasn't been compared with your profile yet.",
     "assessNow": "Compare with my profile",
     "profileChanged": "Your CV, skills or facts changed since this assessment. Update it to include them.",
@@ -682,6 +710,9 @@
       "disabledLink": "Open Settings"
     },
     "tabCv": "CV",
+    "tabLetter": "Cover letter",
+    "tabInterview": "Interview prep",
+    "tabPractice": "Practice",
     "tabHistory": "History"
   },
   "jobStatus": {
@@ -920,7 +951,8 @@
       "explain": "Explain this posting in plain words",
       "fit": "Am I a good fit for this job?",
       "improve": "How can I improve my chances?",
-      "research": "Research this employer"
+      "research": "Research this employer",
+      "rehearse": "Rehearse my interview with me"
     },
     "error": {
       "refusal": "Claude declined to answer that. Try rephrasing your message.",
@@ -941,6 +973,7 @@
       "web_fetch": "Read a page: {detail}",
       "save_job_note": "Saved a note: {detail}",
       "set_job_status": "Changed the job status: {detail}",
+      "set_interview_date": "Recorded the interview: {detail}",
       "start_company_research": "Started researching the employer{detail}",
       "revise_cv_draft": "Asked for a new CV version: {detail}",
       "list_jobs": "Looked through your jobs",
@@ -1441,7 +1474,8 @@
       "do_not_claim": "Claims {term}, which your profile doesn't show.",
       "term": "Mentions {term}, which isn't shown for this role.",
       "over_limit": "Too long for LinkedIn: {length} of {limit} characters.",
-      "length": "About {pages, plural, one {# page} other {# pages}}; CVs here are usually {min}–{max}."
+      "length": "About {pages, plural, one {# page} other {# pages}}; CVs here are usually {min}–{max}.",
+      "letter_length": "About {words} words; cover letters read best at {min}–{max}."
     },
     "sources": "Sources ({count})",
     "sourceFound": "Found in your {source}: “{quote}”",
@@ -1496,14 +1530,26 @@
     "appliedOn": "Applied {date}",
     "daysInStage": "{days, plural, =0 {Moved here today} one {# day in this stage} other {# days in this stage}}",
     "followUp": "No news for {days} days — time to follow up?",
+    "prepare": "Prepare for the interview",
+    "practised": "Interview prep: {practised} of {count} practised",
     "statsTitle": "What your outcomes say",
     "statsDescription": "For each job you applied to: its Interview Chance tier when you applied, and how far it went. Small numbers — treat it as a hint.",
+    "statsMinimum": "Rates show once a tier has {min} applications.",
     "statsTier": "Tier when you applied",
     "statsApplied": "Applied",
     "statsInterviews": "Interviews",
+    "statsOutOfOrder": "Jobs rated {lower} led to interviews more often than jobs rated {higher}. For your field the tiers may be off, so weigh them with care.",
+    "componentsTitle": "Which part of the score went with interviews",
+    "componentsDescription": "The average of each part of the score for applications that reached an interview, against those turned down without one. Applications still waiting are left out. It's a report only: Huntloop never changes its weights from it.",
+    "componentsTooFew": "Shows once {min} applications reached an interview and {min} were turned down without one. So far: {interviewed} and {notInterviewed}.",
+    "componentsColumn": "Part of the score",
+    "componentsInterviewed": "Reached an interview ({count})",
+    "componentsNotInterviewed": "Turned down without one ({count})",
+    "percent": "{percent}%",
     "statsOffers": "Offers",
     "unscored": "Not scored",
     "rate": "{count} ({percent}%)",
+    "rateTooFew": "{count} (too few to tell)",
     "outcome": {
       "title": {
         "applied": "You applied — any details?",
@@ -1555,10 +1601,15 @@
       "yes": "yes",
       "no": "no",
       "cvExported": "Downloaded the tailored CV ({format}, {version})",
+      "letterExported": "Downloaded the cover letter ({format}, {version})",
+      "interviewPrepWritten": "Prepared for the interview: {count, plural, one {# likely question} other {# likely questions}} ({version})",
+      "practiceWritten": "Wrote {count, plural, one {# practice question} other {# practice questions}} ({version})",
       "notesTitle": "Notes",
       "notesDescription": "Saved by you or the AI in this job's chat."
     },
-    "emptyColumn": "Nothing here"
+    "emptyColumn": "Nothing here",
+    "interviewOn": "Interview on {date}",
+    "interviewWas": "Interview was on {date}"
   },
   "usage": {
     "title": "AI usage",
@@ -1927,5 +1978,154 @@
     "stageTitle": {
       "setup": "Your situation"
     }
+  },
+  "coverLetter": {
+    "title": "Cover letter",
+    "description": "Huntloop writes the body of a cover letter for this job from your real experience, and checks every sentence about you against your CV and confirmed facts. Downloads add your details, the date, a greeting and a sign-off.",
+    "write": "Write a cover letter",
+    "rewrite": "Write it again",
+    "costHint": "About $0.10–0.30 with Opus.",
+    "writing": "Writing your cover letter…",
+    "needsProfile": "Add your profile and wait for the posting to be analysed before writing a cover letter.",
+    "stale": "Your profile or this posting has changed since this letter was written.",
+    "blocking": "{count, plural, one {# sentence needs} other {# sentences need}} your check before you can copy the letter.",
+    "checkTitle": "Sentences to check",
+    "checkDescription": "Huntloop couldn't trace these to your CV or confirmed facts. Remove them, rewrite them in your own words, or confirm they're true.",
+    "paragraph": "Paragraph {number}",
+    "bodyTitle": "Letter (version {version})",
+    "bodyHint": "Highlighted sentences still need your check.",
+    "length": "About {words} words; cover letters read best at {min}–{max}.",
+    "copy": "Copy letter",
+    "copied": "Copied",
+    "download": {
+      "docx": "Download Word (.docx)",
+      "pdf": "Download PDF",
+      "blocked": "Resolve the highlighted sentences before copying or downloading the letter."
+    }
+  },
+  "interviewPrep": {
+    "title": "Interview prep",
+    "description": "Huntloop lists the questions this employer is likely to ask, from the posting's requirements and the gaps in your fit, and outlines each answer in STAR form (situation, task, action, result) from your own CV and confirmed facts. Outlines are notes to practise from, not scripts.",
+    "write": "Prepare for the interview",
+    "rewrite": "Prepare again",
+    "costHint": "About $0.10–0.40 with Opus.",
+    "writing": {
+      "questions": "Listing likely questions…",
+      "outlines": "Outlining answers from your record…"
+    },
+    "needsProfile": "Add your profile and wait for the posting to be analysed before preparing for the interview.",
+    "stale": "Your profile or this posting has changed since these questions were prepared.",
+    "blocking": "{count, plural, one {# answer point couldn't} other {# answer points couldn't}} be traced to your CV or confirmed facts. Check the highlighted points before you rely on them.",
+    "uncovered": "No question covers these must-have requirements yet: {terms}. Prepare an example for them too.",
+    "listTitle": "{count, plural, one {# likely question} other {# likely questions}} (version {version})",
+    "kind": {
+      "requirement": "Requirement",
+      "gap": "Gap they may probe",
+      "motivation": "Motivation",
+      "behavioural": "How you work"
+    },
+    "part": {
+      "situation": "Situation",
+      "task": "Task",
+      "action": "Action",
+      "result": "Result"
+    },
+    "exampleFrom": "Example from {role}",
+    "exampleOther": "Example from outside your listed roles",
+    "missingParts": "Not in your record: {parts}. Fill these in from memory, and only with what really happened.",
+    "ownWords": "Answer this one in your own words: your reasons for wanting the job are yours.",
+    "noOutline": "Huntloop found no example in your record for this one. Think of one before the interview.",
+    "practisedCount": "{practised} of {count} practised. Your notes stay yours: Huntloop doesn't check them or add them to your profile.",
+    "notes": {
+      "label": "Your notes",
+      "placeholder": "Your own words: what you'd say, names and numbers to remember. Only you see these.",
+      "practised": "Practised",
+      "save": "Save notes",
+      "saved": "Saved"
+    },
+    "download": "Download prep sheet (.docx)",
+    "sheet": {
+      "title": "Interview prep",
+      "untraced": "(couldn't be traced to your CV: check it)"
+    },
+    "rehearse": "Rehearse in the chat",
+    "rehearseHint": "In the Ask AI tab, Claude asks these questions one at a time and gives feedback against each outline. It doesn't see your notes.",
+    "interviewOn": "Your interview: {date}",
+    "earlierNotes": {
+      "title": "{count, plural, one {Your note on a question from an earlier version} other {Your notes on # questions from earlier versions}}",
+      "hint": "This version doesn't ask these questions. Your notes are kept, and they show with the question again if a later version asks it.",
+      "practised": "Practised"
+    },
+    "interviewWas": "Interview was on {date}",
+    "when": {
+      "add": "Add the interview date",
+      "change": "Change date or round",
+      "date": "Interview date",
+      "round": "Round",
+      "roundPlaceholder": "e.g. Phone screen",
+      "save": "Save",
+      "cancel": "Cancel"
+    }
+  },
+  "practice": {
+    "title": "Practice for technical tests",
+    "description": "Practice questions on the skills this posting asks for, each with a worked answer and what a reviewer looks for. They're written from the posting alone: your answers here are practice, never part of your profile or CV.",
+    "write": "Write practice questions",
+    "rewrite": "Write a new set",
+    "costHint": "About $0.05–0.20 with Opus.",
+    "writing": "Writing practice questions…",
+    "needsAnalysis": "Wait for the posting to be analysed before writing practice questions.",
+    "stale": "This posting has been analysed again since these questions were written.",
+    "unpractised": "No question practises these must-have skills yet: {terms}.",
+    "listTitle": "{count, plural, one {# practice question} other {# practice questions}} (version {version})",
+    "listHint": "Try each one before you open the worked answer.",
+    "showAnswer": "Show the worked answer",
+    "keyPoints": "What a reviewer looks for",
+    "level": {
+      "warmup": "Warm-up",
+      "core": "Core",
+      "stretch": "Stretch"
+    },
+    "format": {
+      "coding": "Coding",
+      "design": "Design",
+      "concept": "Concept",
+      "scenario": "Scenario"
+    },
+    "triedCount": "{tried} of {count} tried.",
+    "attempt": {
+      "label": "Your attempt",
+      "placeholder": "Write your answer here before you open the worked one. It stays yours and never goes into your profile.",
+      "practised": "Tried",
+      "save": "Save attempt",
+      "saved": "Saved"
+    },
+    "download": "Download practice sheet (.docx)",
+    "sheet": {
+      "answersTitle": "Worked answers"
+    },
+    "earlierAttempts": {
+      "title": "{count, plural, one {Your attempt at a question from an earlier set} other {Your attempts at # questions from earlier sets}}",
+      "hint": "This set doesn't ask these questions. Your attempts are kept, and they show with the question again if a later set asks it.",
+      "tried": "Tried"
+    }
+  },
+  "versions": {
+    "delete": "Delete version {version}",
+    "confirmLabel": "Delete version {version}?",
+    "confirmText": {
+      "interview": "Delete this version? The one before it, if any, shows again. Your notes stay.",
+      "practice": "Delete this practice set? The one before it, if any, shows again. Your attempts stay.",
+      "coverLetter": "Delete this letter? The one before it, if any, shows again. Downloaded copies aren't touched."
+    },
+    "confirm": "Delete",
+    "cancel": "Keep it"
+  },
+  "letterDocument": {
+    "recipient": "Hiring team, {company}",
+    "salutation": "Dear Hiring Manager,",
+    "salutationCompany": "Dear {company} hiring team,",
+    "closing": "Kind regards,",
+    "closingUs": "Sincerely,"
   }
 }

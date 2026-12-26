@@ -21,6 +21,7 @@ import { cliJsonSchema, isRefusal, logCliUsage } from "../claude-code/structured
 import { MCP_PREFIX, mcpServersFor, openMcpRun } from "../claude-code/mcp-runs";
 import { checkToolCall, hostAllowList, parseSnapshot, selectedPageId, type GuardState } from "./guard";
 import type { ProgressNote, ProgressNoteLike } from "@/shared/progress-note";
+import { localDay } from "@/shared/local-day";
 
 export type AgentGoal =
   | { kind: "search"; site: { name: string; url: string }; filters: SearchFilters; maxJobs: number; source: JobLead["source"] }
@@ -177,7 +178,7 @@ export async function runBrowserAgent(ctx: AiContext, goal: AgentGoal, options: 
             model: call.model,
             effort: call.effort,
             systemPrompt: `${SYSTEM}${cliToolNote(REPORT, web)}\n- The browser tools carry the prefix ${MCP_PREFIX} (for example take_snapshot is ${MCP_PREFIX}take_snapshot).`,
-            input: [{ type: "text", text: instructions(goal, new Date().toISOString().slice(0, 10)) }],
+            input: [{ type: "text", text: instructions(goal, localDay()) }],
             tools: web,
             allowedTools: [...web, "mcp__huntloop"],
             mcpServers: mcpServersFor(mcp.token),
@@ -212,7 +213,7 @@ export async function runBrowserAgent(ctx: AiContext, goal: AgentGoal, options: 
         report,
         ...(goal.kind === "find_on_employer_site" ? webTools(model, { searchMaxUses: 3, withoutFetch: true, blockedDomains: restrictedDomains() }) : []),
       ];
-      const messages: Anthropic.Beta.Messages.BetaMessageParam[] = [{ role: "user", content: instructions(goal, new Date().toISOString().slice(0, 10)) }];
+      const messages: Anthropic.Beta.Messages.BetaMessageParam[] = [{ role: "user", content: instructions(goal, localDay()) }];
       let nudged = false;
 
       for (; steps < (options.maxSteps ?? 30); steps++) {

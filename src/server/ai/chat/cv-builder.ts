@@ -46,6 +46,7 @@ import {
 } from "../../repo/cv-builder";
 import { registerChatScope, type ChatEvent, type ChatScope } from "./harness";
 import { FORM_TOOLS, FORM_TOOL_STAGE, INTAKE_PARAGRAPH, dataStageSystem, formCardStates, onFileLine, pendingFormCard, requirementWords, runProposeTool, strict, typedMessages } from "./cv-builder-forms";
+import { localDay } from "@/shared/local-day";
 
 /**
  * The CV builder's interviewer: one conversation per chat stage (and per role). It asks, probes for
@@ -327,7 +328,7 @@ function coverageLine(c: { covered: string[]; missing: string[] }): string {
 function cvBuilderDigest(ctx: Pick<AiContext, "db">, builder: CvBuilder, stage: CvBuilderStage, experienceRef: string | null, now = new Date(), cards: number | "new" | null = null): Record<string, unknown> {
   const { setup, target, current, roles, education, certifications, languages } = builder.form;
   const base = {
-    day: now.toISOString().slice(0, 10),
+    day: localDay(now),
     status: builder.stages[stageKey(stage, experienceRef)] ?? "pending",
     form: hashJson({ setup, target, current, roles, education, certifications, languages }),
   };
@@ -388,7 +389,7 @@ export function createCvBuilderConversation(ctx: AiContext, cvBuilderId: number,
   const ref = stage === "role_deep" ? experienceRef : null;
   const { model, effort, connection } = resolveTaskModel(settingsFor(ctx), "cvBuilder");
   const depth = stage === "role_deep" ? (builder.form.roles.find((r) => r.id === ref)?.depth ?? "deep") : null;
-  const today = now.toISOString().slice(0, 10);
+  const today = localDay(now);
   const intake = stage === "current" && needsIntake(builder);
   const system = isDataStage(stage)
     ? dataStageSystem({ stage, language: builder.language, personas: builder.personas, today })

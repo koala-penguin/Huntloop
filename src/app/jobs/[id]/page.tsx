@@ -20,7 +20,7 @@ import { SimpleTabs } from "@/components/ui/tabs";
 import { PostingInput } from "@/components/jobs/posting-input";
 import { JobProgress } from "@/components/jobs/job-progress";
 import { FitReport } from "@/components/jobs/fit-report";
-import { PostingOverview } from "@/components/jobs/posting-overview";
+import { formatDate, PostingOverview } from "@/components/jobs/posting-overview";
 import { DeleteJobButton, PostingTextEditor, ReadFullPostingButton, ReassessButton, RetryIntakeButton, TranslateReport } from "@/components/jobs/job-controls";
 import { StatusSelect } from "@/components/pipeline/status-select";
 import { JobHistory } from "@/components/pipeline/job-history";
@@ -33,8 +33,13 @@ import { ResearchControls } from "@/components/jobs/research-controls";
 import { getCompany, getLatestReport } from "@/server/research/company";
 import { watchForCompany } from "@/server/watchlist/watchlist";
 import { WatchEmployerButton } from "@/components/search/watchlist-controls";
-import { cvWorkspaceData } from "@/server/cv/view";
+import { coverLetterPanelData, cvWorkspaceData } from "@/server/cv/view";
 import { CvWorkspace, ProceedButton } from "@/components/cv/cv-workspace";
+import { CoverLetterPanel } from "@/components/cv/cover-letter-panel";
+import { InterviewPrepPanel } from "@/components/interview/interview-prep-panel";
+import { interviewPrepPanelData } from "@/server/interview/view";
+import { PracticePanel } from "@/components/practice/practice-panel";
+import { practicePanelData } from "@/server/practice/view";
 
 import { AI_ERROR_CODES } from "@/shared/ai-errors";
 import { resolveTaskModel, type Connection } from "@/shared/ai-settings";
@@ -106,6 +111,11 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
   const tCv = await getTranslations("cv");
   const selectedCv = typeof query.cv === "string" ? Number(query.cv) : undefined;
   const cv = cvWorkspaceData(db, user.id, job, fit, { selectedId: selectedCv, summaryLabel: tCv("where.summary") });
+  const tLetter = await getTranslations("coverLetter");
+  const letter = coverLetterPanelData(db, user.id, job, fit, { paragraphLabel: (number) => tLetter("paragraph", { number }) });
+  const interviewPrep = interviewPrepPanelData(db, user.id, job, fit);
+  const interviewWhen = interviewPrep.interview?.date ? formatDate(new Date(`${interviewPrep.interview.date}T00:00:00Z`), locale) : null;
+  const practice = practicePanelData(db, user.id, job, fit);
   const proceeded = ["applying", "applied", "interviewing", "offer"].includes(job.status);
   const tabParam = typeof query.tab === "string" ? query.tab : null;
 
@@ -311,9 +321,18 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
             </Alert>
           )}
           {translating && <TranslateReport jobId={job.id} />}
+          {job.status === "interviewing" && !interviewPrep.doc && interviewPrep.canWrite && !interviewPrep.interview?.passed && tabParam !== "interview" && (
+            <Alert tone="neutral" data-prepare-interview>
+              {interviewWhen ? t("prepareInterviewOn", { date: interviewWhen }) : t("prepareInterview")}{" "}
+              <Link href={`/jobs/${job.id}?tab=interview`} className="underline">
+                {t("prepareInterviewLink")}
+              </Link>
+            </Alert>
+          )}
           <SimpleTabs
             key={tabParam ?? ""}
-            defaultValue={tabParam && ["fit", "posting", "employer", "chat", "cv", "history"].includes(tabParam) ? tabParam : fit.score && assessment ? "fit" : "posting"}
+            requested={tabParam}
+            defaultValue={fit.score && assessment ? "fit" : "posting"}
             tabs={[
               ...(fit.score && assessment
                 ? [
@@ -360,7 +379,7 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
                       <CardDescription>{fit && !fit.hasProfile ? t("chatDescriptionNoProfile") : t("chatDescription")}</CardDescription>
                     </CardHeader>
                     <ChatPanel
-                      scope={{ kind: "job", jobId: job.id }}
+                      scope={{ kind: "job", jobId: job.id, canRehearse: !!interviewPrep.doc }}
                       items={chatItems}
                       hasConversation={!!conversation}
                       provider={conversation ? (conversation.provider as Connection) : null}
@@ -386,6 +405,28 @@ export default async function JobPage({ params, searchParams }: PageProps<"/jobs
                     doNotClaim={cv.doNotClaim}
                   />
                 ),
+              },
+              {
+                value: "letter",
+                label: t("tabLetter"),
+                content: <CoverLetterPanel key={`${letter.doc?.id ?? "none"}:${taskRefs.coverLetter.active ?? ""}`} jobId={job.id} task={taskRefs.coverLetter} view={letter} />,
+              },
+              {
+                value: "interview",
+                label: t("tabInterview"),
+                content: (
+                  <InterviewPrepPanel
+                    key={`${interviewPrep.doc?.id ?? "none"}:${taskRefs.interviewPrep.active ?? ""}`}
+                    jobId={job.id}
+                    task={taskRefs.interviewPrep}
+                    view={interviewPrep}
+                  />
+                ),
+              },
+              {
+                value: "practice",
+                label: t("tabPractice"),
+                content: <PracticePanel key={`${practice.doc?.id ?? "none"}:${taskRefs.practice.active ?? ""}`} jobId={job.id} task={taskRefs.practice} view={practice} />,
               },
               {
                 value: "history",

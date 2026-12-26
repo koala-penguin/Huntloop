@@ -8,6 +8,7 @@ import { getLocalUser, userLocale } from "../../repo/users";
 import { UserFacingError } from "../../errors";
 import { registerTaskHandler, type TaskContext } from "../runner";
 import type { CompanyReport } from "@/shared/schemas/company";
+import { localDay } from "@/shared/local-day";
 
 const payloadSchema = z.object({ companyId: z.number().int(), jobId: z.number().int().nullable().optional() });
 
@@ -55,7 +56,7 @@ export async function runCompanyResearch(ctx: TaskContext): Promise<{ reportId: 
 
   const report: CompanyReport = {
     ...result.report,
-    asOf: new Date().toISOString().slice(0, 10),
+    asOf: localDay(),
     language,
     droppedClaims: result.dropped,
     sources: result.sources,

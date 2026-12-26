@@ -11,6 +11,7 @@ import { envDefaultModel, readEnv } from "@/server/config/env";
 import { getAiConfig, getSourceSettings } from "@/server/repo/settings";
 import { defaultConnection, getClaudeCodeStatus, isConsoleSignIn } from "@/server/ai/claude-code/status";
 import { SourcesForm } from "@/components/settings/sources-form";
+import { localDay } from "@/shared/local-day";
 
 export default async function SettingsPage() {
   const t = await getTranslations("settings");
@@ -57,7 +58,7 @@ export default async function SettingsPage() {
         spentMonth={formatUsd(spend.monthUsd, locale)}
       />
 
-      <SourcesForm initial={getSourceSettings(db, user.id)} adzunaConfigured={!!(env.ADZUNA_APP_ID && env.ADZUNA_APP_KEY)} today={new Date().toISOString().slice(0, 10)} />
+      <SourcesForm initial={getSourceSettings(db, user.id)} adzunaConfigured={!!(env.ADZUNA_APP_ID && env.ADZUNA_APP_KEY)} today={localDay()} />
 
       <Card>
         <CardHeader>

@@ -8,6 +8,7 @@ import { postingAnalyses } from "../../db/schema";
 import { buildQuoteIndex, quoteFound, sliceBetweenAnchors } from "../../scoring/quotes";
 import { hashJson } from "../../hash";
 import type { PostingHints } from "../../ingest/html";
+import { localDay } from "@/shared/local-day";
 
 export const ANALYZE_POSTING_PROMPT_VERSION = 2;
 
@@ -128,7 +129,7 @@ export async function analyzePosting(ctx: AiContext, input: AnalyzeInput, now = 
   const { data, simulated: answeredBySimulator } = await callStructured(
     ctx,
     task,
-    { schema: postingAnalysisSchema, system: SYSTEM, messages: buildAnalysisMessages(input, now.toISOString().slice(0, 10)) },
+    { schema: postingAnalysisSchema, system: SYSTEM, messages: buildAnalysisMessages(input, localDay(now)) },
     { model, effort, enforceBudget: true },
   );
   const finalized = finalizeAnalysis(data, input.text, input.noisy);

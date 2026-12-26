@@ -12,6 +12,7 @@ import { DEMO_SCREENSHOT_POSTING } from "@/server/ai/fake/generators/jobs";
 import "@/server/ai/fake/generators/coach";
 import { searches, tasks } from "@/server/db/schema";
 import { defaultPreferences } from "@/shared/schemas/preferences";
+import { localDay } from "@/server/pipeline/outcomes";
 import { testDb } from "../helpers/db";
 import { CV_TEXT, profile, right } from "../helpers/scoring";
 
@@ -121,5 +122,65 @@ describe("coach", () => {
         : { content: [{ type: "tool_use", id: "toolu_get_missing", name: "get_job", input: { job_id: 999 } }], stop_reason: "tool_use" };
     await turn(ctx, conversation.id, "Tell me about job 999");
     expect(toolResults(requests.at(-1)!)[0]).toMatchObject({ is_error: true, content: "There is no job #999." });
+  });
+
+  it("records an interview's day and round when the candidate says them, only for a job in Interviewing", async () => {
+    const { db, userId, ctx, a, b } = await setup();
+    const { latestInterview } = await import("@/server/pipeline/outcomes");
+    setJobStatus(db, userId, a.id, "interviewing", undefined, { date: null, channel: null, round: null, stage: null, note: null });
+    const conversation = createCoachConversation(ctx);
+    expect(JSON.stringify(conversation.tools)).toContain("set_interview_date");
+    const call = (input: Record<string, unknown>) =>
+      (override = (req) =>
+        toolResults(req.body).length || req.body.messages.at(-1)!.role !== "user" || typeof req.body.messages.at(-1)!.content === "string"
+          ? demoCoach(req)
+          : { content: [{ type: "tool_use", id: `toolu_date_${requests.length}`, name: "set_interview_date", input }], stop_reason: "tool_use" });
+
+    call({ job_id: a.id, date: "2027-03-03", round: "Panel" });
+    await turn(ctx, conversation.id, "My panel interview is on 3 March.");
+    expect(toolResults(requests.at(-1)!)[0].is_error).toBeFalsy();
+    expect(latestInterview(db, a.id)).toMatchObject({ date: "2027-03-03", round: "Panel" });
+
+    // Not in Interviewing yet: nothing is recorded and the coach is told why.
+    call({ job_id: b.id, date: "2027-03-04", round: "" });
+    await turn(ctx, conversation.id, "And Wattle on the 4th.");
+    const refused = toolResults(requests.at(-1)!)[0];
+    expect(refused.is_error).toBe(true);
+    expect(refused.content).toContain("isn't in Interviewing");
+    expect(latestInterview(db, b.id)).toBeNull();
+  });
+
+  it("tells the coach what's prepared for a job, counting notes without quoting them", async () => {
+    const { db, userId, ctx, a } = await setup();
+    const { writeInterviewPrepForJob } = await import("@/server/interview/prep");
+    const { saveInterviewNote } = await import("@/server/interview/notes");
+    const { jobMaterials } = await import("@/server/jobs/materials");
+    expect(jobMaterials(db, userId, a.id)).toEqual({ tailoredCv: null, coverLetter: null, interviewPrep: null, practice: null });
+    const soon = localDay(new Date(Date.now() + 30 * 86_400_000));
+    setJobStatus(db, userId, a.id, "interviewing", undefined, { date: soon, channel: null, round: "Panel", stage: null, note: null });
+    const prep = await writeInterviewPrepForJob(ctx, a.id);
+    saveInterviewNote(db, userId, a.id, prep.content.questions[0].question, { note: "PRIVATE NOTE", practised: true });
+    expect(jobMaterials(db, userId, a.id).interviewPrep).toEqual({ version: 1, questions: prep.content.questions.length, practised: 1 });
+
+    const conversation = createCoachConversation(ctx);
+    expect(conversation.system).toContain("Interview prep tab");
+    override = (req) =>
+      toolResults(req.body).length || req.body.messages.at(-1)!.role !== "user" || typeof req.body.messages.at(-1)!.content === "string"
+        ? demoCoach(req)
+        : { content: [{ type: "tool_use", id: "toolu_get_prepared", name: "get_job", input: { job_id: a.id } }], stop_reason: "tool_use" };
+    await turn(ctx, conversation.id, "Am I ready for the interview?");
+    const content = String(toolResults(requests.at(-1)!)[0].content);
+    expect(JSON.parse(content).prepared.interviewPrep).toEqual({ version: 1, questions: prep.content.questions.length, practised: 1 });
+    expect(content).not.toContain("PRIVATE NOTE");
+    expect(JSON.parse(content).interview).toEqual({ date: soon, round: "Panel", passed: false });
+    // Must-have skills not shown yet are listed for practice.
+    const { practiceSkills } = await import("@/server/ai/tasks/practice-questions");
+    const { loadJobFit } = await import("@/server/jobs/fit");
+    const { getJob } = await import("@/server/repo/jobs");
+    const fit = loadJobFit(db, userId, getJob(db, userId, a.id)!)!;
+    const expected = practiceSkills(fit).filter((s) => s.kind !== "nice" && s.status !== "met").map((s) => s.term);
+    expect(expected.length).toBeGreaterThan(0);
+    expect(JSON.parse(content).skillsToPractise).toEqual(expected);
+    expect(conversation.system).toContain("skillsToPractise");
   });
 });

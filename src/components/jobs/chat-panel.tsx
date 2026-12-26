@@ -54,6 +54,7 @@ const KNOWN_ACTIVITIES = [
   "web_fetch",
   "save_job_note",
   "set_job_status",
+  "set_interview_date",
   "start_company_research",
   "revise_cv_draft",
   "list_jobs",
@@ -77,7 +78,7 @@ const KNOWN_ACTIVITIES = [
 
 /** A job's own chat, the coach across all jobs, or one stage (and role) of the CV builder. */
 export type ChatScopeProp =
-  | { kind: "job"; jobId: number }
+  | { kind: "job"; jobId: number; canRehearse?: boolean }
   | { kind: "coach" }
   | { kind: "cv_builder"; cvBuilderId: number; stage: ConversationStage; experienceRef: string | null; opening: ChatOpening; status: StageStatus; card: CardContext };
 
@@ -92,7 +93,10 @@ function scopeView(scope: ChatScopeProp, t: (key: string) => string, hasProfile:
         intro: t("intro"),
         placeholder: t("placeholder"),
         hint: t("hint"),
-        suggestions: SUGGESTIONS.filter((s) => hasProfile || s === "explain" || s === "research").map((s) => t(`suggestion.${s}`)),
+        suggestions: [
+          ...(scope.canRehearse ? [t("suggestion.rehearse")] : []),
+          ...SUGGESTIONS.filter((s) => hasProfile || s === "explain" || s === "research").map((s) => t(`suggestion.${s}`)),
+        ],
         controls: [] as readonly string[],
         alwaysSuggest: false,
         canReset: true,

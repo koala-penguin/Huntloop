@@ -15,6 +15,7 @@ import { emptyProfile, type Fact, type ProfileData } from "@/shared/schemas/prof
 import type { Preferences } from "@/shared/schemas/preferences";
 import type { CvChecks, TailoringPlan } from "@/shared/schemas/cv";
 import { answerRole, currentRole, roleStageKey, rolesInOrder, stageRequirements, targetFormSchema, type CvBuilderForm, type RoleForm, type StageStatus } from "@/shared/schemas/cv-builder";
+import { localDay } from "@/shared/local-day";
 
 /**
  * From CV-builder session to profile and base CV. The CV-builder session's answers are the candidate's own typed words; they
@@ -220,7 +221,7 @@ export function cvBuilderReadiness(builder: Pick<CvBuilder, "form" | "stages" | 
   return cvBuilderReady(builder, { regenerate: builder.status === "completed" });
 }
 
-const recordHeader = (createdAt: Date) => `CAREER RECORD — Huntloop interview, ${createdAt.toISOString().slice(0, 10)}`;
+const recordHeader = (createdAt: Date) => `CAREER RECORD — Huntloop interview, ${localDay(createdAt)}`;
 
 /**
  * After Generate, an answer edited, deleted or made private in the drawer must leave the saved

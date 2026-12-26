@@ -17,7 +17,7 @@ function lastCandidateText(req: FakeRequest): string {
     const m = req.body.messages[i];
     if (m.role !== "user") continue;
     const texts = blocksOf(m)
-      .filter((b) => b.type === "text" && !String(b.text).startsWith("<context_update>") && !String(b.text).startsWith("<candidate_profile>") && !String(b.text).startsWith("<fit_analysis>"))
+      .filter((b) => b.type === "text" && !/^<(context_update|candidate_profile|fit_analysis|interview_prep|employer_research)[\s>]/.test(String(b.text)))
       .map((b) => String(b.text));
     if (texts.length) return texts.at(-1)!;
   }
@@ -46,6 +46,48 @@ function fitSummary(req: FakeRequest): FitSummary | null {
   }
 }
 
+interface PrepQuestion {
+  n: number;
+  question: string;
+  outline: Array<{ part: string; text: string }> | null;
+  missingParts: string[];
+}
+
+/** The newest <interview_prep> block anywhere in the conversation (first message or a context update). */
+function interviewPrep(req: FakeRequest): PrepQuestion[] | null {
+  let found: PrepQuestion[] | null = null;
+  for (const m of req.body.messages) {
+    if (m.role !== "user") continue;
+    for (const b of blocksOf(m)) {
+      const match = b.type === "text" ? /<interview_prep[^>]*>\n([\s\S]*?)\n<\/interview_prep>/.exec(String(b.text)) : null;
+      if (!match) continue;
+      try {
+        found = (JSON.parse(match[1]) as { questions: PrepQuestion[] }).questions;
+      } catch {
+        // keep the previous one
+      }
+    }
+  }
+  return found;
+}
+
+/** The question number the demo interviewer last asked ("**Q3.**"), if it is mid-rehearsal. */
+function lastAsked(req: FakeRequest): number | null {
+  for (let i = req.body.messages.length - 1; i >= 0; i--) {
+    const m = req.body.messages[i];
+    if (m.role !== "assistant") continue;
+    const text = blocksOf(m)
+      .filter((b) => b.type === "text")
+      .map((b) => String(b.text))
+      .join("\n");
+    const asked = [...text.matchAll(/\*\*Q(\d+)\.\*\*/g)].at(-1);
+    return asked ? Number(asked[1]) : null;
+  }
+  return null;
+}
+
+const PART_KO: Record<string, string> = { situation: "상황", task: "과제", action: "행동", result: "결과" };
+
 let toolCounter = 0;
 const toolUse = (name: string, input: Record<string, unknown>) => ({ type: "tool_use", id: `toolu_demo_${Date.now().toString(36)}_${toolCounter++}`, name, input });
 
@@ -72,6 +114,29 @@ registerFakeGenerator("chat", (req) => {
   }
 
   const said = lastCandidateText(req);
+
+  // Mock interview from the interview prep: one question at a time, feedback against its outline.
+  const prep = interviewPrep(req);
+  const asked = lastAsked(req);
+  if (prep?.length && (/rehears|mock interview|면접 연습/i.test(said) || asked !== null)) {
+    const ask = (q: PrepQuestion) => `**Q${q.n}.** ${q.question}`;
+    if (/rehears|mock interview|면접 연습/i.test(said)) {
+      const intro = ko ? `좋아요, 면접 연습을 시작할게요. 질문 ${prep.length}개를 하나씩 드릴게요.` : `Let's rehearse. I'll ask ${prep.length} questions, one at a time.`;
+      return { content: [thinking, { type: "text", text: `${intro}\n\n${ask(prep[0])}` }] };
+    }
+    const current = prep.find((q) => q.n === asked);
+    const next = prep.find((q) => q.n === (asked ?? 0) + 1);
+    const missing = current?.missingParts ?? [];
+    const feedback = ko
+      ? missing.length
+        ? `좋은 출발이에요. 개요와 비교하면 ${missing.map((p) => PART_KO[p] ?? p).join(", ")} 부분을 더 구체적으로 말해 보세요.`
+        : "좋아요. 개요의 상황, 행동, 결과가 잘 드러났어요. 결과는 실제 숫자가 있다면 그대로 말해 보세요."
+      : missing.length
+        ? `Good start. Against the outline, say more about the ${missing.join(", ")}.`
+        : "Good. The situation, action and result from the outline came through. If you have a real number for the result, say it.";
+    const tail = next ? ask(next) : ko ? "준비한 질문을 모두 마쳤어요. 다시 하려면 면접 연습을 요청하세요." : "That's all the questions. Ask to rehearse again any time.";
+    return { content: [thinking, { type: "text", text: `${feedback}\n\n${tail}` }] };
+  }
   if (/\b(note|remember)\b|메모|기억해/i.test(said)) {
     return { content: [thinking, { type: "text", text: ko ? "메모해 둘게요." : "I'll note that." }, toolUse("save_job_note", { note: said.slice(0, 300) })] };
   }

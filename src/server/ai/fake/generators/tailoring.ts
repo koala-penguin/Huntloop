@@ -41,8 +41,8 @@ function parse<T>(text: string, tag: string, fallback: T): T {
 export function context(req: FakeRequest) {
   const text = textOf(req);
   const profile = parse<Profile>(text, "candidate_profile", { cvText: "", experience: [], skills: [] });
-  const job = parse<{ requirements: JobReq[] }>(text, "job", { requirements: [] });
-  const language: "en" | "ko" = /(?:CV language|Language): [^(]*\((\w+)\)/.exec(text)?.[1] === "ko" ? "ko" : "en";
+  const job = parse<{ title?: string | null; company?: string | null; requirements: JobReq[] }>(text, "job", { requirements: [] });
+  const language: "en" | "ko" = /(?:CV language|Letter language|Questions language|Outline language|Language): [^(]*\((\w+)\)/.exec(text)?.[1] === "ko" ? "ko" : "en";
   // The plan's notes follow the interface language; older prompts without it use the CV language.
   const notes = /Notes language: [^(]*\((\w+)\)/.exec(text)?.[1];
   const notesLanguage: "en" | "ko" = notes ? (notes === "ko" ? "ko" : "en") : language;
@@ -51,7 +51,7 @@ export function context(req: FakeRequest) {
 
 const termOf = (r: JobReq) => r.term.replace(/^\d+\+?\s*(years?|yrs?)\s*(of\s+)?/i, "").trim();
 const mentions = (text: string, term: string) => term.length > 1 && text.toLowerCase().includes(term.toLowerCase());
-const cvRef = (quote: string) => ({ source: "cv" as const, quote, factId: null });
+export const cvRef = (quote: string) => ({ source: "cv" as const, quote, factId: null });
 
 /** A summary-like sentence from the CV (8+ words, no redacted contact details). */
 export function summarySentence(profile: Profile): string | null {
@@ -135,5 +135,40 @@ registerFakeGenerator("linkedinProfile", (req) => {
     about: summary ? [{ text: summary, sourceRefs: [cvRef(summary)], requirementIds: [] }] : [],
     positions: profile.experience.map((e) => ({ experienceId: e.id, bullets: e.highlights.slice(0, 4).map((h) => ({ text: h, sourceRefs: [cvRef(h)], requirementIds: [] })) })),
     topSkills: profile.skills.slice(0, 5),
+  });
+});
+
+const LETTER_TEXT = {
+  en: {
+    opening: (title: string, company: string) => `I would like to apply for the ${title} role at ${company}.`,
+    employer: (company: string) => `The role at ${company} matches the work I want to do next.`,
+    closing: "Thank you for considering my application, and I would welcome the chance to talk.",
+  },
+  ko: {
+    opening: (title: string, company: string) => `${company}의 ${title} 직무에 지원합니다.`,
+    employer: (company: string) => `${company}의 이 직무는 제가 다음에 하고 싶은 일과 잘 맞습니다.`,
+    closing: "지원서를 검토해 주셔서 감사드리며, 이야기를 나눌 기회가 있기를 바랍니다.",
+  },
+};
+
+registerFakeGenerator("coverLetter", (req) => {
+  const { profile, job, language } = context(req);
+  const t = LETTER_TEXT[language];
+  const title = job.title ?? (language === "ko" ? "이" : "this");
+  const company = job.company ?? (language === "ko" ? "귀사" : "your team");
+  const reqsIn = (line: string) => job.requirements.filter((r) => mentions(line, termOf(r))).map((r) => r.id);
+  const candidate = (line: string) => ({ text: line, sourceRefs: [cvRef(line)], requirementIds: reqsIn(line), about: "candidate" as const });
+  const summary = summarySentence(profile);
+  const lead = profile.experience[0];
+  const evidence = [...(lead?.highlights ?? [])].sort((a, b) => reqsIn(b).length - reqsIn(a).length).slice(0, 3);
+  const earlier = profile.experience.slice(1, 3).map((e) => e.highlights[0]).filter((h): h is string => !!h);
+  const framing = (line: string, about: "employer" | "closing") => ({ text: line, sourceRefs: [], requirementIds: [], about });
+  return json({
+    paragraphs: [
+      { sentences: [framing(t.opening(title, company), "employer"), ...(summary ? [candidate(summary)] : [])] },
+      { sentences: evidence.map(candidate) },
+      ...(earlier.length ? [{ sentences: earlier.map(candidate) }] : []),
+      { sentences: [framing(t.employer(company), "employer"), framing(t.closing, "closing")] },
+    ].filter((p) => p.sentences.length > 0),
   });
 });

@@ -464,7 +464,7 @@ export const cvDocuments = sqliteTable(
       .notNull()
       .references(() => users.id),
     jobId: integer("job_id").references(() => jobs.id, { onDelete: "cascade" }),
-    /** "cv" | "linkedin" | "base" (the base CV from the CV-builder session; jobId null) */
+    /** "cv" | "linkedin" | "base" (the base CV from the CV-builder session; jobId null) | "cover_letter" | "interview_prep" | "practice" */
     kind: text("kind").notNull(),
     version: integer("version").notNull(),
     profileVersion: integer("profile_version").notNull(),
@@ -487,6 +487,32 @@ export const cvDocuments = sqliteTable(
       .default(sql`(unixepoch('subsec') * 1000)`),
   },
   (t) => [index("cv_documents_owner").on(t.userId, t.kind, t.jobId, t.version)],
+);
+
+/**
+ * The user's own practice notes on a likely interview question, keyed by the question's text so they
+ * survive preparing again. Never checked, never sent to a model, never fed into the profile.
+ */
+export const interviewNotes = sqliteTable(
+  "interview_notes",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id),
+    jobId: integer("job_id")
+      .notNull()
+      .references(() => jobs.id, { onDelete: "cascade" }),
+    /** The question's text, lower-cased with punctuation and spacing squeezed out. */
+    questionKey: text("question_key").notNull(),
+    note: text("note").notNull().default(""),
+    practised: integer("practised", { mode: "boolean" }).notNull().default(false),
+    createdAt: createdAt(),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+      .notNull()
+      .default(sql`(unixepoch('subsec') * 1000)`),
+  },
+  (t) => [uniqueIndex("interview_notes_question").on(t.userId, t.jobId, t.questionKey)],
 );
 
 /** Employers whose own job boards (Greenhouse, Lever, Ashby) the user watches for new openings. */

@@ -121,7 +121,11 @@ export function findDuplicates(db: Db, userId: number, job: JobRow): JobRow[] {
 export function setJobStatus(db: Db, userId: number, id: number, status: JobStatus, note?: string, outcome?: Outcome): JobRow | undefined {
   const job = getJob(db, userId, id);
   if (!job || !JOB_STATUSES.includes(status) || job.status === status) return job;
-  const data: StatusEventData = { snapshot: { tier: job.tier, score: job.score, eligibility: job.eligibility }, ...(outcome ? { outcome } : {}) };
+  const data: StatusEventData = {
+    snapshot: { tier: job.tier, score: job.score, eligibility: job.eligibility },
+    ...(outcome ? { outcome } : {}),
+    ...(status === "interviewing" && outcome?.date ? { dateEntered: true } : {}),
+  };
   db.insert(jobEvents).values({ jobId: id, type: "status", fromValue: job.status, toValue: status, note: note ?? null, data }).run();
   const now = new Date();
   const patch: Partial<NewJob> = { status, statusChangedAt: now };

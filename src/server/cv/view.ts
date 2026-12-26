@@ -1,15 +1,16 @@
 import type { Db } from "../db/database";
 import type { JobRow } from "../db/schema";
 import type { JobFit } from "../jobs/fit";
-import { getCvDocument, latestCvDocument, listCvVersions, type StoredBaseCv, type StoredCv, type StoredLinkedin } from "../repo/cv-documents";
+import { getCvDocument, latestCvDocument, listCvVersions, type StoredBaseCv, type StoredCoverLetter, type StoredCv, type StoredLinkedin } from "../repo/cv-documents";
 import { getCurrentProfile } from "../repo/profile";
-import { blockingCount, blockingFlags, type CvFlag, type CvLine } from "@/shared/schemas/cv";
+import { blockingCount, blockingFlags, type CoverLetterSentenceKind, type CvFlag, type CvLine } from "@/shared/schemas/cv";
 import type { CvDocView } from "@/components/cv/cv-workspace";
 import type { FlaggedLine } from "@/components/cv/flag-card";
 import { buildProvenanceContext, linkedinSectionText } from "./provenance";
 import { cvTranslator } from "./i18n";
 import { renderCvHtml } from "./render";
 import { isCvStale } from "./tailor";
+import { coverLetterText } from "./cover-letter";
 
 /** What the CV tab and the LinkedIn tab show, prepared on the server. */
 
@@ -143,4 +144,38 @@ export function baseCvData(db: Db, userId: number, options: { summaryLabel: stri
     coverage: [],
   };
   return { doc: view, previewHtml: renderCvHtml(doc.content, cvTranslator(doc.content.language), { highlight }) };
+}
+
+export interface CoverLetterView {
+  doc: { id: number; version: number; language: string; simulated: boolean | null; createdAt: string } | null;
+  paragraphs: Array<Array<{ id: string; text: string; about: CoverLetterSentenceKind; flagged: "block" | "warn" | null }>>;
+  /** The letter body as plain text, for copying. */
+  text: string;
+  flagged: FlaggedLine[];
+  stale: boolean;
+  blocking: number;
+  length: { words: number; min: number; max: number } | null;
+  canWrite: boolean;
+}
+
+/** The job's cover letter tab: the newest letter, its check results and whether a letter can be written. */
+export function coverLetterPanelData(db: Db, userId: number, job: JobRow, fit: JobFit | null, options: { paragraphLabel: (n: number) => string }): CoverLetterView {
+  const doc: StoredCoverLetter | null = latestCvDocument(db, userId, "cover_letter", job.id);
+  const profile = getCurrentProfile(db, userId);
+  const canWrite = !!profile && !!fit;
+  if (!doc) return { doc: null, paragraphs: [], text: "", flagged: [], stale: false, blocking: 0, length: null, canWrite };
+  const severity = new Map<string, "block" | "warn">();
+  for (const f of doc.flags) if (f.lineId && severity.get(f.lineId) !== "block") severity.set(f.lineId, f.severity);
+  const lines = doc.content.paragraphs.flatMap((p, i) => p.sentences.map((line) => ({ line, where: options.paragraphLabel(i + 1), removable: true })));
+  const length = doc.flags.find((f) => f.kind === "letter_length");
+  return {
+    doc: { id: doc.id, version: doc.version, language: doc.language, simulated: doc.simulated, createdAt: doc.createdAt.toISOString() },
+    paragraphs: doc.content.paragraphs.map((p) => p.sentences.map((s) => ({ id: s.id, text: s.text, about: s.about, flagged: severity.get(s.id) ?? null }))),
+    text: coverLetterText(doc.content),
+    flagged: flagged(lines, doc.flags),
+    stale: isCvStale(doc, profile, job),
+    blocking: blockingCount(doc.flags),
+    length: length ? { words: Number(length.params.words), min: Number(length.params.min), max: Number(length.params.max) } : null,
+    canWrite,
+  };
 }

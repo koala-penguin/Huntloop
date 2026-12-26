@@ -6,6 +6,7 @@ import { settingsFor, type AiContext } from "../client";
 import { normalizeUrl, runSubmitLoop, seenSources, sourceSet } from "../agent-loop";
 import { webTools } from "../request";
 import { restrictedDomains } from "../../ingest/domain-policy";
+import { localDay } from "@/shared/local-day";
 
 export const COMPANY_RESEARCH_PROMPT_VERSION = 1;
 
@@ -103,7 +104,7 @@ export async function researchCompany(ctx: AiContext, input: ResearchInput, onPr
   const { model } = resolveTaskModel(settingsFor(ctx), "companyResearch");
   const result = await runSubmitLoop(ctx, "companyResearch", {
     system: SYSTEM,
-    messages: buildResearchMessages(input, now.toISOString().slice(0, 10)),
+    messages: buildResearchMessages(input, localDay(now)),
     tools: webTools(model, { searchMaxUses: 8, fetchMaxUses: 6, blockedDomains: restrictedDomains(), userLocation: input.job?.country ? { country: input.job.country } : undefined }),
     submit: { name: "submit_company_report", description: "Submit the finished employer report. Call it exactly once, when your research is done.", schema: companyReportSchema },
     onProgress,

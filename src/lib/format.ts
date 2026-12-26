@@ -24,3 +24,11 @@ export function salaryLine(salary: SalaryLike | null, locale: string, basisLabel
   if (salary.basis === "unknown" || /\b(super|package|base)\b/i.test(text)) return text;
   return `${text} · ${basisLabel(salary.basis)}`;
 }
+
+/**
+ * A moment (when you applied, when a search last ran) as the calendar day it was where Huntloop runs.
+ * Calendar dates stored as UTC midnight, like a posting's date, use formatDate in posting-overview instead.
+ */
+export function formatLocalDate(date: Date | null, locale: string): string | null {
+  return date ? new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date) : null;
+}

@@ -1,4 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
+import { jobMaterials } from "../../jobs/materials";
+import { practiceSkills } from "../tasks/practice-questions";
+import { interviewHasPassed, latestInterview } from "../../pipeline/outcomes";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { resolveTaskModel } from "@/shared/ai-settings";
@@ -22,6 +25,14 @@ import { errorCodeOf } from "../../errors";
 import { fitSummary } from "./context";
 import { listChatActions, registerChatScope, type ChatEvent, type ChatScope } from "./harness";
 import type { SearchRunSummary } from "@/shared/schemas/search";
+import { localDay } from "@/shared/local-day";
+import { INTERVIEW_DATE_PROPERTIES, INTERVIEW_DATE_TOOL, interviewDateInput } from "./tools";
+import { recordInterviewDate } from "./interview-date";
+
+/** The recorded interview with whether its date is behind the candidate, for get_job. */
+function withPassed(interview: { date: string | null; round: string | null; recordedOn?: string } | null) {
+  return interview ? { date: interview.date, round: interview.round, passed: interviewHasPassed(interview) } : null;
+}
 
 /**
  * The coach: one conversation across the whole job hunt. Same harness as the per-job chat (frozen
@@ -30,7 +41,7 @@ import type { SearchRunSummary } from "@/shared/schemas/search";
  * job's status or starting a search happens only when the user asks for it.
  */
 
-export const COACH_TOOLSET_VERSION = 1;
+export const COACH_TOOLSET_VERSION = 2;
 
 type Tool = Anthropic.Beta.Messages.BetaTool;
 type ToolUnion = Anthropic.Beta.Messages.BetaToolUnion;
@@ -48,7 +59,7 @@ const COACH_TOOLS: Tool[] = [
     tier: { type: "string", enum: ["any", ...TIERS] },
     limit: { type: "integer", description: "1–50." },
   }),
-  strict("get_job", "Read one job in full: the posting summary, Interview Chance with gates and requirement statuses, status, notes and whether a tailored CV exists.", {
+  strict("get_job", "Read one job in full: the posting summary, Interview Chance with gates and requirement statuses, status, notes, and what's prepared for it (tailored CV, cover letter, interview prep, practice).", {
     job_id: { type: "integer" },
   }),
   strict("compare_jobs", "Compare 2–4 jobs side by side (tier, eligibility, gaps, salary, workplace, status) to help the candidate choose where to spend effort.", {
@@ -67,6 +78,7 @@ const COACH_TOOLS: Tool[] = [
     status: { type: "string", enum: [...JOB_STATUSES] },
     reason: { type: "string", description: "What the candidate said." },
   }),
+  strict("set_interview_date", INTERVIEW_DATE_TOOL, { job_id: { type: "integer" }, ...INTERVIEW_DATE_PROPERTIES }),
   strict(
     "propose_profile_fact",
     "Propose adding a fact about the candidate to their profile (experience or skills they told you about that the CV doesn't show). They confirm on a card; only propose what they said.",
@@ -84,6 +96,7 @@ const inputSchemas = {
   search_jobs: z.object({ query: z.string().trim().min(2).max(500) }),
   import_job_url: z.object({ url: z.string().url().max(2000) }),
   set_job_status: z.object({ job_id: z.number().int(), status: z.enum(JOB_STATUSES), reason: z.string().max(2000) }),
+  set_interview_date: z.object({ job_id: z.number().int(), ...interviewDateInput }),
   propose_profile_fact: z.object({ fact: z.string().min(3).max(1000), why: z.string().max(1000) }),
 } as const;
 
@@ -99,7 +112,9 @@ export function coachSystem(uiLanguage: string, startedOn: string): string {
 How to help:
 - Answer questions about their pipeline and jobs from the tools (list_jobs, get_job, compare_jobs) — never guess job details. Refer to jobs by title and company, with their id in brackets, e.g. "Senior Frontend Engineer at Acme (#12)".
 - Prioritise: which jobs to apply to first, which to follow up on, which are long shots, what to do this week. Interview Chance tiers and gates were computed by Huntloop's code from verified quotes; explain them, don't override them.
-- Suggest concrete next steps. Start a search (search_jobs) or add a job by link (import_job_url) only when the candidate asks; change a job's status (set_job_status) only when they tell you it changed.
+- For a job in "interviewing", get_job gives the interview date and round the candidate recorded, if any: use it to say how soon it is. When "passed" is true the date is behind them: ask how it went and offer to record the outcome (set_job_status once they say), rather than suggesting prep. Otherwise check what's prepared too: if there's no interview prep yet, suggest preparing in the job's Interview prep tab, and once there is, suggest rehearsing in that job's chat or the Practice tab for a technical test.
+- When get_job lists skillsToPractise for a job they're applying to or interviewing for, suggest the job's Practice tab for those skills (practice questions with worked answers), unless "prepared" shows a practice set already.
+- Suggest concrete next steps. Start a search (search_jobs) or add a job by link (import_job_url) only when the candidate asks; change a job's status (set_job_status) only when they tell you it changed. When they tell you an interview's day or round, record it with set_interview_date; never guess a date.
 - Never invent experience, employers, numbers or facts about the candidate. If they tell you something their profile doesn't show, propose it as a profile fact (they confirm on a card).
 - Use web_search for facts that need checking (visa rules, salary norms, a company). Job boards such as SEEK and LinkedIn are not available.
 - Be direct and concise. Short paragraphs and lists.
@@ -123,7 +138,7 @@ function jobLine(job: JobRow) {
     tier: job.tier,
     score: job.score,
     eligibility: job.eligibility,
-    appliedAt: job.appliedAt?.toISOString().slice(0, 10) ?? null,
+    appliedAt: job.appliedAt ? localDay(job.appliedAt) : null,
   };
 }
 
@@ -163,6 +178,8 @@ function coachDigest(ctx: AiContext, conversationId: number | null): Record<stri
     searches: Object.fromEntries(searches.map((s) => [s.id, s.lastRunAt?.getTime() ?? null])),
     profileVersion: getCurrentProfile(ctx.db, ctx.userId)?.version ?? null,
     actions: Object.fromEntries(actions.map((a) => [a.toolUseId, a.status])),
+    // One coach conversation can run for weeks: the model needs today's date to count days to an interview.
+    today: localDay(),
   };
 }
 
@@ -180,7 +197,7 @@ export function createCoachConversation(ctx: AiContext, now = new Date()): Conve
       effort,
       provider: connection,
       toolsetVersion: COACH_TOOLSET_VERSION,
-      system: coachSystem(language, now.toISOString().slice(0, 10)),
+      system: coachSystem(language, localDay(now)),
       tools: coachTools(model, primary),
       stateDigest: stableStringify(coachDigest(ctx, null)),
       updatedAt: now,
@@ -230,6 +247,7 @@ export function describeCoachChange(ctx: AiContext, before: Record<string, unkno
       .map((r) => `${r.job.title ?? "Untitled"}${r.job.companyName ? ` at ${r.job.companyName}` : ""} (#${r.job.id}, ${r.job.tier})`);
     lines.push(`Search #${id} ("${search.query}") finished: ${summary?.unique ?? 0} unique jobs, ${summary?.screened ?? 0} assessed.${top.length ? ` Best: ${top.join("; ")}.` : ""}`);
   }
+  if (after.today && before.today !== after.today) lines.push(`Today is ${after.today}.`);
   if (before.profileVersion !== after.profileVersion) lines.push("The candidate's profile changed (CV, skills, facts or work rights); job assessments may be out of date until reassessed.");
 
   const ab = (before.actions ?? {}) as Record<string, string>;
@@ -283,7 +301,21 @@ function coachScope(ctx: AiContext, conversation: ConversationRow): ChatScope {
           if (!job) return result(`There is no job #${input.job_id}.`, true);
           const fit = loadJobFit(ctx.db, ctx.userId, job);
           emitTool(job.title);
-          return result(stableStringify({ ...jobLine(job), notes: job.notes, analysis: fit ? fitSummary(fit, job) : "Not analysed yet." }, 1));
+          // Must-have skills the candidate hasn't shown: what a technical test would catch.
+          const skillsToPractise = fit ? practiceSkills(fit).filter((s) => s.kind !== "nice" && s.status !== "met").map((s) => s.term) : [];
+          return result(
+            stableStringify(
+              {
+                ...jobLine(job),
+                notes: job.notes,
+                interview: job.status === "interviewing" ? withPassed(latestInterview(ctx.db, job.id)) : null,
+                prepared: jobMaterials(ctx.db, ctx.userId, job.id),
+                skillsToPractise,
+                analysis: fit ? fitSummary(fit, job) : "Not analysed yet.",
+              },
+              1,
+            ),
+          );
         }
         case "compare_jobs": {
           const jobs = (input.job_ids as number[]).map((id) => getJob(ctx.db, ctx.userId, id));
@@ -312,6 +344,13 @@ function coachScope(ctx: AiContext, conversation: ConversationRow): ChatScope {
           setJobStatus(ctx.db, ctx.userId, job.id, input.status as JobStatus, String(input.reason));
           emitTool(String(input.status));
           return result(`Job #${job.id} status set to ${input.status}.`);
+        }
+        case "set_interview_date": {
+          const job = getJob(ctx.db, ctx.userId, Number(input.job_id));
+          if (!job) return result(`There is no job #${input.job_id}.`, true);
+          const recorded = recordInterviewDate(ctx.db, ctx.userId, job.id, input as { date: string; round: string });
+          if (recorded.ok) emitTool([input.date, input.round].filter(Boolean).join(" · "));
+          return result(recorded.text, !recorded.ok);
         }
         case "propose_profile_fact": {
           const action = ctx.db
